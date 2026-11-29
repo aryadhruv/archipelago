@@ -143,7 +143,7 @@ async def _flatten_tool_schemas():
     # fastmcp 3.x ``list_tools()`` returns fresh Tool copies, so assigning to
     # their attributes never persists. Resolve the canonical registered tool
     # and mutate its cached schema dicts in place (the copies every later
-    # ``list_tools()`` regenerates from) — the mercor-rls-pdf reference fix.
+    # ``list_tools()`` regenerates from) — the pdf server's reference fix.
     for tool in await mcp.list_tools():
         canonical = await mcp.get_tool(tool.name)
         params = getattr(canonical, "parameters", None)

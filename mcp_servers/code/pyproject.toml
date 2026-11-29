@@ -15,9 +15,9 @@ show_missing = true
 skip_covered = false
 
 [project]
-name = "mercor-rls-code-execution"
+name = "mcp-code-execution"
 version = "0.1.0"
-description = "Mercor RLS Code Execution MCP"
+description = "Code Execution MCP server"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [

@@ -4,7 +4,6 @@ version = "1.0.0"
 description = "Schema utilities for MCP servers (Gemini-compatible JSON schemas)"
 readme = "README.md"
 requires-python = ">=3.12"
-authors = [{ name = "Mercor", email = "support@mercor.com" }]
 keywords = ["mcp", "schema", "pydantic", "gemini", "json-schema"]
 classifiers = [
     "Development Status :: 4 - Beta",

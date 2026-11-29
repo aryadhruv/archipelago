@@ -21,7 +21,7 @@ dependencies = [
     "httpx>=0.27.0",
     "litellm==1.83.10",
     "loguru>=0.7.3",
-    "mercor-mcp-shared",
+    "mcp-shared",
     "pydantic-settings>=2.11.0",
     "redis>=6.4.0",
     "pypdf>=6.14.2,<6.15.0",
@@ -74,4 +74,4 @@ per-file-ignores = { "mcp_servers/**/tools/_meta_tools.py" = ["E501"] }
 override-dependencies = ["python-dotenv>=1.0.1"]
 
 [tool.uv.sources]
-mercor-mcp-shared = { path = "packages/mercor-mcp-shared" }
+mcp-shared = { path = "packages/mcp-shared" }

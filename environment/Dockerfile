@@ -68,7 +68,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
  && if [ "$INSTALL_SCICOMP" = "true" ]; then extra_groups="$extra_groups --group scicomp"; fi \
  && uv sync --locked --no-dev --all-extras $extra_groups \
  && uv export --frozen --no-dev --no-hashes $extra_groups > /tmp/requirements.txt \
- && grep -v '^-e ' /tmp/requirements.txt | grep -v '^mercor-rls-code-execution' | grep -v '^Resolved ' | grep -v '^pip=' > /tmp/requirements_filtered.txt \
+ && grep -v '^-e ' /tmp/requirements.txt | grep -v '^mcp-code-execution' | grep -v '^Resolved ' | grep -v '^pip=' > /tmp/requirements_filtered.txt \
  && uv pip install --python /usr/bin/python3 --target /usr/local/lib/code_execution --no-deps -r /tmp/requirements_filtered.txt \
  && install -D -m 755 mcp_servers/code_execution_server/sandbox_bin/soffice /usr/local/lib/code_execution/bin/soffice \
  && ( cd node_tools && npm ci --omit=dev --no-audit --no-fund ) \

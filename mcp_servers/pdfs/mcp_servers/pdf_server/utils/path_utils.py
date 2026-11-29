@@ -76,7 +76,7 @@ def virtual_path_from_physical(
 def _is_public_root(root_path: Path) -> bool:
     """Whether ``root_path`` is the shared target-agent/coordinator mount.
 
-    That mount (``/filesystem``) is not secret: mercor-mcp-shared stopped
+    That mount (``/filesystem``) is not secret: mcp-shared stopped
     redacting it from target-agent output (ENV-494). A VCA root is private and
     never qualifies.
     """

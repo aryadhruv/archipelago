@@ -32,27 +32,21 @@ except ImportError:
 SMOKE_TEST_DIR = Path(__file__).parent
 MCP_REPO_DIR = SMOKE_TEST_DIR.parent
 
-# Archipelago paths
-ARCHIPELAGO_PATHS = [
-    MCP_REPO_DIR.parent.parent / "rl-studio" / "archipelago",
-    MCP_REPO_DIR.parent.parent / "archipelago",
-    MCP_REPO_DIR.parent / "archipelago",
-    Path.home() / "dev" / "mercor" / "archipelago",
-]
+# mcp_servers/<server>/ sits two levels below the repo root
+REPO_ROOT = MCP_REPO_DIR.parent.parent
 
-ENVIRONMENT_IMAGE = os.environ.get("ENVIRONMENT_IMAGE", "archipelago-environment:test")
+ENVIRONMENT_IMAGE = os.environ.get("ENVIRONMENT_IMAGE", "eval-harness-environment:test")
 
 
-def find_archipelago_dir() -> Path | None:
-    """Find the archipelago directory."""
-    for path in ARCHIPELAGO_PATHS:
-        if path.exists() and (path / "environment" / "Dockerfile").exists():
-            return path
+def find_repo_root() -> Path | None:
+    """Return the repo root if it holds environment/Dockerfile."""
+    if (REPO_ROOT / "environment" / "Dockerfile").exists():
+        return REPO_ROOT
     return None
 
 
 def build_environment_image(force: bool = False) -> str:
-    """Build the archipelago environment Docker image."""
+    """Build the environment Docker image."""
     import subprocess
 
     image_tag = ENVIRONMENT_IMAGE
@@ -67,14 +61,13 @@ def build_environment_image(force: bool = False) -> str:
             print(f"Image {image_tag} already exists")
             return image_tag
 
-    archipelago_dir = find_archipelago_dir()
-    if not archipelago_dir:
+    repo_root = find_repo_root()
+    if not repo_root:
         raise RuntimeError(
-            "Archipelago directory not found. Looked in:\n"
-            + "\n".join(f"  - {p}" for p in ARCHIPELAGO_PATHS)
+            f"environment/Dockerfile not found under {REPO_ROOT}"
         )
 
-    environment_dir = archipelago_dir / "environment"
+    environment_dir = repo_root / "environment"
     dockerfile = environment_dir / "Dockerfile"
 
     if not dockerfile.exists():

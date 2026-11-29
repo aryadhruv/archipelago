@@ -103,7 +103,7 @@ _SENSITIVE_ENV_NAMES = frozenset(
 # (we only copy vars that actually exist), so the list can safely be generous
 # with known-safe, non-secret names without risking that a task breaks.
 #
-# The core runtime/locale entries mirror archipelago's code_execution verifier
+# The core runtime/locale entries mirror the grader's code_execution verifier
 # allowlist (_SANDBOX_ENV_ALLOWLIST in
 # grading/runner/evals/code_execution/main.py), which already runs
 # agent-submitted code under this exact allowlist in production. The live MCP
@@ -112,7 +112,7 @@ _SENSITIVE_ENV_NAMES = frozenset(
 # proxy / pip-config / scientific-stack vars those operations need.
 _SANDBOX_ENV_ALLOWLIST = frozenset(
     {
-        # --- Core runtime / locale (mirror archipelago grader) ---
+        # --- Core runtime / locale (mirror the grader) ---
         "PATH",
         "HOME",
         "LANG",

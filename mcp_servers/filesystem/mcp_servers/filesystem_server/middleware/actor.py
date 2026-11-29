@@ -7,7 +7,7 @@ from contextvars import Token
 from fastmcp.server.middleware import CallNext, MiddlewareContext
 
 # Resolvable at runtime but not statically under the slim fastmcp dist — same
-# import and same suppression as mercor-mcp-shared's mcp_actor.paths.
+# import and same suppression as mcp-shared's mcp_actor.paths.
 from fastmcp.tools.tool import Tool  # type: ignore[reportMissingImports]
 from mcp_actor import paths as actor_paths
 from utils.path_utils import physical_paths_enabled
@@ -45,7 +45,7 @@ class PathModeActorMiddleware(actor_paths.ActorMiddleware):
     """ActorMiddleware that skips output redaction in physical-path mode.
 
     Mirrors ``ActorMiddleware.on_call_tool`` (keep in sync with
-    mercor-mcp-shared): binds the actor identity for one tool call, then
+    mcp-shared): binds the actor identity for one tool call, then
     redacts physical roots from outputs unless EXPOSE_PHYSICAL_PATHS is
     enabled for the bound actor. ``physical_paths_enabled`` is only ever true
     for the target agent / coordinator, so VCA outputs are always redacted.

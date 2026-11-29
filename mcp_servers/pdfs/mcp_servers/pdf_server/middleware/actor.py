@@ -10,7 +10,7 @@ class PathModeActorMiddleware(actor_paths.ActorMiddleware):
     """ActorMiddleware that skips output redaction in physical-path mode.
 
     Mirrors ``ActorMiddleware.on_call_tool`` (keep in sync with
-    mercor-mcp-shared): binds the actor identity for one tool call, then
+    mcp-shared): binds the actor identity for one tool call, then
     redacts physical roots from outputs unless EXPOSE_PHYSICAL_PATHS is
     enabled for the bound actor. ``physical_paths_enabled`` is only ever true
     for the target agent / coordinator, so VCA outputs are always redacted.

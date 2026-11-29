@@ -39,9 +39,9 @@ exclude_lines = [
 ]
 
 [project]
-name = "mercor-rls-filesystem"
+name = "mcp-filesystem"
 version = "0.1.0"
-description = "Mercor RLS Filesystem MCP"
+description = "Filesystem MCP server"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -54,7 +54,7 @@ dependencies = [
     "httpx>=0.27.0",
     "litellm==1.83.10",
     "loguru>=0.7.3",
-    "mercor-mcp-shared",
+    "mcp-shared",
     "mcp-schema",
     "pydantic-settings>=2.11.0",
     "redis>=6.4.0",
@@ -98,5 +98,5 @@ ignore = [
 override-dependencies = ["python-dotenv>=1.0.1"]
 
 [tool.uv.sources]
-mercor-mcp-shared = { path = "packages/mercor-mcp-shared" }
+mcp-shared = { path = "packages/mcp-shared" }
 mcp-schema = { path = "packages/mcp_schema" }

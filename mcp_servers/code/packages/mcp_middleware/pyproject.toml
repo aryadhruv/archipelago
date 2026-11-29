@@ -4,9 +4,6 @@ version = "1.0.0"
 description = "Common middleware utilities for FastMCP servers (rate limiting, latency tracking)"
 readme = "README.md"
 requires-python = ">=3.12"
-authors = [
-    { name = "Mercor", email = "support@mercor.com" }
-]
 keywords = ["mcp", "middleware", "ratelimit", "latency", "fastmcp"]
 classifiers = [
     "Development Status :: 4 - Beta",

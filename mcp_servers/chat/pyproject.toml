@@ -19,9 +19,9 @@ show_missing = true
 skip_covered = false
 
 [project]
-name = "mercor-rls-chat"
+name = "mcp-chat"
 version = "0.1.0"
-description = "Mercor RLS Mattermost MCP"
+description = "Mattermost MCP server"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [

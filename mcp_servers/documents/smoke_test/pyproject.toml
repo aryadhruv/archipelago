@@ -52,7 +52,7 @@ failOnWarnings = false
 # Same as main repo
 reportUnusedCallResult = "none"
 reportMissingTypeArgument = "none"
-# Test-specific: runner module only available at runtime from archipelago
+# Test-specific: runner module only available at runtime from the agents runner
 reportMissingImports = "warning"
 # Test-specific: dynamic JSON config data and runtime-only types
 reportAny = "none"

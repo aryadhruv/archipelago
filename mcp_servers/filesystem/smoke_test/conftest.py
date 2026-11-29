@@ -75,29 +75,22 @@ def ensure_test_image() -> Path:
     return image_path
 
 
-# Archipelago paths (cloned in CI or local)
-# Look for archipelago in common locations
-ARCHIPELAGO_PATHS = [
-    MCP_REPO_DIR.parent.parent / "rl-studio" / "archipelago",  # Local: rl-studio repo
-    MCP_REPO_DIR.parent / "archipelago",  # CI: mcp-repo and archipelago are siblings
-    MCP_REPO_DIR.parent.parent / "archipelago",  # Local: might be two levels up
-    Path.home() / "dev" / "mercor" / "archipelago",  # Local dev
-]
+# mcp_servers/<server>/ sits two levels below the repo root
+REPO_ROOT = MCP_REPO_DIR.parent.parent
 
 # Environment image (built by CI before running tests, or built locally)
-ENVIRONMENT_IMAGE = os.environ.get("ENVIRONMENT_IMAGE", "archipelago-environment:test")
+ENVIRONMENT_IMAGE = os.environ.get("ENVIRONMENT_IMAGE", "eval-harness-environment:test")
 
 
-def find_archipelago_dir() -> Path | None:
-    """Find the archipelago directory."""
-    for path in ARCHIPELAGO_PATHS:
-        if path.exists() and (path / "environment" / "Dockerfile").exists():
-            return path
+def find_repo_root() -> Path | None:
+    """Return the repo root if it holds environment/Dockerfile."""
+    if (REPO_ROOT / "environment" / "Dockerfile").exists():
+        return REPO_ROOT
     return None
 
 
 def build_environment_image(force: bool = False) -> str:
-    """Build the archipelago environment Docker image."""
+    """Build the environment Docker image."""
     import subprocess
 
     image_tag = ENVIRONMENT_IMAGE
@@ -113,16 +106,13 @@ def build_environment_image(force: bool = False) -> str:
             print(f"✅ Image {image_tag} already exists")
             return image_tag
 
-    # Find archipelago directory
-    archipelago_dir = find_archipelago_dir()
-    if not archipelago_dir:
+    repo_root = find_repo_root()
+    if not repo_root:
         raise RuntimeError(
-            "Archipelago directory not found. Looked in:\n"
-            + "\n".join(f"  - {p}" for p in ARCHIPELAGO_PATHS)
-            + "\n\nClone it with: git clone https://github.com/Mercor-Intelligence/archipelago.git"
+            f"environment/Dockerfile not found under {REPO_ROOT}"
         )
 
-    environment_dir = archipelago_dir / "environment"
+    environment_dir = repo_root / "environment"
     dockerfile = environment_dir / "Dockerfile"
 
     if not dockerfile.exists():

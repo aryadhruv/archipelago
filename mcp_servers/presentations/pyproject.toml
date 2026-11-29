@@ -4,9 +4,9 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 
 [project]
-name = "mercor-rls-slides"
+name = "mcp-slides"
 version = "0.1.0"
-description = "Mercor RLS Slides MCP"
+description = "Slides MCP server"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [

@@ -5,15 +5,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 
-# Add archipelago agents to path if available (for runner imports)
+# Add the agents runner to path if available (for runner imports)
 SMOKE_TEST_DIR = Path(__file__).parent
 MCP_REPO_DIR = SMOKE_TEST_DIR.parent
-ARCHIPELAGO_AGENTS = MCP_REPO_DIR.parent / "archipelago" / "agents"
-if ARCHIPELAGO_AGENTS.exists():
-    sys.path.insert(0, str(ARCHIPELAGO_AGENTS))
+AGENTS_DIR = MCP_REPO_DIR.parent.parent / "agents"
+if AGENTS_DIR.exists():
+    sys.path.insert(0, str(AGENTS_DIR))
 
 from conftest import (  # noqa: E402
     INITIAL_DATA_DIR,
@@ -47,8 +46,6 @@ def load_smoke_config() -> dict:
 
 SMOKE_CONFIG = load_smoke_config()
 
-ARCO_VALIDATE_URL = "https://api.studio.mercor.com/arco/validate"
-
 
 def _extract_tool_name_from_call(tc: Any) -> str | None:
     """Extract tool name from a tool_call object (dict or Pydantic)."""
@@ -78,36 +75,6 @@ def get_tools_called(output: Any) -> set[str]:
                     tools.add(name)
 
     return tools
-
-
-class TestArcoValidation:
-    """Test that arco.toml and mise.toml are correctly configured."""
-
-    def test_arco_mise_validation(self) -> None:
-        """Validate arco.toml + mise.toml configuration via arco API."""
-        arco_path = MCP_REPO_DIR / "arco.toml"
-        mise_path = MCP_REPO_DIR / "mise.toml"
-
-        assert arco_path.exists(), f"arco.toml not found at {arco_path}"
-        assert mise_path.exists(), f"mise.toml not found at {mise_path}"
-
-        arco_content = arco_path.read_text()
-        mise_content = mise_path.read_text()
-
-        response = httpx.post(
-            ARCO_VALIDATE_URL,
-            json={"arco_toml": arco_content, "mise_toml": mise_content},
-            timeout=30,
-        )
-
-        assert response.status_code == 200, f"Arco API returned {response.status_code}"
-
-        result = response.json()
-        if not result.get("valid"):
-            errors = result.get("errors", [])
-            pytest.fail(f"Arco validation failed: {errors}")
-
-        print("Arco + mise.toml validation passed")
 
 
 # Check if runner is available (including all required imports)

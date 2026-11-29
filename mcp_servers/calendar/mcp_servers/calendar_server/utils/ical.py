@@ -374,7 +374,7 @@ def add_event_to_calendar(
     else:
         logger.info(f"calendar file does not exist: {file_path}")
         calendar = Calendar()
-        calendar.add("prodid", "-//Archipelago Calendar Server//EN")
+        calendar.add("prodid", "-//Eval Harness Calendar Server//EN")
         calendar.add("version", "2.0")
 
     # Add the event
