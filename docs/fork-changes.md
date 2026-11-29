@@ -1,6 +1,6 @@
 # Changes from upstream
 
-This fork of [Mercor-Intelligence/archipelago](https://github.com/Mercor-Intelligence/archipelago)
+This fork of an Apache-2.0 upstream project (see [NOTICE](../NOTICE))
 is kept as a generic harness for comparing many models on the same tasks. It
 differs from upstream as follows. [`upstream-internals.md`](./upstream-internals.md)
 covers what upstream itself filters out or leaves dormant, and how to restore
@@ -20,6 +20,27 @@ what we removed.
   releases older than 0.13.4 couldn't parse them. The lockfiles pin every
   dependency, and `uv sync --locked` installs exactly those. The environment
   image now pins uv 0.13.4.
+- **Upstream branding.** The project is renamed Eval Harness. Upstream's name
+  and its company's name appear only in [`NOTICE`](../NOTICE). Renames:
+  `eval-harness-{agents,environment,grid,human}` packages; MCP server packages
+  `mcp-<server>`; the vendored shared package `packages/mcp-shared`; image
+  `eval-harness-environment:local` and compose project `eval-harness-<port>`;
+  `EVAL_HARNESS_BASE_IMAGE`/`EVAL_HARNESS_APT_MIRROR`; grid container label
+  `eval-harness.grid.owner`; the coordinator's per-VCA config dir `agent/`;
+  `get_agents_cwd`; `REPO_DIR` in the examples; the env-var carrier prefix
+  `STUDIO_ENV__`; the stirrup wording option `default` (was the company name).
+  `CITATION.cff` and the README's paper, disclaimer and dataset sections are
+  gone.
+  - Removed: the internal document-cache extractor (grading now tries Reducto,
+    then the local parser), the old-layout container cleanup in the examples,
+    the per-server ArCo deployment docs and the arco validation smoke test,
+    and the vendored shared package's CI, migration, UI-generator and unused
+    sub-packages (only `mcp_actor` and `mcp_schema` are imported).
+  - `examples/hugging_face_task` needs `HF_DATASET` set to the dataset repo id.
+  - Environment test fixtures start servers from the in-image venvs instead of
+    cloning upstream.
+  - Upgrading: rebuild the environment image (old tags and grid rows that name
+    them aren't migrated), and re-run `uv sync --locked` in every project.
 
 ## Added
 
@@ -47,17 +68,15 @@ what we removed.
   `false`, set `context_window_tokens` in the agent config for every model.
 - **Parallel environments.** The environment's compose file no longer fixes the
   container name. The host port comes from `ENV_PORT` (default `8080`) and
-  the compose project is named after it (`archipelago-<port>`), so each port
-  is its own environment. All share the image `archipelago-environment:local`,
+  the compose project is named after it (`eval-harness-<port>`), so each port
+  is its own environment. All share the image `eval-harness-environment:local`,
   overridable with `ENV_IMAGE`. Containers use Docker's default bridge
   network rather than one network per project. The examples build `ENV_URL`
   from `ENV_PORT` unless `ENV_URL` is set, and skip `--build` when
   `ENV_IMAGE` is set.
   - Upgrading: a container from the old layout (project `environment`,
-    container `archipelago-environment`) keeps holding port 8080, and the new
-    one fails with "port is already allocated". The examples remove that
-    container themselves when they run on port 8080, as their `down` used to.
-    For manual `docker compose up`, remove it and its old image
+    container with a fixed name) keeps holding port 8080, and the new
+    one fails with "port is already allocated". Remove that container and its old image
     (`environment-environment`) once with
     `docker compose -p environment down --rmi local`.
 
@@ -219,7 +238,7 @@ what we removed.
     read `environment/.dockerignore`, because the context is the repo root, so
     host venvs and `environment/.env` were copied into the image.
   - Every `uv sync` is `--locked`. Six server lockfiles lacked metadata for
-    their local `mercor-mcp-shared` package, and the build had been
+    their local `mcp-shared` package, and the build had been
     re-locking them silently. They're refreshed, with no version changes.
   - Server venvs skip their dev groups (basedpyright and its bundled Node,
     ruff, pytest). The runner's venv keeps them, because `runner/utils/s3.py`
@@ -236,7 +255,7 @@ what we removed.
   - A failed step now fails the build: the code step's `;` chain is now `&&`,
     and each server sync in the loop exits on error. The unused GitHub-token secret is gone.
   - New build args `BASE_IMAGE` and `APT_MIRROR` (set through
-    `ARCHIPELAGO_BASE_IMAGE` and `ARCHIPELAGO_APT_MIRROR` for `docker
+    `EVAL_HARNESS_BASE_IMAGE` and `EVAL_HARNESS_APT_MIRROR` for `docker
     compose`) let restricted networks use a registry or apt mirror. The
     Dockerfile has no `# syntax` line, so BuildKit doesn't fetch a frontend
     from Docker Hub. The mirror must serve `/debian` and `/debian-security`, and

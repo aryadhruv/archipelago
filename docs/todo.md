@@ -104,7 +104,7 @@ First round done (see `fork-changes.md`). Still open:
 - **`POST /apps` mid-run kills live sessions.** The call in flight hangs
   until its 120 s timeout instead of failing with a clear error.
 - **Path checks order** (`mcp_actor/paths.py`, `_dealias_root_prefix` in the
-  vendored `mercor-mcp-shared`). It stats the raw path before the containment
+  vendored `mcp-shared`). It stats the raw path before the containment
   check, so paths outside the root return different errors depending on
   whether they exist.
 
@@ -117,7 +117,7 @@ First round done (see `fork-changes.md`). Still open:
 
 ### Task and world design
 
-- Keep worlds and tasks separate, as the HuggingFace `mercor/apex-agents`
+- Keep worlds and tasks separate, as the upstream HuggingFace task
   dataset does with `world_id` and `task_input_files`. Build 2–3 company
   worlds with many tasks each.
 - App data is plain files you can generate: mail as mbox under
@@ -129,8 +129,8 @@ First round done (see `fork-changes.md`). Still open:
   types, or everything). Use exact checks such as `golden_file_match`,
   `pattern_match_check`, `spreadsheet_verifier` and `tool_call_check` for
   figures, and the LLM judge for completeness, tone and process.
-- Document extraction order is Mercor cache → Reducto (`REDUCTO_API_KEY`) →
-  local parser. Locally only the last two are available, so compare grades
+- Document extraction order is Reducto (`REDUCTO_API_KEY`) → local
+  parser, so compare grades
   with and without Reducto for PDFs and complex spreadsheets.
 
 ### Fairness rules
@@ -146,7 +146,7 @@ Apply these in every grid.
 
 ## Done
 
-- **Removed external and Mercor-internal pieces.** `fmp`, `edgar_sec` and the
+- **Removed external and upstream-internal pieces.** `fmp`, `edgar_sec` and the
   CAD verifiers; wrote `upstream-internals.md` (#1).
 - **Image MIME detection.** `read_image_file` sniffs PNG/JPEG/GIF/WebP magic
   bytes and falls back to the extension (#2).
@@ -187,6 +187,5 @@ Apply these in every grid.
 - **Leaderboard** (`GET /api/leaderboard`): mean score ± CI, pass rate,
   tokens, time, errors, fails and tool use per model, and a task × model
   matrix.
-- **Parallel runs.** One environment per port (`archipelago-<port>`),
-  `ENV_IMAGE` pinning, default bridge network (#4). The examples remove an
-  old-layout container before starting on port 8080 (#5).
+- **Parallel runs.** One environment per port (`eval-harness-<port>`),
+  `ENV_IMAGE` pinning, default bridge network (#4).

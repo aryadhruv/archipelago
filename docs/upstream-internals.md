@@ -1,7 +1,7 @@
 # Upstream internals: what is missing or dormant in the public tree
 
-Upstream publishes this repo from Mercor's internal `Mercor-io/studio` monorepo
-(an "island" called `oss_archipelago`). The publish step filters out some
+Upstream publishes this repo from its internal monorepo
+(an "island" for the open-source build). The publish step filters out some
 modules, and the code that remains still has hooks for internal services. This
 note records both, so we can revive or replace pieces later. It reflects the
 upstream sync at `2c84e52`.
@@ -45,7 +45,7 @@ See backlog item 10 in `CLAUDE.md`.
 
 | Package | Used by | Fallback |
 |---|---|---|
-| `mercor_cas_client` | `agents/runner/utils/cas_direct_emit.py`, `cas_ledger_emit.py`; `grading/runner/utils/cas_ledger_emit.py` | Soft import; cost-ledger emission is skipped. |
+| `cas_client` (renamed from upstream's private package) | `agents/runner/utils/cas_direct_emit.py`, `cas_ledger_emit.py`; `grading/runner/utils/cas_ledger_emit.py` | Soft import; cost-ledger emission is skipped. |
 | `modal_helpers` | `grading/runner/evals/utils/s3.py` | Falls back to a default `aioboto3.Session()`. |
 | `rls_pipeline_config` | Comment in `grading/runner/evals/registry.py` (`agentic_guidance.py`) | Not imported. |
 | Studio `packages/islands/...` | Comments in `agents/.../stirrup_agent/main.py`, `agents/runner/utils/app_identity.py`, `environment/runner/grade.py`, `grading/runner/grading_entrypoint.py` | Some code is duplicated from there; the rest is only described. |
@@ -70,9 +70,8 @@ settings are unset. Setting names come from each runner's
 | Datadog logs and metrics | agents, grading, environment | `DATADOG_LOGGING`, `DATADOG_API_KEY`, `DATADOG_APP_KEY` | `logging/datadog_logger.py`, `utils/metrics.py` |
 | S3 logs and snapshots | agents, environment, grading | `S3_LOGGING`, `S3_SNAPSHOTS_BUCKET`, `S3_SNAPSHOTS_PREFIX`, `S3_DEFAULT_REGION` | `agents/runner/utils/logging/s3_log_*.py`, `environment/runner/utils/s3*.py`, `grading/runner/utils/s3_transfer.py` |
 | LLM gateway | agents, grading | `LLM_GATEWAY_API_BASE`, `LLM_GATEWAY_API_KEY` | `runner/utils/llm.py` |
-| Cost ledger (CAS) | agents, grading | needs `mercor_cas_client` | `runner/utils/cas_ledger_emit.py`, `budget_meter.py`, `budget_hydration.py` |
+| Cost ledger (CAS) | agents, grading | needs `cas_client` | `runner/utils/cas_ledger_emit.py`, `budget_meter.py`, `budget_hydration.py` |
 | Request signing | agents, environment | `API_SIGNING_PRIVATE_KEY`, `API_SIGNING_PUBLIC_KEY` | `runner/utils/signing.py` |
-| Mercor document cache | grading | `MERCOR_DOCUMENT_API`, `MERCOR_DOCUMENT_API_KEY` | `grading/runner/utils/file_extraction/methods/mercor_document_cache.py` |
 | Reducto (third-party parsing) | grading | `REDUCTO_API_KEY` | `grading/runner/utils/file_extraction/methods/reducto*` |
 | Vertex prompt cache | grading | `GRADING_VERTEX_CACHE_PROJECT`, `GRADING_VERTEX_CACHE_LOCATION`, `GRADING_PROMPT_CACHE_*` | `grading/runner/utils/llm.py` |
 | Modal (sandboxes, Lighthouse) | agents, grading | `LIGHTHOUSE_MODAL_APP_NAME` (agents), `MODAL_*` | `grading/runner/evals/lighthouse_result/`, `grading/runner/evals/utils/s3.py` (via `modal_helpers`) |

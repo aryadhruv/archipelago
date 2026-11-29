@@ -1,11 +1,6 @@
-# Archipelago
+# Eval Harness
 
-<a href="https://arxiv.org/abs/2601.14242"><img src="https://img.shields.io/badge/📝-Paper-b31b1b"></a>
-<a href="https://huggingface.co/datasets/mercor/apex-agents"><img src="https://img.shields.io/badge/🤗-Data-yellow"></a>
-<a href="http://mercor.com/blog/introducing-apex-agents"><img src="https://img.shields.io/badge/📰-Blog-0ea5e9"></a>
-<a href="mailto:apex@mercor.com"><img src="https://img.shields.io/badge/✉️-Contact-green"></a>
-
-Archipelago is a system for running and evaluating AI agents against MCP applications. It consists of three main components:
+Eval Harness is a system for running and evaluating AI agents against MCP applications. It consists of three main components:
 
 1. **Environment**: Headless environment that exposes an MCP gateway
 2. **Agents**: Extensible agent runner with a registry of configurable agent implementations
@@ -15,7 +10,7 @@ All components run in Docker containers.
 
 The environment is meant to be run independently as a sandbox, and then an LLM agent connects to the exposed MCP server. The agents runner spawns and manages environment sandboxes automatically.
 
-> This is a fork of [Mercor-Intelligence/archipelago](https://github.com/Mercor-Intelligence/archipelago). See [docs/fork-changes.md](./docs/fork-changes.md) for what differs.
+> Derived from an Apache-2.0 project; see [NOTICE](./NOTICE). See [docs/fork-changes.md](./docs/fork-changes.md) for what differs.
 
 ## Table of Contents
 
@@ -28,7 +23,6 @@ The environment is meant to be run independently as a sandbox, and then an LLM a
   - [Running the Environment](#running-the-environment)
   - [Running Agents](#running-agents)
   - [Running the Grading](#running-the-grading)
-- [Citation](#citation)
 
 ---
 
@@ -48,9 +42,7 @@ This quick start walks you through running a single task end-to-end using the pr
 ### 1. Set Up Environment Variables
 
 ```bash
-cd archipelago
-
-# Copy example env files
+# From the repo root, copy example env files
 cp environment/.env.example environment/.env
 cp agents/.env.example agents/.env
 cp grading/.env.example grading/.env
@@ -72,10 +64,11 @@ We provide two examples:
 
 **Option A: HuggingFace Benchmark Task (Recommended)**
 
-Run tasks from the [mercor/apex-agents](https://huggingface.co/datasets/mercor/apex-agents) benchmark dataset with 480 professional services tasks.
+Run tasks from a HuggingFace task dataset. Set `HF_DATASET` to its repo id.
 
 ```bash
 cd examples/hugging_face_task
+export HF_DATASET=<owner>/<dataset>
 ./run.sh
 ```
 
@@ -365,7 +358,7 @@ The system automatically:
 
 ## Local Development
 
-The easiest way to run Archipelago locally is using Docker.
+The easiest way to run Eval Harness locally is using Docker.
 
 ### Prerequisites
 
@@ -494,35 +487,3 @@ The grading system will automatically validate configuration, compute snapshot d
 - Final score
 - Rationales and prompts used
 - Artifacts evaluated
-
----
-
-## Legal disclaimer on the content of worlds
-
-This material is provided for research, educational, and informational purposes only. It consists of hypothetical, simulated financial and legal and regulatory analyses and illustrative scenarios (including, without limitation, simulated leverage buyout structures, capital structures, financing terms, valuation ranges, projected returns, and potential mergers, acquisitions, divestitures, or other strategic transactions, legal memoranda, hypothetical legal advice to a company, hypothetical correspondences to regulatory agencies, etc.). No representation is made that any scenario described herein is likely to occur, is being contemplated by any person, or reflects an actual proposed or pending transaction or any legal, regulatory, or compliance risk.
-
-This material does not constitute (and should not be construed as) financial, investment, legal, tax, accounting, or other professional advice, and is not intended to form the basis of any investment decision or any contract. The analyses and outputs in this material are based on assumptions, estimates, modeling methodologies, and hypothetical legal scenarios, that may prove incorrect. The financial and legal information is derived from publicly available information and third‑party sources that have not been independently verified. Any projections, forward‑looking statements, scenario outputs, similar financial information, and any legal documents, memoranda, and correspondence, are hypothetical and thus inherently uncertain and are provided solely to illustrate how results might change under different assumptions. No representation or warranty (express or implied) is made regarding this material, and it is provided on an “as‑is” and “as‑available” basis.
-
-To the maximum extent permitted by applicable law, Mercor disclaims any liability for any direct or indirect losses or damages arising from or related to the use of (or reliance on) this material, including without limitation any loss of profits, loss of business, loss of goodwill, or consequential, incidental, special, punitive, or exemplary damages, even if advised of the possibility of such damages. Nothing in this disclaimer limits or excludes liability that cannot be limited or excluded under applicable law.
-
-## Intended Use & Restrictions
-
-APEX-Agents is intended exclusively for model evaluation. Any use of this dataset for training, fine-tuning, or parameter fitting is forbidden. Crawling or scraping the dataset is also forbidden.
-
-## Citation
-
-If you use Archipelago in your research, please cite our paper:
-
-```bibtex
-@misc{vidgen2026apexagents,
-  title        = {APEX--Agents},
-  author       = {Vidgen, Bertie and Mann, Austin and Fennelly, Abby and Stanly, John Wright and Rothman, Lucas and Burstein, Marco and Benchek, Julien and Ostrofsky, David and Ravichandran, Anirudh and Sur, Debnil and Venugopal, Neel and Hsia, Alannah and Robinson, Isaac and Huang, Calix and Varones, Olivia and Khan, Daniyal and Haines, Michael and Richards, Zach and Mahapatra, Chirag and Foody, Brendan and Nitski, Osvald},
-  year         = {2026},
-  howpublished = {arXiv},
-  url          = {https://arxiv.org/abs/2601.14242}
-}
-```
-
-Paper: https://arxiv.org/abs/2601.14242
-
----

@@ -1,8 +1,8 @@
-# Archipelago fork: working notes
+# Eval Harness fork: working notes
 
 This fork aims to be a clean, generic harness for comparing many models on the same tasks. Each model gets a short prompt and a world of files, chooses its own files, tools and approach, and is scored with rubrics. These notes cover what we learned from reading the upstream repo and running `examples/simple_task` locally. The remaining sections list the cleanup and fixes planned for this fork.
 
-Upstream is `Mercor-Intelligence/archipelago`. Its commits are automated syncs ("Sync archipelago from Mercor-io/studio@…"). Expect large drops in each upstream sync, so keep our changes in small, isolated commits.
+Upstream is the original Apache-2.0 project (see `NOTICE`). Its commits are automated syncs from its internal monorepo. Expect large drops in each upstream sync, so keep our changes in small, isolated commits.
 
 ## Layout
 
@@ -13,7 +13,7 @@ Upstream is `Mercor-Intelligence/archipelago`. Its commits are automated syncs (
 - `grid/`: the grid runner. `python -m grid run <grid.json>` runs tasks × models × repeats in parallel and records state in `grid.db` (see `grid/README.md`).
 - `examples/`: thin wrappers. `simple_task/main.py` runs populate → `/apps` → agent → snapshot → grading.
 - `docs/fork-changes.md`: what this fork changed relative to upstream (removed servers and verifiers, added settings, fixes). Update it with every change in behavior.
-- `docs/upstream-internals.md`: what upstream filtered out before publishing (agentic verifier, private packages, app servers), the Mercor services that stay dormant locally (Datadog, Redis, S3, LLM gateway, webhooks…), and what this fork removed. Check it before reviving any of them.
+- `docs/upstream-internals.md`: what upstream filtered out before publishing (agentic verifier, private packages, app servers), the upstream services that stay dormant locally (Datadog, Redis, S3, LLM gateway, webhooks…), and what this fork removed. Check it before reviving any of them.
 - `docs/grid-analytics.md`: how each dashboard number is calculated and aggregated.
 - `docs/todo.md`: the fork's work list.
 
@@ -27,7 +27,7 @@ cd examples/simple_task && bash run.sh     # run.sh had no exec bit upstream
 - Always use `uv sync --locked`: the lockfiles pin every dependency, and this fork dropped upstream's `exclude-newer` cutoffs. The image pins uv 0.13.4. An unlocked sync pulls a newer `mcp` that breaks `from mcp import McpError`.
 - Model strings look like `openrouter/anthropic/claude-sonnet-5.5`, or `litellm_proxy/<alias>` with `LITELLM_PROXY_API_BASE`/`_KEY` set (every call then goes through the proxy). The judge is set in `grading_settings.json` with `llm_judge_model`.
 - `mcp_config.json` needs the server's own venv Python (`/app/mcp_servers/<server>/.venv/bin/python`) and `MCP_TRANSPORT=stdio`. Without it you get `ModuleNotFoundError: mcp_schema`, or the server starts over HTTP on :5000.
-- With `ENV=local` and the env vars unset, Mercor-internal code paths are inactive: the LLM gateway, Mercor's document cache, cost ledgers, Datadog, Redis, Modal and webhooks.
+- With `ENV=local` and the env vars unset, upstream-internal code paths are inactive: the LLM gateway, cost ledgers, Datadog, Redis, Modal and webhooks.
 - The examples run on free OpenRouter models in every role. There are three grid types (text, images, human-in-the-loop; see `examples/README.md`), each with models that can do its task.
 
 ### Local patches
