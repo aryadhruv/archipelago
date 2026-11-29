@@ -148,7 +148,7 @@ grading_conversations_ctx: ContextVar[bool] = ContextVar(
 )
 
 # Flow-scoped "time to first successful LLM" SLI — shared infra. Mirrors the
-# agents-side decorator (see archipelago/agents/runner/utils/decorators.py).
+# agents-side decorator (see agents/runner/utils/decorators.py).
 # Default prefix is "studio.grading" so a caller that sets only
 # `flow_started_at_ctx` (and forgets the prefix) still lands under the grading
 # namespace — backward-compat default for grading.
@@ -209,12 +209,12 @@ def _flow_tags_from_prefix(prefix: str) -> list[str]:
     """Derive (flow_type, mode) tags from a `studio.<flow>[.<mode>]` prefix.
 
     Physical duplicate of the agents-side helper at
-    `archipelago/agents/runner/utils/decorators.py::_flow_tags_from_prefix`.
-    The two packages are separate uv projects (`archipelago-agents` /
+    `agents/runner/utils/decorators.py::_flow_tags_from_prefix`.
+    The two packages are separate uv projects (`eval-harness-agents` /
     `grading`) with independent venvs, so a shared module would need a third
     package — out of scope here. Parity is enforced by identical
     `test_flow_tags_parser_*` tests in both
-    `archipelago/{agents,grading}/tests/test_llm_call_correlation.py`; any
+    `{agents,grading}/tests/test_llm_call_correlation.py`; any
     contract change MUST update both files AND both test sets in the same
     commit.
 

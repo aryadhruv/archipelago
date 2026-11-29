@@ -12,7 +12,7 @@ runner's ``SNAPSHOT_DIFF`` helper reports two files the agent deleted, and
 ``EvalIds.OUTPUT_LLM`` grades against that.
 
 MIRRORS ``rl-studio/server/packages/snapshots/file_subtraction.py``, and will
-mirror ``archipelago/environment/runner/data/populate/file_subtraction.py`` once
+mirror ``environment/runner/data/populate/file_subtraction.py`` once
 #17811 lands — that path does not exist yet, so today this is the SECOND copy of
 the rule, not the third. Copies at all, deliberately: these are separate
 deployables that reach each other over HTTP.

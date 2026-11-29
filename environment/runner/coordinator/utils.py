@@ -79,10 +79,10 @@ async def validate_mcp_gateway_url(mcp_gateway_url: str) -> None:
         ) from e
 
 
-def get_archipelago_agents_cwd() -> str:
+def get_agents_cwd() -> str:
     """
-    VCAs use Archipelago Agents as their process harness, so the Environment
-    Coordinator needs to find the bundled Archipelago Agents folder before
+    VCAs use the agents runner as their process harness, so the Environment
+    Coordinator needs to find the bundled agents folder before
     spawning a VCA run.
     """
     coordinator_path = Path(__file__).resolve()
@@ -93,7 +93,7 @@ def get_archipelago_agents_cwd() -> str:
         ).is_file():
             return str(candidate)
     raise RuntimeError(
-        f"Could not locate Archipelago agents runner near Environment Coordinator at {coordinator_path}"
+        f"Could not locate the agents runner near Environment Coordinator at {coordinator_path}"
     )
 
 

@@ -35,7 +35,7 @@ attached to it. Consequences of that choice, all deliberate:
 MIRRORS ``rl-studio/server/packages/snapshots/file_subtraction.py``, and the two
 copies are deliberate — the runner and the server are separate deployables that
 reach each other over HTTP, the same reason ``WorldMount`` is defined twice (see
-``archipelago/agents/modal_models.py``). They are not the same function anyway:
+``agents/modal_models.py``). They are not the same function anyway:
 the server copy parses S3 KEYS to PREDICT what materialization will produce, so
 the grading diff can exclude those paths; this copy walks a FILESYSTEM to ENFORCE
 it. Same rules, different substrate.

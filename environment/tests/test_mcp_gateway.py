@@ -1,7 +1,7 @@
 """Tests for MCP gateway functionality.
 
 Verifies the MCP gateway can be configured and accessed via FastMCPClient.
-Replicates the functionality from archipelago/tests/no_servers/smoke_test.py
+Replicates the functionality from upstream tests/no_servers/smoke_test.py
 """
 
 import httpx
@@ -19,7 +19,7 @@ from runner.gateway.gateway import (
 class TestMCPGatewayEmptyServers:
     """Tests for MCP gateway with zero servers configured.
 
-    Replicates: archipelago/tests/no_servers/smoke_test.py
+    Replicates: upstream tests/no_servers/smoke_test.py
 
     Verifies:
     1. The /apps endpoint accepts an empty mcpServers configuration

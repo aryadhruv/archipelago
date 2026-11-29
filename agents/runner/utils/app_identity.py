@@ -85,7 +85,7 @@ ACTOR_EMAIL_VAR = "EXPERT_MODAL_ACTOR_EMAIL"
 #: How the sandbox is HANDED that address, globally and per service. Mirrors
 #: ``STUDIO_ENV_CARRIER_PREFIX`` / ``service_carrier_name`` in the server's
 #: ``packages/islands/shared/studio_env.py``.
-_CARRIER_PREFIX = "MERCOR_STUDIO_ENV__"
+_CARRIER_PREFIX = "STUDIO_ENV__"
 _CARRIER_SERVICE_SEP = "__"
 
 #: Keep an operator-facing reason short enough to sit on a result payload.

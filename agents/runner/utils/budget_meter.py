@@ -1,6 +1,6 @@
 """Per-cost-unit LLM spend meter, backed by Redis — the shared guardrail core.
 
-CANONICAL SOURCE — vendored verbatim into the archipelago and pipelines runners by
+CANONICAL SOURCE — vendored verbatim into the agents and grading runners by
 ``scripts/vendor_budget_meter.py`` (parity-tested); edit only this file.
 Client-injected: every op takes an async Redis client (or ``None``) so the three
 consumers (server, agents runner, grading runner) pass their own.
@@ -38,10 +38,10 @@ from pydantic import BaseModel
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-# ddtrace is optional — the archipelago runners don't ship it.
+# ddtrace is optional — these runners don't ship it.
 try:
     _tracer = importlib.import_module("ddtrace.trace").tracer
-except ImportError:  # pragma: no cover - archipelago runners have no ddtrace
+except ImportError:  # pragma: no cover - these runners have no ddtrace
     _tracer = None
 
 # 2 days: keys are a cache over the durable mirror and re-hydrate on miss; active

@@ -1,4 +1,4 @@
-# Archipelago Agents
+# Eval Harness Agents
 
 An extensible framework for running AI agents against environment sandboxes. Uses a registry-based architecture that allows custom agent implementations with configurable parameters.
 
@@ -143,7 +143,7 @@ active agent definitions after import.
 1. **Navigate to agents directory:**
 
    ```bash
-   cd archipelago/agents
+   cd agents
    ```
 
 2. **Set Up Environment Variables:**
@@ -276,7 +276,7 @@ The output returned by agent implementations:
 The agents framework supports multiple logging backends configured via environment variables:
 
 - **File**: Local JSON file logging
-- **API**: Persists logs via `/internal/archipelago/webhooks/trajectory-logs`
+- **API**: Persists logs via `/internal/webhooks/trajectory-logs`
 - **Redis**: Real-time streaming logs
 - **Datadog**: APM and metrics
 

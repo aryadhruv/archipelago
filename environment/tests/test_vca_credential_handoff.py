@@ -49,7 +49,7 @@ def test_actor_id_is_handed_over_the_environment(
 def test_the_variable_name_is_the_one_the_runner_reads() -> None:
     """One name across two packages.
 
-    The agent runner lives in ``archipelago/agents`` and cannot be imported
+    The agent runner lives in ``agents`` and cannot be imported
     from here, so pin the literal on both sides instead. A rename in either
     package fails this and sends the author to the other one, rather than
     silently handing every run an empty actor id.

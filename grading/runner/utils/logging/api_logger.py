@@ -42,7 +42,7 @@ def _to_http_payload(log_data: dict[str, Any]) -> dict[str, Any]:
 
 async def _post_log_batch(batch: list[dict[str, Any]]) -> None:
     payload = {"logs": [_to_http_payload(log_data) for log_data in batch]}
-    url = f"{settings.RL_STUDIO_API}/internal/archipelago/webhooks/grading-logs"
+    url = f"{settings.RL_STUDIO_API}/internal/webhooks/grading-logs"
     try:
         await studio_post_json(
             url,

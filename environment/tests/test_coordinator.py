@@ -191,7 +191,7 @@ def write_agent_config_files(
     root: Path,
     actor_id: str = "admin_agent",
 ) -> None:
-    agent_dir = root / "agent_configs" / actor_id / "archipelago_agent"
+    agent_dir = root / "agent_configs" / actor_id / "agent"
     agent_dir.mkdir(parents=True)
     (agent_dir / "agent_config.json").write_text(
         json.dumps(
@@ -316,7 +316,7 @@ def test_coordinator_config_log_json_filters_agent_env() -> None:
     assert payload["checkpoints"][0]["type"] == "tool_call"
 
 
-def test_get_archipelago_agents_cwd_from_sibling_agents_dir(
+def test_get_agents_cwd_from_sibling_agents_dir(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tools_dir = tmp_path / "tools"
@@ -330,7 +330,7 @@ def test_get_archipelago_agents_cwd_from_sibling_agents_dir(
 
     monkeypatch.setattr(coordinator_utils, "__file__", str(coordinator_file))
 
-    assert coordinator_utils.get_archipelago_agents_cwd() == str(agents_dir)
+    assert coordinator_utils.get_agents_cwd() == str(agents_dir)
 
 
 @pytest.fixture(autouse=True)
@@ -810,7 +810,7 @@ async def test_invoke_agent_action_records_run_metadata(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -873,7 +873,7 @@ async def test_invoke_agent_drops_privileges_when_user_configured(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
 
     captured: dict[str, Any] = {}
@@ -1001,7 +1001,7 @@ async def test_invoke_agent_action_uses_runner_port_for_mcp_gateway_url(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1051,7 +1051,7 @@ async def test_invoke_agent_action_fails_when_agent_output_errors(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1108,7 +1108,7 @@ async def test_invoke_agent_action_times_out(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     if action_timeout_seconds is None:
         monkeypatch.setattr(
@@ -1237,7 +1237,7 @@ async def test_agent_deadline_fires_before_the_coordinator_kills_it(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     monkeypatch.setattr(coordinator_runtime, "MIN_INNER_TIMEOUT_HEADROOM_SECONDS", 2)
     write_agent_config_files(root)
@@ -1306,7 +1306,7 @@ async def test_invoke_agent_timeout_keeps_output_written_before_the_kill(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1375,7 +1375,7 @@ async def test_invoke_agent_timeout_does_not_salvage_a_self_reported_failure(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1437,7 +1437,7 @@ async def test_invoke_agent_timeout_with_nothing_salvageable_still_fails(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1498,7 +1498,7 @@ async def test_invoke_agent_escalates_to_sigkill_when_sigterm_ignored(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     monkeypatch.setattr(coordinator_runtime, "SIGTERM_GRACE_SECONDS", 0.5)
     write_agent_config_files(root)
@@ -1583,7 +1583,7 @@ async def test_event_runs_remaining_actions_when_configured_to_continue(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1650,7 +1650,7 @@ async def test_event_aborts_remaining_actions_by_default(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1716,7 +1716,7 @@ async def test_invoke_agent_captures_persona_stdio_to_the_run_dir(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1761,7 +1761,7 @@ async def test_failed_persona_run_logs_its_stderr_tail(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(
@@ -1809,7 +1809,7 @@ async def test_invoke_agent_action_fails_when_agent_output_missing(
         (sys.executable, "-m", "runner.main"),
     )
     monkeypatch.setattr(
-        coordinator_runtime, "get_archipelago_agents_cwd", lambda: str(runner_dir)
+        coordinator_runtime, "get_agents_cwd", lambda: str(runner_dir)
     )
     write_agent_config_files(root)
     write_config(

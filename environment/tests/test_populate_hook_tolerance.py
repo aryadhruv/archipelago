@@ -241,14 +241,14 @@ class TestIdentityClassification:
     ) -> None:
         """The sandbox's carrier is not what any hook ran as.
 
-        The sandbox is handed the persona under `MERCOR_STUDIO_ENV__…` and
+        The sandbox is handed the persona under `STUDIO_ENV__…` and
         `start.sh` copies it onto the app-facing name only inside each SERVICE
         subshell — never for a hook. So a hook that did not get the app-facing
         name ran as nobody, and reading the carrier here would attribute the
         rejection to a person this hook never acted as.
         """
         monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.setenv("MERCOR_STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
         unpinned = LifecycleHook(name="app", command="true", env={"OTHER": "x"})
         assert populate_main._pinned_actor_email(unpinned) is None
 
@@ -257,7 +257,7 @@ class TestIdentityClassification:
     ) -> None:
         """Not readable as the actor, but readable as "the merge was lost"."""
         monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.setenv("MERCOR_STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
         assert populate_main._sandbox_was_given_an_actor() is True
 
     def test_a_blank_carrier_is_not_a_lost_merge(
@@ -268,13 +268,13 @@ class TestIdentityClassification:
         Which is every task until a world opts in, so a truthiness read here is
         the difference between silence and an error on every failed hook.
         """
-        monkeypatch.setenv("MERCOR_STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", "")
+        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", "")
         assert populate_main._sandbox_was_given_an_actor() is False
 
     def test_no_carrier_at_all_is_not_a_lost_merge(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.delenv("MERCOR_STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", raising=False)
+        monkeypatch.delenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", raising=False)
         assert populate_main._sandbox_was_given_an_actor() is False
 
     def test_reason_is_bounded(self) -> None:
@@ -387,7 +387,7 @@ class TestPostPopulateTolerance:
         the actor.
         """
         monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.setenv("MERCOR_STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
         unpinned = LifecycleHook(name="crm", command=f'echo "{_REJECTION}" >&2; exit 1')
 
         logged: list[str] = []
@@ -400,7 +400,7 @@ class TestPostPopulateTolerance:
 
         assert any(
             "running as NO pinned actor" in line
-            and "MERCOR_STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL" in line
+            and "STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL" in line
             for line in logged
         )
 
@@ -409,7 +409,7 @@ class TestPostPopulateTolerance:
     ) -> None:
         """Every task today carries no studio env; none of them may log this."""
         monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.delenv("MERCOR_STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", raising=False)
+        monkeypatch.delenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", raising=False)
         logged: list[str] = []
         sink_id = logger.add(lambda m: logged.append(str(m)), level="ERROR")
         try:

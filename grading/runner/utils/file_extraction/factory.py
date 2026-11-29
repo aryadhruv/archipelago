@@ -14,11 +14,8 @@ from .base import BaseFileExtractor
 from .methods import (
     ArchiveExtractor,
     LocalExtractor,
-    MercorDocumentCache,
     ReductoExtractor,
-    mercor_document_cache_env_configured,
 )
-from .methods.mercor_document_cache import is_transient_cache_error
 from .types import ExtractedContent
 
 _REQUIRE_REMOTE_PARSE: ContextVar[bool] = ContextVar(
@@ -27,7 +24,7 @@ _REQUIRE_REMOTE_PARSE: ContextVar[bool] = ContextVar(
 
 
 class RemoteParseUnavailableError(RuntimeError):
-    """The document cache failed transiently and no direct Reducto is configured."""
+    """A remote parse was required but is unavailable."""
 
 
 @contextmanager
@@ -76,38 +73,14 @@ class FileExtractionService:
 
         self._extractors.append(ArchiveExtractor(self))
 
-        # Initialize document extraction.
-        #
-        # Fallback order (used by `extract_from_file`):
-        #   1. MercorDocumentCache — content-addressed, shares parses across
-        #      snapshots. Requires MERCOR_DOCUMENT_API + MERCOR_DOCUMENT_API_KEY.
-        #   2. ReductoExtractor — direct third-party parser. Bypasses our cache
-        #      so we still grade when the cache backend is degraded. Requires
-        #      REDUCTO_API_KEY.
-        #   3. LocalExtractor — last-resort offline parser (registered above).
-        #
-        # Both MercorDocumentCache and the direct ReductoExtractor are
-        # registered when their respective env vars are present; they are not
-        # mutually exclusive any more.
-        try:
-            if mercor_document_cache_env_configured():
-                self._extractors.append(MercorDocumentCache())
-                logger.info(
-                    "[FILE EXTRACTION SERVICE] MercorDocumentCache initialized "
-                    "(primary: Mercor's document cache)"
-                )
-        except Exception as e:
-            logger.warning(
-                f"[FILE EXTRACTION SERVICE] Could not initialize MercorDocumentCache: {e}"
-            )
-
+        # Reducto is tried first when REDUCTO_API_KEY is set; LocalExtractor
+        # (registered above) is the offline fallback.
         try:
             api_key = os.getenv("REDUCTO_API_KEY")
             if api_key:
                 self._extractors.append(ReductoExtractor(api_key=api_key))
                 logger.info(
-                    "[FILE EXTRACTION SERVICE] ReductoExtractor initialized "
-                    "(direct fallback — bypasses Mercor's document cache)"
+                    "[FILE EXTRACTION SERVICE] ReductoExtractor initialized"
                 )
         except Exception as e:
             logger.warning(
@@ -117,8 +90,7 @@ class FileExtractionService:
         if not any(isinstance(e, ReductoExtractor) for e in self._extractors):
             logger.warning(
                 "[FILE EXTRACTION SERVICE] No document extraction backend "
-                "configured. Set MERCOR_DOCUMENT_API + MERCOR_DOCUMENT_API_KEY "
-                "and/or REDUCTO_API_KEY."
+                "configured. Set REDUCTO_API_KEY."
             )
 
         logger.info(
@@ -185,36 +157,12 @@ class FileExtractionService:
         Get the preferred Reducto-style document extractor for a file type.
 
         Returns the first registered ReductoExtractor (or subclass) that
-        supports this file type. In production this is the Mercor document
-        cache; in local dev or when only REDUCTO_API_KEY is configured this
-        is the direct Reducto extractor.
+        supports this file type.
         """
         file_extension = file_path.suffix.lower()
         for extractor in self._extractors:
             if isinstance(extractor, ReductoExtractor) and extractor.supports_file_type(
                 file_extension
-            ):
-                return extractor
-        return None
-
-    def get_mercor_cache_extractor(self, file_path: Path) -> BaseFileExtractor | None:
-        """Get the Mercor document cache extractor for this file type, if any."""
-        file_extension = file_path.suffix.lower()
-        for extractor in self._extractors:
-            if isinstance(
-                extractor, MercorDocumentCache
-            ) and extractor.supports_file_type(file_extension):
-                return extractor
-        return None
-
-    def get_direct_reducto_extractor(self, file_path: Path) -> BaseFileExtractor | None:
-        """Get the direct (non-cached) ReductoExtractor for this file type, if any."""
-        file_extension = file_path.suffix.lower()
-        for extractor in self._extractors:
-            if (
-                isinstance(extractor, ReductoExtractor)
-                and not isinstance(extractor, MercorDocumentCache)
-                and extractor.supports_file_type(file_extension)
             ):
                 return extractor
         return None
@@ -254,20 +202,14 @@ class FileExtractionService:
         Returns:
             ExtractedContent if extraction succeeded, None otherwise
         """
-        # Reducto-style extractors are tried in this order:
-        #   1. Mercor document cache (content-addressed, shares parses).
-        #   2. Direct Reducto (bypasses our cache; protects grading when the
-        #      cache backend regresses).
-        # Then the local extractor is the final offline fallback.
-        mercor_cache = self.get_mercor_cache_extractor(file_path)
-        direct_reducto = self.get_direct_reducto_extractor(file_path)
+        reducto = self.get_reducto_extractor(file_path)
         local = self.get_local_extractor(file_path)
         archive = self.get_archive_extractor(file_path) if include_archives else None
 
         if prefer_reducto:
-            extractors = [mercor_cache, direct_reducto, local, archive]
+            extractors = [reducto, local, archive]
         else:
-            extractors = [local, archive, mercor_cache, direct_reducto]
+            extractors = [local, archive, reducto]
 
         # Filter to only available extractors and de-duplicate while
         # preserving order (defensive — the getters above already partition
@@ -303,16 +245,6 @@ class FileExtractionService:
                     return result
 
             except Exception as e:
-                if (
-                    extractor is mercor_cache
-                    and direct_reducto is None
-                    and _REQUIRE_REMOTE_PARSE.get()
-                    and is_transient_cache_error(e)
-                ):
-                    raise RemoteParseUnavailableError(
-                        f"document cache failed for {file_path.name} "
-                        f"({type(e).__name__}) and no direct Reducto is configured"
-                    ) from e
                 last_error = e
                 error_type = type(e).__name__
                 error_msg = str(e)

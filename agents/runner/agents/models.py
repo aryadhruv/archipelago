@@ -244,7 +244,7 @@ class AgentDefn(BaseModel):
     agent_impl: AgentImpl | None = None  # Optional - server doesn't need implementation
     run_custom_args_schema: list[TaskFieldSchema] = []  # Per-run custom args schema
     agent_config_fields: list[TaskFieldSchema]  # Configurable fields for this agent
-    # False -> run_agent skips the archipelago env sandbox even if the world has a
+    # False -> run_agent skips the env sandbox even if the world has a
     # built platform image (agent delegates execution elsewhere, e.g. lighthouse).
     requires_environment_sandbox: bool = True
 

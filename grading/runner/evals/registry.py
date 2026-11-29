@@ -292,7 +292,7 @@ _AV_DEFAULT_MAX_ITERATIONS = 200
 _AV_DEFAULT_CRITERION_MAX_ITERATIONS = 40
 _AV_DEFAULT_WALL_CLOCK_SECONDS = 3600
 # Restated, not imported. `scripts/sync_eval_definitions.sh` copies this block
-# verbatim into the server registry, which cannot resolve an archipelago
+# verbatim into the server registry, which cannot resolve a local
 # import. `test_registry_defaults_match_the_runner` pins it to the causes
 # agentic_verifier emits.
 _AV_UNGRADEABLE_CAUSES = [

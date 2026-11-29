@@ -6,9 +6,9 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 
 [project]
-name = "archipelago-agents"
+name = "eval-harness-agents"
 version = "0.1.0"
-description = "Agent implementations for Archipelago"
+description = "Agent implementations for Eval Harness"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -44,7 +44,7 @@ dependencies = [
 # Declare the shipped package explicitly. Without this, setuptools' flat-layout
 # auto-discovery sees BOTH top-level dirs (runner/ and the CI-only linting/) and
 # refuses to build: "Multiple top-level packages discovered in a flat-layout".
-# That breaks every consumer doing `uv pip install -e archipelago/agents` — which
+# That breaks every consumer doing `uv pip install -e agents` — which
 # is how the Foundry app repos' Smoke Test workflows install this package, so
 # their CI has been red across the fleet since linting/ landed.
 packages = ["runner"]

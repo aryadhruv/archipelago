@@ -1,9 +1,10 @@
 #!/bin/bash
 #
-# Run a task from the mercor/apex-agents HuggingFace dataset.
+# Run a task from a HuggingFace task dataset.
+# Set HF_DATASET to the dataset repo id first.
 #
 # Usage:
-#   cd archipelago/examples/hugging_face_task
+#   cd examples/hugging_face_task
 #   ./run.sh                    # Run default task (Investment Banking)
 #   ./run.sh 42                 # Run task at index 42
 #   ./run.sh task_abc123        # Run task by ID
@@ -16,12 +17,12 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ARCHIPELAGO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 export EXAMPLE_DIR="$SCRIPT_DIR"
-export ENVIRONMENT_DIR="$ARCHIPELAGO_DIR/environment"
-export AGENTS_DIR="$ARCHIPELAGO_DIR/agents"
-export GRADING_DIR="$ARCHIPELAGO_DIR/grading"
+export ENVIRONMENT_DIR="$REPO_DIR/environment"
+export AGENTS_DIR="$REPO_DIR/agents"
+export GRADING_DIR="$REPO_DIR/grading"
 # Give each concurrent run its own ENV_PORT (also selects its compose project)
 export ENV_URL="${ENV_URL:-http://localhost:${ENV_PORT:-8080}}"
 
@@ -29,7 +30,7 @@ echo "============================================================"
 echo "HUGGING FACE TASK"
 echo "============================================================"
 echo "Example dir:     $EXAMPLE_DIR"
-echo "Archipelago dir: $ARCHIPELAGO_DIR"
+echo "Repo dir: $REPO_DIR"
 echo "============================================================"
 
 # Install agent dependencies

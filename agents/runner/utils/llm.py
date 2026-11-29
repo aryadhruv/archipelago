@@ -218,7 +218,7 @@ def _classify_llm_error(exc: BaseException) -> str:
     ``ContentPolicyViolationError`` subclasses ``BadRequestError`` (400); a
     status-first lookup would misclassify all three. Everything else keys off
     the real HTTP status code. Mirrors the studio-side classifier so studio and
-    archipelago share one taxonomy.
+    these runners share one taxonomy.
     """
     if isinstance(exc, Timeout):
         return "timeout"
@@ -247,7 +247,7 @@ def _emit_llm_latency_baseline(
 
     Same metric + tag schema as the studio-side emit
     (``rl-studio/server/utils/llm/main.py``), so one DD dashboard (RLS-7657)
-    covers studio + archipelago; here it captures trajectory traffic that never
+    covers studio + these runners; here it captures trajectory traffic that never
     flows through studio ``call_llm``. ``priority``/``path`` are resolved for
     BOTH gateway and litellm routes (the value is computed even though
     X-Priority only goes on the wire for the gateway). ``env``/``service`` are
@@ -1865,7 +1865,7 @@ async def generate_response(
         "messages": cached_messages,
         "timeout": llm_response_timeout,
         # Pin SDK-level retries to 0 — outer @with_retry owns all retry
-        # logic for archipelago. Proxy is also pass-through (num_retries: 0).
+        # logic here. Proxy is also pass-through (num_retries: 0).
         "num_retries": 0,
         **top_level_extra,
     }

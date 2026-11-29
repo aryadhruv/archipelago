@@ -27,7 +27,7 @@ LLM_JUDGE_TIMEOUT = 3600
 
 # Feature flag: Set to True to enable negative criteria evaluation
 # NOTE: When re-enabling, also add these output fields back to verifier_output_fields
-# in both registry files (server and archipelago):
+# in both registry files (server and this repo):
 #   - negative_grade (TEXT)
 #   - negative_grade_rationale (TEXTAREA)
 NEGATIVE_CRITERIA_ENABLED = False

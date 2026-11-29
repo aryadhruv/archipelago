@@ -8,7 +8,7 @@ packages = ["runner"]
 [project]
 name = "grading"
 version = "0.1.0"
-description = "Grading system for Archipelago"
+description = "Grading system for Eval Harness"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [

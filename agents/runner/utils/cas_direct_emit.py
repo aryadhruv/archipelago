@@ -13,7 +13,7 @@ from typing import Any
 from loguru import logger
 
 try:
-    from mercor_cas_client import CasClient, CasClientConfig
+    from cas_client import CasClient, CasClientConfig
 except ImportError:  # island deliveries skip the private package
     CasClient = None  # type: ignore[assignment,misc]
     CasClientConfig = None  # type: ignore[assignment,misc]

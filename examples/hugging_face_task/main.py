@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Run a task from the mercor/apex-agents HuggingFace dataset.
+Run a task from a HuggingFace task dataset (set HF_DATASET to its repo id).
 
 Usage:
     ./run.sh              # Run task index 0
@@ -24,19 +24,16 @@ import httpx
 from huggingface_hub import hf_hub_download, snapshot_download
 
 EXAMPLE_DIR = Path(os.environ.get("EXAMPLE_DIR", Path(__file__).parent))
-ARCHIPELAGO_DIR = Path(os.environ.get("ARCHIPELAGO_DIR", EXAMPLE_DIR.parent.parent))
+REPO_DIR = Path(os.environ.get("REPO_DIR", EXAMPLE_DIR.parent.parent))
 ENVIRONMENT_DIR = Path(
-    os.environ.get("ENVIRONMENT_DIR", ARCHIPELAGO_DIR / "environment")
+    os.environ.get("ENVIRONMENT_DIR", REPO_DIR / "environment")
 )
-AGENTS_DIR = Path(os.environ.get("AGENTS_DIR", ARCHIPELAGO_DIR / "agents"))
-GRADING_DIR = Path(os.environ.get("GRADING_DIR", ARCHIPELAGO_DIR / "grading"))
+AGENTS_DIR = Path(os.environ.get("AGENTS_DIR", REPO_DIR / "agents"))
+GRADING_DIR = Path(os.environ.get("GRADING_DIR", REPO_DIR / "grading"))
 
 ENV_PORT = os.environ.get("ENV_PORT") or "8080"
 ENV_URL = os.environ.get("ENV_URL", f"http://localhost:{ENV_PORT}")
-# Before environments were per port, the container had this fixed name and
-# held port 8080 under another compose project, which `down` no longer reaches.
-LEGACY_CONTAINER = "archipelago-environment"
-HF_DATASET = "mercor/apex-agents"
+HF_DATASET = os.environ.get("HF_DATASET", "")
 SUBSYSTEMS = ["filesystem", ".apps_data"]
 
 # Default task: Investment Banking World 221 - BBDC/TVPG accretion/dilution sensitivity analysis
@@ -101,15 +98,6 @@ def wait_for_health(url: str, timeout: int = 120) -> bool:
     return False
 
 
-def remove_legacy_container():
-    """Remove a container left from the old layout, which would hold port 8080."""
-    result = subprocess.run(
-        ["docker", "rm", "-f", LEGACY_CONTAINER], capture_output=True, text=True
-    )
-    if result.returncode == 0:
-        log(f"Removed old-layout container {LEGACY_CONTAINER}")
-
-
 def start_environment():
     """Start a fresh environment container (always restarts)."""
     env_file = ENVIRONMENT_DIR / ".env"
@@ -125,8 +113,6 @@ def start_environment():
     subprocess.run(
         ["docker", "compose", "down", "-v"], cwd=ENVIRONMENT_DIR, capture_output=True
     )
-    if ENV_PORT == "8080":
-        remove_legacy_container()
 
     log("Building and starting environment container...")
     result = subprocess.run(
@@ -166,6 +152,8 @@ def tar_gz_to_zip(tar_gz_path: Path) -> Path:
 
 def main():
     # Parse task selector from command line (index, task ID, or use default)
+    if not HF_DATASET:
+        sys.exit("Set HF_DATASET to the HuggingFace dataset repo id.")
     task_selector = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_TASK
 
     # Load task and world data from HuggingFace

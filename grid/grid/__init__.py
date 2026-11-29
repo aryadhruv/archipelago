@@ -1,1 +1,1 @@
-"""Run tasks x models x repeats through the archipelago runners."""
+"""Run tasks x models x repeats through these runners."""

@@ -1,7 +1,7 @@
 """Shared constructor for a verifier result that reached no verdict.
 
 When to use it, and how to pick a cause: "Reporting a criterion you could not
-judge" in ``archipelago/grading/README.md``.
+judge" in ``grading/README.md``.
 """
 
 from __future__ import annotations

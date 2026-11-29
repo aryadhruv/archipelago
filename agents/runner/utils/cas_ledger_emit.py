@@ -1,6 +1,6 @@
-"""Best-effort CAS ledger ingest for archipelago agent LLM call sites.
+"""Best-effort CAS ledger ingest for agent LLM call sites.
 
-Soft-imports ``mercor_cas_client`` (optional in island deliveries / slim test
+Soft-imports ``cas_client`` (optional in island deliveries / slim test
 envs). Never raises into the LLM call path.
 """
 
@@ -14,7 +14,7 @@ from typing import Any, Literal
 from loguru import logger
 
 try:
-    from mercor_cas_client import (
+    from cas_client import (
         CasClient,
         CasClientConfig,
         seal_credential,

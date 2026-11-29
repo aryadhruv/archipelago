@@ -1,7 +1,7 @@
 {
   "grid_id": "grid-2026-10-25-a",
   "created_at": "2026-10-25T08:50:00Z",
-  "image_tag": "archipelago-env:2026.10.24-3",
+  "image_tag": "eval-harness-env:2026.10.24-3",
   "git_sha": "6b4836e",
   "repeats": 3,
   "max_parallel": 6,

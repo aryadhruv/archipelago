@@ -1,4 +1,4 @@
-"""Shared retry helpers for RL Studio internal API calls from Archipelago grading."""
+"""Shared retry helpers for RL Studio internal API calls from the grading runner."""
 
 from __future__ import annotations
 

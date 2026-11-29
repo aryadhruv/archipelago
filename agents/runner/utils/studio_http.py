@@ -1,4 +1,4 @@
-"""Shared retry helpers for RL Studio internal API calls from Archipelago agents."""
+"""Shared retry helpers for RL Studio internal API calls from the agents runner."""
 
 from __future__ import annotations
 

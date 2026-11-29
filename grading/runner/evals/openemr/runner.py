@@ -1,7 +1,7 @@
 """Verification Configuration - Data models for clinical verification.
 
 This module contains the configuration and result models used by OpenEMR verifiers.
-The actual verification logic is in clinical_verification.py (adapted for mercor-mcp-verifiers).
+The actual verification logic is in clinical_verification.py (adapted for the verifier package).
 """
 
 from dataclasses import dataclass

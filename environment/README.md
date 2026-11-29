@@ -1,4 +1,4 @@
-# Archipelago Environment
+# Eval Harness Environment
 
 A headless RL environment gateway designed to run in a Docker container. It serves as a management layer for LLM agents, providing capabilities for Model Context Protocol (MCP) server orchestration, data population from S3, and state snapshotting.
 
@@ -44,7 +44,7 @@ A headless RL environment gateway designed to run in a Docker container. It serv
 4. **Run several environments side by side (optional):**
 
    Give each one its own host port. The compose project is named after the
-   port (`archipelago-<port>`), so `docker compose down` with the same
+   port (`eval-harness-<port>`), so `docker compose down` with the same
    `ENV_PORT` stops only that one. All projects share one image; build it
    once, then start each without `--build`.
 
@@ -54,9 +54,9 @@ A headless RL environment gateway designed to run in a Docker container. It serv
    ENV_PORT=8082 docker compose up -d --no-build
    ```
 
-   A later `--build` retags `archipelago-environment:local`, so environments
+   A later `--build` retags `eval-harness-environment:local`, so environments
    started afterwards run the new code. To keep a batch of runs on one build,
-   tag it and set `ENV_IMAGE` (e.g. `ENV_IMAGE=archipelago-environment:<sha>`),
+   tag it and set `ENV_IMAGE` (e.g. `ENV_IMAGE=eval-harness-environment:<sha>`),
    always with `--no-build`: building with `ENV_IMAGE` set overwrites that tag.
    The examples read `ENV_PORT` and skip their build when `ENV_IMAGE` is set.
    If you set `ENV_URL` instead, its port must match `ENV_PORT`.
@@ -65,7 +65,7 @@ A headless RL environment gateway designed to run in a Docker container. It serv
    - Set `ENV_PORT` and `ENV_IMAGE` in the shell, not in `environment/.env`.
      Compose reads that file for its own variables too, so a port there
      applies to every environment, and the examples don't see it.
-   - Leave `COMPOSE_PROJECT_NAME` unset (or pass `-p archipelago-<port>`). It
+   - Leave `COMPOSE_PROJECT_NAME` unset (or pass `-p eval-harness-<port>`). It
      overrides the per-port project name, so every environment would share
      one project and `down` in one would stop them all.
 
@@ -274,7 +274,7 @@ The project includes dependencies for several specialized MCP servers. These are
 ## Directory Structure
 
 ```
-archipelago/environment/
+environment/
 ├── runner/                 # Main application source code
 │   ├── data/               # Data management (populate/snapshot)
 │   ├── gateway/            # MCP gateway logic

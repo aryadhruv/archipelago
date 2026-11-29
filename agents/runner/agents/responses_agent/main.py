@@ -223,7 +223,7 @@ class ResponsesAgent:
         self.llm_response_timeout: int = cast(
             int, config.get("llm_call_timeout_sec", 600)
         )
-        # Stream so bytes flow continuously over the archipelago -> ALB ->
+        # Stream so bytes flow continuously over the runner -> ALB ->
         # LiteLLM connection — a non-streaming call sits idle for its whole
         # duration and a generation past the ALB's 30-min idle_timeout can
         # never complete (see stirrup_agent/main.py for the full writeup).

@@ -42,8 +42,6 @@ CREDENTIAL_KEYS = frozenset(
         "LITELLM_PROXY_API_KEY",
         "OPENAI_API_KEY",
         "OPENAI_BASE_URL",
-        "MERCOR_DOCUMENT_API",
-        "MERCOR_DOCUMENT_API_KEY",
         "REDUCTO_API_KEY",
         "CLAUDE_CODE_OAUTH_TOKEN",
         "GEMINI_API_KEY",

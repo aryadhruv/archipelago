@@ -3,7 +3,7 @@
 Every CLI harness has the same gap: the CLI takes a prompt string, so anything
 an expert attached to the task — a PDF, a spreadsheet, an image — has to be
 written to disk by the app and named in the prompt. The apps
-(mercor-rls-opencode-agent, mercor-rls-claude-agent) both take the same
+(the opencode and claude agent harnesses) both take the same
 three-field attachment (``filename``/``format``/``file_data``) and both
 materialize it the same way, so the harness-side extraction belongs in one
 place rather than once per agent.

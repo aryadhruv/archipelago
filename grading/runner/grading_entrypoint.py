@@ -3,7 +3,7 @@
 `python -m runner.grading_entrypoint` takes `GRADING_RUN_ID` / `TRAJECTORY_ID`
 from the environment and grades, which is the shape a Sandbox can start and the
 shape `runner/k8s_worker.py` and Studio's Docker dispatch already use
-(`infra/k8s/gitops/apps/archipelago-grading/`,
+(`infra/k8s/gitops/apps/<grading-app>/`,
 `packages/islands/implementations/internal_platform/utils/docker_dispatch.py`).
 
 `run_grading` here is a DELIBERATE COPY of the body in `modal_labs.py`
@@ -50,7 +50,7 @@ behind `# import-check-ignore`, and why
 
 THIS MODULE MUST NOT IMPORT `modal`
 -----------------------------------
-`modal` is NOT a dependency of `archipelago/grading`. CI injects it with
+`modal` is NOT a dependency of `grading`. CI injects it with
 `uv run --with modal`, and `pyproject.toml` excludes the three files that import
 it from type-checking for exactly that reason. A Function *container* is handed
 the Modal client by the platform whatever the image holds; a **Sandbox is not**,

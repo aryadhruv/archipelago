@@ -215,7 +215,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Archipelago specific
+# Eval Harness specific
 output/
 outputs/
 *.tar.gz

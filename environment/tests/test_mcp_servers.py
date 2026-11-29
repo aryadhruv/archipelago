@@ -1,7 +1,7 @@
 """Tests for MCP server configuration.
 
 Verifies MCP servers can be configured and provide tools.
-Replicates the functionality from archipelago/tests/services/smoke_test.py
+Replicates the functionality from upstream tests/services/smoke_test.py
 """
 
 import json
@@ -94,9 +94,9 @@ class TestFilesystemServer:
 class TestMultipleServers:
     """Tests for configuring multiple MCP servers.
 
-    Replicates: archipelago/tests/services/smoke_test.py
+    Replicates: upstream tests/services/smoke_test.py
 
-    Uses fixtures from archipelago/tests/services/fixtures/mcp_configs.json
+    Uses fixtures from upstream tests/services/fixtures/mcp_configs.json
     """
 
     @pytest.fixture

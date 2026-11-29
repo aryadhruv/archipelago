@@ -1,4 +1,4 @@
-"""OpenEMR Clinical Verification for mercor-mcp-verifiers.
+"""OpenEMR Clinical Verification for the verifier package.
 
 Three verifiers available:
 1. openemr_clinical_verification - SQL checks + LLM evaluation (backwards compatible)

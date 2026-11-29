@@ -3,7 +3,7 @@
 # Run the simple_task example end-to-end.
 #
 # Usage:
-#   cd archipelago/examples/simple_task
+#   cd examples/simple_task
 #   ./run.sh
 #
 # Prerequisites:
@@ -15,12 +15,12 @@ set -e
 
 # Get the directory where this script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ARCHIPELAGO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 export EXAMPLE_DIR="$SCRIPT_DIR"
-export ENVIRONMENT_DIR="$ARCHIPELAGO_DIR/environment"
-export AGENTS_DIR="$ARCHIPELAGO_DIR/agents"
-export GRADING_DIR="$ARCHIPELAGO_DIR/grading"
+export ENVIRONMENT_DIR="$REPO_DIR/environment"
+export AGENTS_DIR="$REPO_DIR/agents"
+export GRADING_DIR="$REPO_DIR/grading"
 # Give each concurrent run its own ENV_PORT (also selects its compose project)
 export ENV_URL="${ENV_URL:-http://localhost:${ENV_PORT:-8080}}"
 
@@ -28,7 +28,7 @@ echo "============================================================"
 echo "SIMPLE TASK EXAMPLE"
 echo "============================================================"
 echo "Example dir:     $EXAMPLE_DIR"
-echo "Archipelago dir: $ARCHIPELAGO_DIR"
+echo "Repo dir: $REPO_DIR"
 echo "============================================================"
 
 # Install agent dependencies (includes requests)

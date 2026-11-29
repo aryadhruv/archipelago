@@ -1,2 +1,2 @@
-# archipelago/environment/tests
+# environment/tests
 

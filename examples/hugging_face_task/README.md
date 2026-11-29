@@ -1,6 +1,6 @@
 # Hugging Face Task Example
 
-Run tasks from the [mercor/apex-agents](https://huggingface.co/datasets/mercor/apex-agents) benchmark dataset, which contains 480 professional services tasks across investment banking, tax accounting, management consulting, and more.
+Run tasks from a HuggingFace task dataset. Set `HF_DATASET` to its repo id. The dataset must hold `tasks_and_rubrics.json`, `world_descriptions.json` and `world_files_zipped/`.
 
 ## Task
 
@@ -18,7 +18,10 @@ The default task is an Investment Banking challenge from World 221. The prompt i
 ## Quick Start
 
 ```bash
-cd archipelago/examples/hugging_face_task
+cd examples/hugging_face_task
+
+# HuggingFace dataset repo id to load tasks from
+export HF_DATASET=<owner>/<dataset>
 
 # Set your LLM provider's API key
 export GOOGLE_API_KEY=...      # or
@@ -70,7 +73,7 @@ Unlike `simple_task` which uses static pre-defined files, this example dynamical
 ```
 ┌─────────────────────┐
 │   HuggingFace       │
-│   mercor/apex-agents│
+│   $HF_DATASET       │
 └─────────┬───────────┘
           │
           ▼

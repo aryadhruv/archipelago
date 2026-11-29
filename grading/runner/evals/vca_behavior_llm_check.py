@@ -17,7 +17,7 @@ from runner.utils.llm import build_messages, call_llm
 _VCA_BEHAVIOR_SYSTEM_BASE = """<CONTEXT>
 You are grading a Virtual Coworker Agent (VCA), not the Target Agent.
 
-The VCA is a simulated coworker inside an Archipelago environment. Grade whether the VCA behavior satisfies the criterion. Use only the supplied trajectory, prompt, event, and coordinator evidence.
+The VCA is a simulated coworker inside a simulated work environment. Grade whether the VCA behavior satisfies the criterion. Use only the supplied trajectory, prompt, event, and coordinator evidence.
 
 Do not grade the target agent's task performance. Only grade the VCA behavior selected by vca_id.
 </CONTEXT>"""

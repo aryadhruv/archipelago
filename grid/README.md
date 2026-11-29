@@ -41,7 +41,7 @@ are known to break there:
 
 ## Inputs
 
-Tasks use the layout of the HuggingFace `mercor/apex-agents` dataset:
+Tasks use the HuggingFace task-dataset layout:
 
 ```
 <inputs>/
@@ -162,7 +162,7 @@ can't reach ...". Allow it with `sudo ufw allow in on docker0`.
 
 1. Start the environment container on its own port, through the Docker Engine
    API (the `docker` Python package): the grid's image, named
-   `archipelago-grid-<pid>-<port>`, bound to 127.0.0.1 only. Only the image
+   `eval-harness-grid-<pid>-<port>`, bound to 127.0.0.1 only. Only the image
    build goes through the CLI (`docker compose build`), since it needs
    BuildKit.
 2. Populate the world, then the task overlay. Snapshot that state as
@@ -184,7 +184,7 @@ Errors are told from fails like this:
 | `max_attempts` used | `gave_up` |
 
 The image is built once per grid and tagged after the git trees it's built
-from (`archipelago-environment:tree-<hash>` of `environment/` and
+from (`eval-harness-environment:tree-<hash>` of `environment/` and
 `mcp_servers/`), so commits that don't touch them reuse it. Uncommitted changes
 there give a `-dirty` tag, rebuilt on each `run`; the image a rebuild replaces
 is removed. `manifest.json` records the image and the commit.
@@ -203,7 +203,7 @@ Every container a grid starts is removed, however the grid ends:
   longer running. `python -m grid clean` does the same on demand.
 
 Containers carry the pid of the process that started them (the
-`archipelago.grid.owner` label), so a grid never removes another live grid's
+`eval-harness.grid.owner` label), so a grid never removes another live grid's
 containers.
 
 ## Output

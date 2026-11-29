@@ -18,7 +18,7 @@ from runner.utils.studio_http import studio_post_json
 
 settings = get_settings()
 
-_HYDRATE_PATH = "/internal/archipelago/webhooks/budget/hydrate"
+_HYDRATE_PATH = "/internal/webhooks/budget/hydrate"
 # Short on purpose: this sits on the LLM call path and the caller ignores the result — the
 # current call proceeds either way, and the next one is gated. `hydrate_if_stale` also
 # wraps the call in a hard `asyncio.wait_for`, so this only shapes the per-attempt wait.

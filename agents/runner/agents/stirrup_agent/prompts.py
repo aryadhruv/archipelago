@@ -45,9 +45,9 @@ ABANDON_TASK_GUIDANCE = (
 )
 
 # "aa_stirrup" is upstream Stirrup's wording (github.com/ArtificialAnalysis/Stirrup).
-WORDING_MERCOR = "mercor"
+WORDING_DEFAULT = "default"
 WORDING_AA_STIRRUP = "aa_stirrup"
-STIRRUP_WORDINGS = frozenset({WORDING_MERCOR, WORDING_AA_STIRRUP})
+STIRRUP_WORDINGS = frozenset({WORDING_DEFAULT, WORDING_AA_STIRRUP})
 
 # Upstream Stirrup's nudge after a turn with no tool calls (core/agent.py).
 AA_CONTINUE_PROMPT = "Please continue the task"
@@ -192,14 +192,14 @@ def build_system_prompt(
 
 
 def build_turn_warning_message(
-    turns_remaining: int, wording: str = WORDING_MERCOR
+    turns_remaining: int, wording: str = WORDING_DEFAULT
 ) -> str:
     """
     Build the turn warning message matching Stirrup's format.
 
     Args:
         turns_remaining: Number of turns remaining
-        wording: WORDING_MERCOR, or WORDING_AA_STIRRUP for upstream Stirrup's
+        wording: WORDING_DEFAULT, or WORDING_AA_STIRRUP for upstream Stirrup's
             text (core/agent.py ``_num_turns_remaining_msg``)
 
     Returns:

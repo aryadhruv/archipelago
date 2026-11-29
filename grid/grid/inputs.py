@@ -1,6 +1,6 @@
 """Load a grid: grid.json, models.json and an inputs folder in the HF apex-agents layout.
 
-The inputs folder holds the same files as the ``mercor/apex-agents`` dataset:
+The inputs folder holds the same files as the source task dataset:
 
     tasks_and_rubrics.json            [{task_id, task_name, world_id, prompt, rubric, ...}]
     world_descriptions.json           [{world_id, human?: {persona}, ...}] (optional)

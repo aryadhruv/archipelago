@@ -560,9 +560,9 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Selects the text used by the finish tool, turn warnings and continuation nudges.",
             field_schema={
                 "field_type": "select",
-                "description": "Use Mercor's finish-answer instructions or upstream Stirrup's wording.",
-                "options": ["mercor", "aa_stirrup"],
-                "default_value": "mercor",
+                "description": "Use the default finish-answer instructions or upstream Stirrup's wording.",
+                "options": ["default", "aa_stirrup"],
+                "default_value": "default",
             },
         ),
         "validate_finish_paths": DescriptorDefinition(
@@ -1211,7 +1211,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
         ),
         "task_prompt_template": ParameterOverride(),
         "harness_wording": ParameterOverride(
-            runtime_default="mercor", on_missing="default"
+            runtime_default="default", on_missing="default"
         ),
         "validate_finish_paths": ParameterOverride(
             runtime_default=False, on_missing="default"

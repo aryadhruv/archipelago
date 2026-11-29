@@ -239,12 +239,12 @@ def _flow_tags_from_prefix(prefix: str) -> list[str]:
     separate ctxvar rather than overloading the prefix.
 
     Lockstep with the grading copy at
-    `archipelago/grading/runner/utils/decorators.py::_flow_tags_from_prefix`.
-    The two packages are separate uv projects (`archipelago-agents` /
+    `grading/runner/utils/decorators.py::_flow_tags_from_prefix`.
+    The two packages are separate uv projects (`eval-harness-agents` /
     `grading`) with independent venvs, so a shared module would need a third
     package — out of scope here. Parity is enforced by identical
     `test_flow_tags_parser_*` tests in both
-    `archipelago/{agents,grading}/tests/test_llm_call_correlation.py`; any
+    `{agents,grading}/tests/test_llm_call_correlation.py`; any
     contract change MUST update both files AND both test sets in the same
     commit.
     """

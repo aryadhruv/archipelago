@@ -44,7 +44,7 @@ def _build_environment_image() -> str:
     Returns the image tag string. If the image already exists (e.g., from CI
     pre-build step), this will be fast due to Docker layer caching.
     """
-    tag = "archipelago-environment:test"
+    tag = "eval-harness-environment:test"
     if _image_exists_locally(tag):
         return tag
     image = DockerImage(path=str(ENVIRONMENT_DIR), tag=tag)
@@ -75,7 +75,7 @@ def environment_image() -> str:
 
 @pytest.fixture(scope="session")
 def environment_container(environment_image: str) -> Generator[DockerContainer]:
-    """Start the archipelago environment container using testcontainers.
+    """Start the environment container using testcontainers.
 
     Session-scoped so the container is reused across all tests.
     Uses context manager pattern for automatic cleanup.

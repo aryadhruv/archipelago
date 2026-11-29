@@ -218,14 +218,14 @@ _STIRRUP_CONFIG_FIELDS = [
         label="Harness Wording",
         description=(
             "Wording of the finish tool, turn warnings and the nudge after "
-            "a turn with no tool calls. mercor (default) tells the model "
+            "a turn with no tool calls. default tells the model "
             "that finish's reason IS its final answer. aa_stirrup uses the "
             "upstream Stirrup library's text: finish's reason is 'Reason "
             "for finishing.', and a turn with no tool calls gets 'Please "
             "continue the task'."
         ),
-        options=["mercor", "aa_stirrup"],
-        default_value="mercor",
+        options=["default", "aa_stirrup"],
+        default_value="default",
     ),
     TaskFieldSchema(
         field_id="validate_finish_paths",

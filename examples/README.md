@@ -39,8 +39,8 @@ one of the models being tested).
 Two single-task examples run one model end to end (populate → MCP servers →
 agent → snapshot → grading), without the grid:
 - [`simple_task`](simple_task/): the text task, on free models.
-- [`hugging_face_task`](hugging_face_task/): one task from the HF
-  `mercor/apex-agents` dataset with all MCP servers, on upstream's Vertex
+- [`hugging_face_task`](hugging_face_task/): one task from a HuggingFace
+  task dataset (`HF_DATASET`) with all MCP servers, on upstream's Vertex
   config.
 
 ## One task

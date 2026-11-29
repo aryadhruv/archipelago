@@ -20,7 +20,7 @@ from docker.models.containers import Container
 from grid.inputs import REPO_DIR
 
 ENVIRONMENT_DIR = REPO_DIR / "environment"
-IMAGE_REPO = "archipelago-environment"
+IMAGE_REPO = "eval-harness-environment"
 
 
 class InfraError(RuntimeError):
@@ -101,7 +101,7 @@ def port_is_free(port: int) -> bool:
 # Every grid container is labelled with the pid of the process that started
 # it, so leftovers from a process that died can be told apart from those of a
 # grid still running.
-OWNER_LABEL = "archipelago.grid.owner"
+OWNER_LABEL = "eval-harness.grid.owner"
 CONTAINER_PORT = "8080/tcp"
 
 _client: docker.DockerClient | None = None
@@ -242,7 +242,7 @@ class Environment:
     def __init__(self, port: int, image: str):
         self.port = port
         self.image = image
-        self.name = f"archipelago-grid-{os.getpid()}-{port}"
+        self.name = f"eval-harness-grid-{os.getpid()}-{port}"
         self.url = f"http://localhost:{port}"
         self.container: Container | None = None
 
@@ -438,7 +438,7 @@ async def ensure_image(image: str | None, rebuild: bool = False) -> str:
             "docker",
             "compose",
             "-p",
-            "archipelago-build",
+            "eval-harness-build",
             "build",
             cwd=ENVIRONMENT_DIR,
             env=compose_env(8080, tag),

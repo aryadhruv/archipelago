@@ -3,7 +3,7 @@
 #   ENV_PORT=8081 docker compose up -d
 # All projects share one image. Set ENV_IMAGE to pin a run to a specific build
 # (and start it with --no-build, or the build overwrites that tag).
-name: archipelago-${ENV_PORT:-8080}
+name: eval-harness-${ENV_PORT:-8080}
 
 services:
   environment:
@@ -11,9 +11,9 @@ services:
       context: ..
       dockerfile: environment/Dockerfile
       args:
-        BASE_IMAGE: ${ARCHIPELAGO_BASE_IMAGE:-debian:trixie-slim}
-        APT_MIRROR: ${ARCHIPELAGO_APT_MIRROR:-}
-    image: ${ENV_IMAGE:-archipelago-environment:local}
+        BASE_IMAGE: ${EVAL_HARNESS_BASE_IMAGE:-debian:trixie-slim}
+        APT_MIRROR: ${EVAL_HARNESS_APT_MIRROR:-}
+    image: ${ENV_IMAGE:-eval-harness-environment:local}
     # The default bridge, not a network per project: Docker runs out of
     # address pools after a few dozen networks.
     network_mode: bridge

@@ -2,7 +2,7 @@
 Local file extractor using Python libraries for fast, lightweight extraction.
 
 This is the offline last-resort tier: it runs when the preferred cloud
-extractors (Mercor's document cache, then Reducto) are unavailable or fail.
+extractor (Reducto) is unavailable or fail.
 Fast and dependency-light, but text-only — no OCR or layout.
 
 Supported formats:
@@ -11,7 +11,7 @@ Supported formats:
 - PPTX: python-pptx
 - DOCX: python-docx
 - PDF: pypdf (text-only offline fallback; no OCR/layout — used when
-  Reducto/Mercor aren't configured)
+  Reducto isn't configured)
 - CSV: built-in csv module (always available)
 - TXT: built-in (always available)
 """
@@ -345,7 +345,7 @@ class LocalExtractor(BaseFileExtractor):
         self._supported_extensions.add(".ipynb")
 
         # Offline PDF fallback (text-only, no OCR): keeps PDFs readable when
-        # Reducto/Mercor are unconfigured or fail.
+        # Reducto is unconfigured or fails.
         if find_spec("pypdf") is not None:
             self._has_pypdf = True
             self._supported_extensions.add(".pdf")
@@ -1097,7 +1097,7 @@ class LocalExtractor(BaseFileExtractor):
         """Extract text from a PDF with pypdf (offline last-resort tier).
 
         Text only — no OCR or layout — but keeps PDFs readable when
-        Reducto/Mercor (preferred, tried first) are unconfigured or fail.
+        Reducto (preferred, tried first) is unconfigured or fails.
         """
         if PdfReader is None:
             raise ImportError("pypdf is required for PDF extraction")

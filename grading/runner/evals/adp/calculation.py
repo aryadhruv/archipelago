@@ -5,8 +5,6 @@ This verifier performs specific calculations on the ADP Payroll data:
 - Tax Totals: Sum of employee and employer taxes
 - Labor Cost: gross_wages + employer_taxes + employer_benefits
 - Period Variance: Compare values between payroll periods
-
-All queries verified against actual SQLAlchemy schema in mercor-adp/mcp_servers/adp_payroll/db/models/
 """
 
 from decimal import Decimal, InvalidOperation

@@ -133,7 +133,7 @@ TRAJECTORY_DEPENDENT_HELPERS: set[HelperIds] = {
 # evals that RAISE on missing output keys (sparta_*) are always included.
 # Declared by string id and resolved to the ``EvalIds`` members present in THIS
 # build. The published OSS runner filters ``EvalIds`` down to an allowlist
-# (``oss_archipelago`` ``INCLUDED_EVAL_IDS``), so an id absent from a given build
+# (the open-source build's ``INCLUDED_EVAL_IDS``), so an id absent from a given build
 # is dropped here rather than raising ``AttributeError`` when this module is
 # imported. In the full (studio) enum every id resolves, so behavior is unchanged
 # — but this keeps a filtered OSS build importable even if the allowlist lags an

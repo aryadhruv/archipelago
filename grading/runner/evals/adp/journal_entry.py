@@ -4,7 +4,7 @@ This verifier provides two main functions:
 1. Balance Check: Verify that debits = credits (fundamental accounting rule)
 2. Line Item Check: Verify specific lines exist with correct amounts
 
-Schema Reference (from mercor-adp/mcp_servers/adp_payroll/db/models/journal_entry.py):
+Schema Reference:
 - journal_entries: id, run_id, posting_date, status, total_debits, total_credits, memo
 - journal_entry_lines: id, je_id, line_number, account_code, account_name,
                        debit_amount, credit_amount, cost_center, department, description

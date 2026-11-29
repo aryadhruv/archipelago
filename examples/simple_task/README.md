@@ -21,7 +21,7 @@ OpenRouter models (`OPENROUTER_API_KEY` in `agents/.env` and `grading/.env`).
 ## Quick Start
 
 ```bash
-cd archipelago/examples/simple_task
+cd examples/simple_task
 bash run.sh    # needs OPENROUTER_API_KEY in agents/.env and grading/.env
 ```
 
@@ -105,7 +105,7 @@ Create a task file (`task.json`) with your task definition:
 ### Step 2: Start the Environment
 
 ```bash
-cd archipelago/environment
+cd environment
 
 # Copy and configure .env
 cp .env.example .env
@@ -195,7 +195,7 @@ The agent runner needs separate config files:
 ### Step 6: Run the Agent
 
 ```bash
-cd archipelago/agents
+cd agents
 
 # Copy and configure .env
 cp .env.example .env
@@ -293,7 +293,7 @@ with tarfile.open('final_snapshot.tar.gz', 'r:gz') as tar:
 ### Step 9: Run Grading
 
 ```bash
-cd archipelago/grading
+cd grading
 
 # Copy and configure .env
 cp .env.example .env
@@ -345,4 +345,4 @@ This example uses the simplest scoring method (`template`) which requires no con
 }
 ```
 
-For production use, you may want `task_score_unweighted_and_universal_penalty` which supports weighted scoring, negative criteria penalties, and score clamping. See `archipelago/grading/runner/scoring_methods/` for available methods.
+For production use, you may want `task_score_unweighted_and_universal_penalty` which supports weighted scoring, negative criteria penalties, and score clamping. See `grading/runner/scoring_methods/` for available methods.

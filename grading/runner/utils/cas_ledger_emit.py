@@ -1,6 +1,6 @@
 """Best-effort CAS ledger ingest for grading-runner LLM call sites.
 
-Soft-imports ``mercor_cas_client`` (optional in island deliveries / slim test
+Soft-imports ``cas_client`` (optional in island deliveries / slim test
 envs). Never raises into the LLM call path.
 """
 
@@ -16,7 +16,7 @@ from loguru import logger
 from runner.utils.decorators import world_id_ctx
 
 try:
-    from mercor_cas_client import (
+    from cas_client import (
         CasClient,
         CasClientConfig,
         seal_credential,

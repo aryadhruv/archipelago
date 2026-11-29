@@ -121,7 +121,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Archipelago Environment Gateway",
+    title="Eval Harness Environment Gateway",
     description="Environment Gateway",
     lifespan=lifespan,
 )
@@ -217,7 +217,7 @@ async def health() -> PlainTextResponse:
 
 @app.get("/")
 async def root() -> PlainTextResponse:
-    return PlainTextResponse(content="Mercor Archipelago Environment", status_code=200)
+    return PlainTextResponse(content="Eval Harness Environment", status_code=200)
 
 
 if __name__ == "__main__":

@@ -14,9 +14,9 @@ from pydantic import BaseModel, Field
 # the Coordinator with "actor_id: coordinator".
 #
 # NOTE: We copy these constants into the Foundry util package
-# mercor-mcp-shared, and Studio. Keep them in sync with:
+# mcp-shared, and Studio. Keep them in sync with:
 # - rl-studio/server/packages/vca_event_definitions/service.py
-# - mercor-mcp-shared/packages/mcp_actor/mcp_actor/paths.py
+# - mcp-shared/packages/mcp_actor/mcp_actor/paths.py
 TOOL_CALL_ACTOR_KEY = "actor_id"
 TARGET_AGENT_ACTOR_ID_VALUE = "target_agent"
 COORDINATOR_ACTOR_ID_VALUE = "coordinator"
@@ -35,7 +35,7 @@ TOOL_CALL_DISPATCH_NONCE_KEY = "dispatch_nonce"
 
 
 # -------------------------------------------------------------------------------------
-# Archipelago agents definitions (code gen'ed)
+# Agents runner definitions (code gen'ed)
 # -------------------------------------------------------------------------------------
 
 

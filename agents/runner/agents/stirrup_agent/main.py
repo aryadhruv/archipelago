@@ -93,7 +93,7 @@ from .prompts import (
     REFERENCE_FILES_PLACEHOLDER,
     STIRRUP_WORDINGS,
     WORDING_AA_STIRRUP,
-    WORDING_MERCOR,
+    WORDING_DEFAULT,
     ReferenceFiles,
     build_system_prompt,
     build_turn_warning_message,
@@ -375,7 +375,7 @@ class StirrupAgent:
         self._consecutive_mcp_tool_timeouts = 0
         self.llm_response_timeout: int = config.get("llm_call_timeout_sec", 600)
         # Stream model responses so bytes flow continuously over the
-        # archipelago -> ALB -> LiteLLM connection. A non-streaming generation
+        # runner -> ALB -> LiteLLM connection. A non-streaming generation
         # holds the connection idle (no bytes) for its entire duration; once
         # that idle gap reaches the ALB's 1800s (30-min) ``idle_timeout`` the
         # ALB tears the connection down. Depending on which deadline trips
@@ -436,7 +436,7 @@ class StirrupAgent:
         self.stirrup_wording: str = _coerce_choice(
             config.get("harness_wording"),
             choices=STIRRUP_WORDINGS,
-            default=WORDING_MERCOR,
+            default=WORDING_DEFAULT,
         )
         self.harness_prompt_additions: bool = _coerce_bool(
             config.get("harness_prompt_additions"), default=True

@@ -18,7 +18,7 @@ The Stirrup Agent is designed for benchmarking against the GDPval-AA evaluation 
 
 | Stirrup Tool | MCP Tool | Output Format |
 |--------------|----------|---------------|
-| `run_shell` | `run_shell` (mercor-aa-code-execution) | XML with exit_code, stdout, stderr |
+| `run_shell` | `run_shell` (code-execution server) | XML with exit_code, stdout, stderr |
 | `web_search` | `web_search_google_custom_search` | XML with results (title, url, description) |
 | `fetch_web_page` | Built-in (trafilatura) | XML with url, body |
 | `view_image` | Built-in (MCP filesystem) | Image data for model |
@@ -37,7 +37,7 @@ The Stirrup Agent is designed for benchmarking against the GDPval-AA evaluation 
 | `record_tool_declarations` | bool | False | Write the tool definitions offered to the model into `output["tool_declarations"]` |
 | `harness_prompt_additions` | bool | True | Append the harness's no-user-interaction and `abandon_task` lines after the base prompt. Off when `base_system_prompt` already says both |
 | `task_prompt_template` | str | None | Wraps the task prompt (first user message) of a new run at `{task}`. `{reference_files}` lists the sandbox's files at run start in AA's format; all other braces are literal |
-| `stirrup_wording` | str | `mercor` | `aa_stirrup` uses upstream Stirrup's `finish` description, turn warnings and "Please continue the task" nudge |
+| `stirrup_wording` | str | `default` | `aa_stirrup` uses upstream Stirrup's `finish` description, turn warnings and "Please continue the task" nudge |
 | `validate_finish_paths` | bool | False | Refuse a `finish` whose paths aren't existing files (upstream's check), via the platform's shell tool |
 | `summarization_mode` | str | `flattened` | `in_conversation` requests the summary inside the real conversation, as upstream does |
 | `timeout` | int | 27000 | Overall timeout in seconds (sized for a 250-turn run) |

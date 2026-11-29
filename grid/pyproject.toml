@@ -1,5 +1,5 @@
 [project]
-name = "archipelago-grid"
+name = "eval-harness-grid"
 version = "0.1.0"
 description = "Runs tasks x models x repeats through the environment, agent and grading runners"
 readme = "README.md"

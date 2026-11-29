@@ -82,10 +82,7 @@ _ALLOWED_FETCH_SCHEMES = ("http://", "https://")
 # 6034, while an honest UA, a bare `curl` UA, and no UA at all all returned 200.
 # A declared agent string is also what public-sector robots policies expect.
 DEFAULT_WEBFETCH_HEADERS = {
-    "User-Agent": (
-        "MercorRLStudio-ResearchAgent/1.0 "
-        "(+https://studio.mercor.com; contact: studio-eng@mercor.com)"
-    ),
+    "User-Agent": "EvalHarness-ResearchAgent/1.0",
     "Accept": (
         "text/html,application/xhtml+xml,application/xml;q=0.9,"
         "application/pdf;q=0.9,*/*;q=0.8"

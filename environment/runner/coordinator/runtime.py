@@ -50,7 +50,7 @@ from .events.models import (
 )
 from .state.store import CoordinatorStore
 from .utils import (
-    get_archipelago_agents_cwd,
+    get_agents_cwd,
     get_mcp_gateway_url,
     summarize_tool_result,
     utc_now,
@@ -232,7 +232,7 @@ class Coordinator:
 
     async def finish_actions(self) -> None:
         """
-        Let the coordinator finish executing actions before Archipelago snapshots.
+        Let the coordinator finish executing actions before the snapshot.
 
         Bounded by the configured persona timeouts; stragglers are cancelled.
         """
@@ -780,7 +780,7 @@ class Coordinator:
             ):
                 process = await asyncio.create_subprocess_exec(
                     *command,
-                    cwd=get_archipelago_agents_cwd(),
+                    cwd=get_agents_cwd(),
                     env=env,
                     start_new_session=True,
                     stdout=stdout_file,

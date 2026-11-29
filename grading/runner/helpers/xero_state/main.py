@@ -2,7 +2,7 @@
 
 Data Flow:
 ---------
-1. mercor-xero stores data in SQLite at {APPS_DATA_ROOT}/xero/data.db
+1. The xero server stores data in SQLite at {APPS_DATA_ROOT}/xero/data.db
 2. Snapshot includes the database at .apps_data/xero/data.db
 3. This helper extracts the db, queries tables, converts to Xero API format
 

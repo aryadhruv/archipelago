@@ -258,7 +258,7 @@ def get_file_extension(path: str) -> str | None:
 
 
 # The snapshot's two top-level subsystem directories, mirroring
-# ``archipelago/agents/modal_labs.py::_PARENT_FS_ROOTS`` and the server's
+# ``agents/modal_labs.py::_PARENT_FS_ROOTS`` and the server's
 # ``packages/snapshot_images/keys.py::SNAPSHOT_SUBSYSTEMS``.
 SNAPSHOT_SUBSYSTEM_ROOTS: tuple[str, ...] = ("filesystem", ".apps_data")
 

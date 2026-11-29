@@ -341,7 +341,7 @@ def calculate_account_balance(
     """
     Calculate account balance from transaction data for a SINGLE account lookup.
 
-    The mercor-xero MCP server does not store account balances, so we calculate
+    The xero MCP server does not store account balances, so we calculate
     them from transaction data based on account type:
     - BANK accounts: Sum of ALL bank transactions (RECEIVE = +, SPEND = -)
     - CURRENT/RECEIVABLE accounts (AR): Sum of ALL ACCREC invoice AmountDue

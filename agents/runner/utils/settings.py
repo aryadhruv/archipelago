@@ -139,7 +139,7 @@ class Settings(BaseSettings):
     LIGHTHOUSE_LIVE_LOG_LEVEL: str = "off"
     LIGHTHOUSE_MODAL_APP_NAME: str | None = None
 
-    # Mercor LLM Gateway (priority queue + backend abstraction in front of
+    # Upstream LLM gateway (priority queue + backend abstraction in front of
     # the LiteLLM proxy). Active in DEV and PROD when secrets are present —
     # see is_gateway_routed. The backend resolves the per-(model, workload)
     # PostHog rule and threads the decision via gateway_routing_enabled_ctx.

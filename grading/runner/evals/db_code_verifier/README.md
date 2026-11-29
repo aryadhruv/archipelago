@@ -63,7 +63,7 @@ This entry point alone does not implement that worker contract.
 ## Runtime closure
 
 `runtime_sources.json` lists source paths relative to `grading/`. Copy their bytes
-from one immutable Archipelago source commit, retaining directory structure.
+from one immutable source commit, retaining directory structure.
 It includes package initializers and their imports, plus the subprocess shims.
 Do not concatenate, rewrite or replace the production modules.
 
@@ -106,7 +106,7 @@ Non-root test runs explicitly skip the privilege-dependent cases.
 
 ## Source publication prerequisite
 
-Studio's `oss_archipelago` island stages and publishes the public Archipelago tree.
+Upstream's open-source publishing step stages and publishes the public tree.
 The inspected public commit `16646501d2bdd96874588f4232146c519f278135`
 does not contain `db_code_verifier`. Studio's OSS `filters.py` also excludes its
 eval ID and module directory. A Studio-local verifier commit cannot ship through
@@ -115,7 +115,7 @@ the current NeMo source resolver alone.
 Before enabling NeMo baseline admission, the source publication change must admit
 the DB verifier's enum/registry entry and source directory, preserve this complete
 closure and dependency lock, and publish the reviewed source through the existing
-OSS process or a coordinated companion Archipelago PR. A direct upstream-only
+OSS process or a coordinated companion PR. A direct upstream-only
 change would be overwritten by the next Studio OSS sync unless those filters are
 updated too. Pin and validate the resulting immutable public commit in the NeMo
 export. Keep other islands' source resolution unchanged.

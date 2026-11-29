@@ -5,10 +5,10 @@ context=$(mktemp -d)
 trap 'rm -rf "$context"' EXIT
 mkdir -p "$context/runner/agents" "$context/tests"
 touch "$context/tests/__init__.py"
-cp -R "$repo/archipelago/agents/runner/agents/harbor_atlas" "$context/runner/agents/"
+cp -R "$repo/agents/runner/agents/harbor_atlas" "$context/runner/agents/"
 cp "$repo/rl-studio/server/packages/code_data_evals/lighthouse/harnesses/harbor/mini_swe_runtime.py" "$context/runtime.py"
-cp "$repo/archipelago/agents/tests/test_harbor_retry_deadline.py" "$context/tests/"
-cp "$repo/archipelago/agents/tests/test_atlas_offline_runtime.py" "$context/tests/"
+cp "$repo/agents/tests/test_harbor_retry_deadline.py" "$context/tests/"
+cp "$repo/agents/tests/test_atlas_offline_runtime.py" "$context/tests/"
 cat > "$context/Dockerfile" <<'DOCKER'
 FROM python:3.13-slim-bookworm
 RUN apt-get update && apt-get install -y --no-install-recommends busybox-static git && rm -rf /var/lib/apt/lists/*

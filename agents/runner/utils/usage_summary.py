@@ -1,7 +1,7 @@
 """One log line per finished trajectory: dataset identity plus token usage.
 
 Metrics cannot carry task ids (Datadog bills per tag combination), so the
-identity rides on a log field set instead. Shared by the archipelago and Harbor
+identity rides on a log field set instead. Shared by the env-sandbox and Harbor
 run paths so both frameworks produce the same record.
 """
 

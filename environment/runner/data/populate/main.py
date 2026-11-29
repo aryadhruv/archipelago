@@ -409,7 +409,7 @@ _ACTOR_EMAIL_ENV_VAR = "EXPERT_MODAL_ACTOR_EMAIL"
 #: what the sandbox was given; it does not say what any hook ran as. Classifying
 #: against it would re-open the hole closed just above: a hook that never
 #: received the persona would have somebody else's rejection read as its own.
-_ACTOR_EMAIL_CARRIER_VAR = "MERCOR_STUDIO_ENV__" + _ACTOR_EMAIL_ENV_VAR
+_ACTOR_EMAIL_CARRIER_VAR = "STUDIO_ENV__" + _ACTOR_EMAIL_ENV_VAR
 
 
 def _sandbox_was_given_an_actor() -> bool:

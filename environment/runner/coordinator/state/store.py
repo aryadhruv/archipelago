@@ -28,8 +28,8 @@ from ..utils import chown_tree, user_home, utc_now, write_json
 from ..vca_prompt import build_vca_system_prompt, build_vca_user_prompt
 
 # NOTE: We copy these constants into the Foundry util package
-# mercor-mcp-shared. Keep them in sync with:
-# - mercor-mcp-shared/packages/mcp_actor/mcp_actor/paths.py
+# mcp-shared. Keep them in sync with:
+# - mcp-shared/packages/mcp_actor/mcp_actor/paths.py
 # @apg_environment_path_constants:start
 COORDINATOR_ROOT_ENV = "COORDINATOR_ROOT"
 DEFAULT_COORDINATOR_ROOT = "/.apps_data/.coordinator"
@@ -38,9 +38,9 @@ DEFAULT_COORDINATOR_ROOT = "/.apps_data/.coordinator"
 AGENT_RUNNER_COMMAND = ("uv", "run", "python", "-m", "runner.main")
 VCA_FILESYSTEM_DIR_ENV = "VCA_FILESYSTEM_DIR"
 # Hands the actor id to the agent runner off argv. Must match
-# ``MCP_GATEWAY_ACTOR_ID_ENV`` in ``archipelago/agents/runner/main.py``.
+# ``MCP_GATEWAY_ACTOR_ID_ENV`` in ``agents/runner/main.py``.
 MCP_GATEWAY_ACTOR_ID_ENV = "MCP_GATEWAY_ACTOR_ID"
-ARCHIPELAGO_AGENT_DIR_NAME = "archipelago_agent"
+AGENT_DIR_NAME = "agent"
 AGENT_CONFIG_FILENAME = "agent_config.json"
 ORCHESTRATOR_MODEL_FILENAME = "orchestrator_model.txt"
 INITIAL_MESSAGES_FILENAME = "initial_messages.json"
@@ -587,7 +587,7 @@ class CoordinatorAgentConfigStore:
                     pass
 
     def _agent_file_path(self, actor_id: str, filename: str) -> Path:
-        return self.agent_configs_dir / actor_id / ARCHIPELAGO_AGENT_DIR_NAME / filename
+        return self.agent_configs_dir / actor_id / AGENT_DIR_NAME / filename
 
     def _run_dir(self, actor_id: str, run_id: str) -> Path:
         path = self.agent_configs_dir / actor_id / "runs" / run_id
@@ -670,7 +670,7 @@ class CoordinatorStore:
     │   └── <event_id>.json
     ├── agent_configs/
     │   └── <vca_id>/
-    │       ├── archipelago_agent/
+    │       ├── agent/
     │       │   ├── agent_config.json
     │       │   ├── orchestrator_model.txt
     │       │   ├── orchestrator_extra_args.json
