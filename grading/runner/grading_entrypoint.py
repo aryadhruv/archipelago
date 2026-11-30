@@ -244,7 +244,7 @@ async def run_grading(
                 task_id_ctx.set(trajectory_metadata.task_id)
                 # Trajectory being graded — attached as the `trajectory_id`
                 # spend-attribution header so grading LLM cost rows join to the
-                # trajectory (and its task) in the Spend V2 dashboard. world_id
+                # trajectory (and its task) in the spend dashboard. world_id
                 # is set below, once the dispatched/fallback value is resolved.
                 trajectory_id_ctx.set(trajectory_id)
                 # Acting user attribution for the grading run's outbound
@@ -449,7 +449,7 @@ async def run_grading(
             )
             # Resolved world is also the `world_id` spend-attribution header
             # (allowlisted in the LiteLLM proxy) so grading LLM cost rows slice
-            # per-project in the Spend V2 dashboard. Set here — not at the
+            # per-project in the spend dashboard. Set here — not at the
             # metadata block above — because task-scoped runs fall back to the
             # first verifier's world_id, which is only known after fetch.
             world_id_ctx.set(_world_id)

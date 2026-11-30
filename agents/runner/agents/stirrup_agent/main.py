@@ -135,10 +135,7 @@ TOOL_ARGUMENT_PARSE_RECOVERY_PROMPT = (
 # not a signal that the task is done: reasoning models (observed on Kimi K3 via
 # the Fireworks MTP router) can spend a whole turn in `reasoning_content` and
 # emit an empty completion. Telling that model to "use the finish tool" reads as
-# an order to stop, and it obeys mid-task — one trajectory
-# finished at step 19/100 with the deliverable unwritten and scored 0, its final
-# answer opening "I was directed to finish before I could write the output file
-# to disk." Nudge it to continue instead; every other agent in the runner
+# an order to stop, and it obeys mid-task with the deliverable unwritten. Nudge it to continue instead; every other agent in the runner
 # already does ("...Please continue completing the task.").
 # These three nudges are injected as user turns, so they also have to be stripped
 # from delivered transcripts: the server's transcript export matches each on its

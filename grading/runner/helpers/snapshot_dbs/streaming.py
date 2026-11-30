@@ -291,11 +291,8 @@ def fold_in_wal(zf: zipfile.ZipFile, entry: str, db_path: str) -> None:
     ``.db`` alone therefore silently drops every one of them, and nothing
     errors: the tables are all present, only the rows are short.
 
-    Prod carries 517 such sidecars across zotero, bamboohr, other app backends
-    and others. The largest seen is a 10.5 GB ``workspace.db-wal`` beside a 10.4 GB
-    ``workspace.db``. Sampling that pair showed its log to be a verbatim rewrite
-    of every page, so that particular snapshot lost nothing; the size of a log
-    says how much was written, not how much a reader would miss.
+    WAL sidecars are common across app backends and can be many GB. The size
+    of a log says how much was written, not how much a reader would miss.
 
     Only the ``-wal`` is carried across. SQLite rebuilds the wal-index from it
     when the ``-shm`` is missing, and the shm format is documented as not

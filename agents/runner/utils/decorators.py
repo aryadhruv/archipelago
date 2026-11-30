@@ -58,8 +58,8 @@ account_id_ctx: ContextVar[str | None] = ContextVar("account_id", default=None)
 # response + the run's trajectory arg. Read inside `runner.utils.llm` to
 # attach the `world_id` / `trajectory_id` spend-attribution headers
 # (allowlisted in the LiteLLM proxy's `extra_spend_tag_headers`) so agent LLM
-# cost rows can be sliced per-project (world) and per-trajectory in the Spend
-# V2 dashboard. Default None means "unknown" (older server) and the runner
+# cost rows can be sliced per-project (world) and per-trajectory in the spend
+# dashboard. Default None means "unknown" (older server) and the runner
 # falls back to omitting the header. trajectory_id_ctx is a fallback here —
 # generate_response/call_responses_api's explicit trajectory_id param wins
 # when a caller passes one.

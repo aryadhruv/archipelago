@@ -27,9 +27,7 @@ Respond with a single JSON object and nothing else:
 def _format_criterion(criterion: str, rationale: str | None) -> str:
     """Render the criterion line. Inlines rationale as bracketed suffix.
 
-    Matches the benchmark grader convention (see
-    swe_bench_ext.rubric_utils.convert_codeqa_rubric_to_framework) so prompts
-    are byte-comparable to benchmark-internal grading.
+    Matches the reference benchmark grader's convention.
     """
     line = criterion.strip()
     if rationale and rationale.strip():
@@ -149,7 +147,7 @@ class TrajectoryPromptV1(BaseJudgePrompt):
 
 
 class CodeQAWithPenaltyPromptV1(BaseJudgePrompt):
-    """Ported from swe_bench_ext.rubric_grader.CODEQA_GRADING_GUIDELINES."""
+    """Ported from the reference benchmark grader's guidelines."""
 
     system_prompt = (
         "You are evaluating a model's plain-text answer to a question about "

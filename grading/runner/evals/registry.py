@@ -1925,9 +1925,9 @@ Used by: Order Count, Refund Count, Amount totals (when filtering by state).""",
                 field_type=TaskFieldType.TEXT,
                 label="Transaction ID",
                 description="""Order/refund ID from "transaction_id" or "param_transaction_id" column.
-Examples: SUN-1001, SUN-1002, REF-2001.
+Examples: ORD-1001, ORD-1002, REF-2001.
 Used by: Order Exists, Refund Exists, Order Field Value, Refund Field Value.""",
-                placeholder="SUN-1001",
+                placeholder="ORD-1001",
                 required=False,
             ),
             TaskFieldSchema(
@@ -1976,7 +1976,7 @@ Case-insensitive matching. Used by: Order Count by City, Amount by City.""",
                 label="Field Name",
                 description="""Which CSV column to retrieve for Order/Refund Field Value.
 Common columns: amount (taxable), shipping, sales_tax.
-Example: Get SUN-1001 shipping → Field: "shipping", Expected: "100.00".""",
+Example: Get ORD-1001 shipping → Field: "shipping", Expected: "100.00".""",
                 options=[
                     "amount",
                     "shipping",
@@ -2034,8 +2034,8 @@ The refund to check (not the order). Example: "REF-2001".""",
                 label="Order Transaction ID (Expected Link)",
                 description="""The order the refund should link to.
 Checks: Refunds.transaction_reference_id == this value.
-Example: "SUN-1005" (verify REF-2001 links to SUN-1005).""",
-                placeholder="SUN-1005",
+Example: "ORD-1005" (verify REF-2001 links to ORD-1005).""",
+                placeholder="ORD-1005",
                 required=False,
             ),
             TaskFieldSchema(
@@ -2166,7 +2166,7 @@ PROJECTIONS:
                 field_type=TaskFieldType.TEXTAREA,
                 label="Criteria Explanation",
                 description="""Step-by-step calculation methodology.
-Example: "1) Filter orders by to_zip=90002 → SUN-1001, SUN-1004, SUN-1005
+Example: "1) Filter orders by to_zip=90002 → ORD-1001, ORD-1004, ORD-1005
 2) Sum amounts: $4,000 + $9,000 + $2,500 = $15,500
 3) Subtract refund REF-2001: $15,500 - $1,000 = $14,500" """,
                 required=False,

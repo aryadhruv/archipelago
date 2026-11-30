@@ -108,7 +108,7 @@ mcp.add_middleware(RetryMiddleware())
 mcp.add_middleware(LoggingMiddleware())
 mcp.add_middleware(ValidationErrorSanitizerMiddleware())
 
-# Set up error injection middleware for Dynamic Friction testing
+# Set up error injection middleware
 setup_error_injection(mcp)
 
 # Mutually exclusive: USE_INDIVIDUAL_TOOLS gets individual tools, otherwise meta-tools

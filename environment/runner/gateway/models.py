@@ -69,7 +69,7 @@ class ToolAliasSpec(BaseModel):
     """How the gateway should serve one app's tool names: renamed, or not at all.
 
     Parsed from a per-task ``.apps_data/<app>/.config/tool_aliases.json``
-    delivered through the task snapshot — the same transport dynamic friction
+    delivered through the task snapshot — the same transport error injection
     (``injected_errors.json``) and the tool filter (``tool_filter.json``) use.
     Canonical names here are the UNPREFIXED tool names as the app defines
     them; the gateway preserves fastmcp's multi-server ``{server}_`` prefix

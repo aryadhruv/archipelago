@@ -75,7 +75,7 @@ budget_stop_ctx: ContextVar[dict[str, object] | None] = ContextVar(
 # `runner.utils.llm` to attach the `world_id` / `trajectory_id`
 # spend-attribution headers (allowlisted in the LiteLLM proxy's
 # `extra_spend_tag_headers`) so grading LLM cost rows can be sliced
-# per-project (world) and per-trajectory in the Spend V2 dashboard.
+# per-project (world) and per-trajectory in the spend dashboard.
 # Default None means "unknown" (older server / task-scoped verifier with no
 # world) and the runner falls back to omitting the header.
 world_id_ctx: ContextVar[str | None] = ContextVar("world_id", default=None)
@@ -85,8 +85,8 @@ trajectory_id_ctx: ContextVar[str | None] = ContextVar("trajectory_id", default=
 # from the grading-config response (GradingConfig.task_id). Read inside
 # `runner.utils.llm` to attach the `task_id` spend-attribution header
 # (allowlisted in the LiteLLM proxy's `extra_spend_tag_headers`) so grading
-# LLM cost rows join to the task, same universal key trajectory/autoqc/
-# synthetic already emit. None means "unknown" (older server, or a
+# LLM cost rows join to the task, the same key the other spend paths emit.
+# None means "unknown" (older server, or a
 # trajectory with no owning task) and the runner omits the header.
 task_id_ctx: ContextVar[str | None] = ContextVar("task_id", default=None)
 triggered_by_ctx: ContextVar[str | None] = ContextVar("triggered_by", default=None)
@@ -102,7 +102,7 @@ root_pipeline_run_id_ctx: ContextVar[str | None] = ContextVar(
 synth_spend_purpose_ctx: ContextVar[str | None] = ContextVar(
     "synth_spend_purpose", default=None
 )
-# The AutoQC audit a grading probe runs for; set only on the probe worker.
+# QC audit id for spend attribution (unset in this repo).
 qc_audit_id_ctx: ContextVar[str | None] = ContextVar("qc_audit_id", default=None)
 subject_kind_ctx: ContextVar[str | None] = ContextVar("subject_kind", default=None)
 

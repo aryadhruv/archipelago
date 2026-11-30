@@ -1998,9 +1998,8 @@ async def generate_response(
         cas_latency_ms = int((time.perf_counter() - start) * 1000)
         cas_call_id, cas_attempt = correlation_from_spend_headers(spend_headers)
         # `kwargs["api_key"]` is the shared proxy/gateway credential
-        # `apply_llm_target` authenticated with; dropping it once took
-        # trajectory attribution from 100% to 0%, because this file bypasses the proxy bridge and
-        # so has no response-header fallback. See `shared_credential_fields`.
+        # `apply_llm_target` authenticated with; dropping it loses trajectory
+        # attribution, because this file bypasses the proxy bridge and so has no response-header fallback. See `shared_credential_fields`.
         #
         # Gateway/proxy keys are CAS-denylisted, so they are not derived.
         cas_api_key = kwargs.get("api_key")
@@ -2182,9 +2181,8 @@ async def call_responses_api(
         cas_latency_ms = int((time.perf_counter() - start) * 1000)
         cas_call_id, cas_attempt = correlation_from_spend_headers(spend_headers)
         # `kwargs["api_key"]` is the shared proxy/gateway credential
-        # `apply_llm_target` authenticated with; dropping it once took
-        # trajectory attribution from 100% to 0%, because this file bypasses the proxy bridge and
-        # so has no response-header fallback. See `shared_credential_fields`.
+        # `apply_llm_target` authenticated with; dropping it loses trajectory
+        # attribution, because this file bypasses the proxy bridge and so has no response-header fallback. See `shared_credential_fields`.
         #
         # Gateway/proxy keys are CAS-denylisted, so they are not derived.
         cas_api_key = kwargs.get("api_key")

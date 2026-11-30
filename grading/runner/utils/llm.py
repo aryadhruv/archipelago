@@ -1336,9 +1336,8 @@ async def call_llm(
             hdrs.setdefault("campaign_id", campaign_id)
         # task_id: the graded trajectory's owning task, threaded onto
         # task_id_ctx at the grading worker entrypoint (run_grading)
-        # from GradingConfig.task_id — same universal-key attribution
-        # trajectory/autoqc/synthetic already emit for CAS's task_id
-        # drill-down. None (older server, or a trajectory with no owning
+        # from GradingConfig.task_id — the same key the other spend paths
+        # emit for task_id drill-down. None (older server, or a trajectory with no owning
         # task) omits the header.
         task_id = task_id_ctx.get()
         if task_id:

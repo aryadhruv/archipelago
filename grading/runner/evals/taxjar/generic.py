@@ -244,8 +244,8 @@ async def taxjar_generic_field_eval(input: EvalImplInput) -> VerifierResult:
         comparison: "equals", "contains", "greater_than", "less_than", "exists", "not_exists"
 
     Examples:
-        - Check if order SUN-1001 has shipping = 100:
-          record_type="orders", record_filter={"transaction_id": "SUN-1001"},
+        - Check if order ORD-1001 has shipping = 100:
+          record_type="orders", record_filter={"transaction_id": "ORD-1001"},
           field_path="shipping", expected_value="100.00"
 
         - Check if customer CUST-001 has exemption_type = "wholesale":

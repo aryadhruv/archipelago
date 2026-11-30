@@ -194,7 +194,6 @@ class ProblemStatementFileExtractor(BaseArtifactExtractor):
 class PromptStatementFileExtractor(BaseArtifactExtractor):
     """Reads `prompt_statement.md` — the code-QA question text.
 
-    Used by swe_bench_ext / codeqa-ext.
     """
 
     id = "prompt_statement_file"

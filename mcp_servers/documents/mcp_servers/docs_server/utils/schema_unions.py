@@ -5,8 +5,7 @@ is emitted by pydantic as ``oneOf``. Gemini function declarations have no
 ``oneOf``: the google-genai typed ``Schema`` rejects it. ``mcp_schema.flatten_schema`` only
 collapses ``anyOf``, so a ``oneOf`` reaches ``tools/list`` untouched.
 
-Keeping just the first branch would hide every other variant's fields (a bug
-fixed in Word v2), so every branch is merged instead:
+Keeping just the first branch would hide every other variant's fields, so every branch is merged instead:
 
 - ``properties`` is the union of every branch's properties. A property that
   branches declare differently is widened (nullable if any branch allows null,

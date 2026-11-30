@@ -16,7 +16,7 @@
 
 | CSV Column | Verifier Filter | Example |
 |------------|-----------------|---------|
-| `transaction_id` | `transaction_id` | `"SUN-1001"` |
+| `transaction_id` | `transaction_id` | `"ORD-1001"` |
 | `transaction_date` | `from_date`, `to_date`, `quarter` | `"2025-07-07"` |
 | `to_zip` | `zip_code` | `"90002"` |
 | `to_state` | `state_code` | `"CA"` |
@@ -32,7 +32,7 @@
 | CSV Column | Verifier Filter | Example |
 |------------|-----------------|---------|
 | `transaction_id` | `transaction_id` | `"REF-2001"` |
-| `transaction_reference_id` | `order_transaction_id` | `"SUN-1005"` |
+| `transaction_reference_id` | `order_transaction_id` | `"ORD-1005"` |
 | `to_zip` | `zip_code` | `"90002"` |
 | `amount` | (auto-summed, subtracted) | `"1000.00"` |
 | `sales_tax` | (auto-summed, subtracted) | `"95.00"` |
@@ -244,7 +244,7 @@
 ```json
 {
   "field_to_check": "Order Field Value",
-  "transaction_id": "SUN-1001",
+  "transaction_id": "ORD-1001",
   "field_name": "shipping",
   "expected_value": "100.00"
 }
@@ -267,7 +267,7 @@
 {
   "field_to_check": "Refund Linked to Order",
   "refund_transaction_id": "REF-2001",
-  "order_transaction_id": "SUN-1005",
+  "order_transaction_id": "ORD-1005",
   "expected_value": "true"
 }
 ```

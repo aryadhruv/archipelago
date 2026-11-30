@@ -1010,7 +1010,7 @@ class SnapshotDiffGenerator:
     # which let the coordinator's own control plane through as "agent output":
     # ``.apps_data/.coordinator/config/config.json`` and
     # ``.apps_data/.coordinator/checkpoint_observations/physical_time.json``
-    # reached the judge in most tasks of one batch. Those land in the artifact group fed to file-inventory
+    # can reach the judge. Those land in the artifact group fed to file-inventory
     # criteria — exactly the "generates exactly one file" / "both files must be
     # submitted and named exactly" rubrics — so they are one judgment call away
     # from costing a real score. Written by the environment coordinator; see
@@ -1018,9 +1018,8 @@ class SnapshotDiffGenerator:
     _APPS_DATA_RESERVED_DIRS = (".coordinator",)
 
     # Build detritus that is never a deliverable, under any subsystem. Compiled
-    # bytecode showed up 64 times in one batch's judge-visible artifact list
-    # (``__pycache__/planner_data.cpython-313.pyc`` and friends) because it is
-    # agent-created and so passes every check above.
+    # bytecode (``__pycache__/*.pyc``) reaches the judge-visible artifact list
+    # because it is agent-created and so passes every check above.
     #
     # Deliberately NOT filtered here: ``build/`` and ``work/`` intermediates. A
     # task can legitimately ask for output under those names, so excluding them
