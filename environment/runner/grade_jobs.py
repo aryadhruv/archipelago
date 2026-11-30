@@ -7,8 +7,8 @@ launches it as a background task and returns a `job_id`; the caller polls
 `/grade/status/{job_id}` with short requests until it finishes. Exactly the
 shape `data/populate/jobs.py` already uses, and for the same reason.
 
-The blocking `POST /grade` is unchanged. hosted-envs calls it from its own
-servicer, which does not go through that proxy, and nothing about that path
+The blocking `POST /grade` is unchanged. The hosting service calls it directly,
+not through that proxy, and nothing about that path
 needs to move.
 
 Both routes hand the same `GradeRequest` to the same `_grade` coroutine under

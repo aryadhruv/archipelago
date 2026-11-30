@@ -37,7 +37,7 @@ _A_SOURCE = PopulateSource(
 )
 
 # The real stderr shape, from an app's seed-loader read-back.
-_ACTOR = "adammares@thednvr.com"
+_ACTOR = "persona@example.com"
 _REJECTION = (
     "[verify] /api/users: HTTP 401 (code='unauthorized', "
     f"message='No user found with email: {_ACTOR}')"
@@ -95,7 +95,7 @@ class TestIdentityClassification:
     def test_matches_the_real_rejection_and_keeps_the_address(self) -> None:
         reason = _identity_rejection_reason(RuntimeError(_REJECTION), _ACTOR)
         assert reason is not None
-        assert "adammares@thednvr.com" in reason
+        assert "persona@example.com" in reason
 
     def test_picks_the_401_line_out_of_a_noisy_hook(self) -> None:
         noisy = RuntimeError(
@@ -120,7 +120,7 @@ class TestIdentityClassification:
         )
 
     def test_a_longer_address_ending_in_the_actor_is_somebody_else(self) -> None:
-        """A failed lookup of `jadammares@…` is not `adammares@…` being refused."""
+        """A failed lookup of `jpersona@…` is not `persona@…` being refused."""
         for address in (f"j{_ACTOR}", f"{_ACTOR}.mx"):
             assert (
                 _identity_rejection_reason(
@@ -263,7 +263,7 @@ class TestIdentityClassification:
     def test_a_blank_carrier_is_not_a_lost_merge(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """A task that carries no studio env must not log a lost merge.
+        """A task that carries no platform env must not log a lost merge.
 
         Which is every task until a world opts in, so a truthiness read here is
         the difference between silence and an error on every failed hook.
@@ -292,7 +292,7 @@ class TestPostPopulateTolerance:
         )
         assert [t.name for t in timings] == ["crm", "email"]
         assert [u.name for u in unavailable] == ["deeptune_app"]
-        assert "adammares@thednvr.com" in unavailable[0].reason
+        assert "persona@example.com" in unavailable[0].reason
 
     async def test_a_real_failure_still_raises(self) -> None:
         """The guardrail: only identity rejections degrade."""
@@ -407,7 +407,7 @@ class TestPostPopulateTolerance:
     async def test_a_world_with_no_platform_env_logs_no_lost_merge(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Every task today carries no studio env; none of them may log this."""
+        """Every task today carries no platform env; none of them may log this."""
         monkeypatch.delenv("ACTOR_EMAIL", raising=False)
         monkeypatch.delenv("PLATFORM_ENV__ACTOR_EMAIL", raising=False)
         logged: list[str] = []

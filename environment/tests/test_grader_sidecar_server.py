@@ -52,7 +52,7 @@ MANIFEST = {
 }
 CREDENTIALS = json.dumps(
     {
-        "OPENAI_API_KEY": "from-hosted-envs",
+        "OPENAI_API_KEY": "from-host",
         "OPENAI_BASE_URL": "https://api.example.com/v1",
         "SIDECAR_TEST_OTHER": "not-allowed",
     }
@@ -187,12 +187,12 @@ def test_one_collect_runs_what_the_runner_prepared(
     assert result == {
         "relay_prompts": [{"verifier_id": "v"}],
         "final": "the final tree",
-        "key": "from-hosted-envs",
+        "key": "from-host",
         "other": None,
         "inherited": None,
         "base_url": "https://api.example.com/v1",
     }, "the engine imports again under the allowed credentials, and only those"
-    assert "collect logged this with from-hosted-envs" in log
+    assert "collect logged this with from-host" in log
     assert collect.mask(log).endswith("collect logged this with ***\n")
     assert collect.mask(result)["base_url"] == "https://api.example.com/v1", "no secret"
     assert collect.done
@@ -548,7 +548,7 @@ def test_the_socket_serves_ready_then_one_collect(
     assert reply["result"]["final"] == "the final tree"
     assert reply["result"]["key"] == "***", "a secret never leaves the sidecar"
     assert reply["result"]["base_url"] == "https://api.example.com/v1"
-    assert "from-hosted-envs" not in reply["log"]
+    assert "from-host" not in reply["log"]
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,6 @@
 """Tests for the in-container grade credential allowlist (runner.grade).
 
-The allowlist is a security boundary: /grade is unauthenticated in hosted-envs and reachable by the
+The allowlist is a security boundary: /grade is unauthenticated in the hosting service and reachable by the
 confined model over localhost, so grading_credentials_json must never be able to inject loader/exec
 controls into the ROOT grade subprocess.
 """
@@ -78,7 +78,7 @@ def test_cas_ledger_config_passes_through():
 
 
 def test_llm_gateway_routing_names_pass_through():
-    # Studio sends these only for a grade it routed to the gateway; dropping any one keeps the grade
+    # The platform sends these only for a grade it routed to the gateway; dropping any one keeps the grade
     # on the LiteLLM proxy pair it always carries.
     raw = (
         '{"LITELLM_PROXY_API_BASE": "https://litellm", "LITELLM_PROXY_API_KEY": "p",'

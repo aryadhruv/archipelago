@@ -27,9 +27,6 @@ from ..config.models import CoordinatorConfig
 from ..utils import chown_tree, user_home, utc_now, write_json
 from ..vca_prompt import build_vca_system_prompt, build_vca_user_prompt
 
-# NOTE: We copy these constants into the Foundry util package
-# mcp-shared. Keep them in sync with:
-# - mcp-shared/packages/mcp_actor/mcp_actor/paths.py
 COORDINATOR_ROOT_ENV = "COORDINATOR_ROOT"
 DEFAULT_COORDINATOR_ROOT = "/.apps_data/.coordinator"
 # Base VCA spawn command. ``--no-sync`` is inserted at spawn time so runtime

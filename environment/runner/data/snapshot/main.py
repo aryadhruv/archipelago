@@ -338,7 +338,7 @@ _UPLOAD_RETRYABLE_EXCEPTIONS: tuple[type[BaseException], ...] = (
     # classifying only the S3 error code would miss every occurrence.
     SnapshotCredentialsExpired,
 )
-# S3 error codes worth retrying — mirrors the set in rl-studio's helpers.py.
+# S3 error codes worth retrying.
 #
 # The expiry codes are retryable only because the credentials are rotatable
 # (see runner.utils.s3.RefreshableS3Credentials): the caller pushes a fresh STS

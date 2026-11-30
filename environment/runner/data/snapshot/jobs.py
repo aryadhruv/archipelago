@@ -35,7 +35,7 @@ from .models import SnapshotFilesResult, SnapshotRequest, SnapshotResult
 JobStatus = Literal["running", "done", "error"]
 
 # How long a cancel waits for the harvest to actually unwind before answering.
-# Bounded well under the caller's own per-request timeout (60s on the Studio
+# Bounded well under the caller's own per-request timeout (60s on the platform
 # side) so a thread that ignores cancellation can't hold their request open —
 # and long enough that an in-flight upload or hook normally finishes unwinding
 # inside it.

@@ -27,12 +27,12 @@ attached to it. Consequences of that choice, all deliberate:
   subtracted. Splitting by root rather than running both twice is forced by the
   next line: a marker is consumed with its target, so whichever pass reaches a
   root first is the only one that can act on it, and a pass covering both roots
-  early leaves the later one nothing to rediscover. The island splice shipped
-  that bug and was split the same way (``ISLAND_ROOTS``, server copy).
+  early leaves the later one nothing to rediscover. The server splice shipped
+  that bug and was split the same way.
 - It can fail the populate. A hook was best-effort by construction; a populate
   step that cannot enforce what it was asked to enforce should say so.
 
-MIRRORS ``rl-studio/server/packages/snapshots/file_subtraction.py``, and the two
+MIRRORS the server's file subtraction module, and the two
 copies are deliberate — the runner and the server are separate deployables that
 reach each other over HTTP, the same reason ``WorldMount`` is defined twice (see
 ``agents/modal_models.py``). They are not the same function anyway:

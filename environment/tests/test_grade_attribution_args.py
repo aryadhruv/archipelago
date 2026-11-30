@@ -2,7 +2,7 @@
 
 Absent, the judge's calls are billed to nobody: the lane reads its campaign off the
 trajectory's own metadata, and a grade running in an episode sandbox has no trajectory in
-Studio to read one from.
+the platform to read one from.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ def test_the_campaign_becomes_a_flag() -> None:
 
 
 def test_an_absent_campaign_passes_no_flag() -> None:
-    """An older Studio sends none, and the CLI must not be handed an empty value."""
+    """An older platform sends none, and the CLI must not be handed an empty value."""
     args = _attribution_args(_request())
 
     assert "--campaign-id" not in args

@@ -227,7 +227,7 @@ class UnavailableApp(BaseModel):
     whether it wrote one row or none is the seed loader, and it has already
     exited. So this list also collects apps that are not app-less but BROKEN.
 
-    Nothing here can tell those apart, because Studio has no per-app declaration
+    Nothing here can tell those apart, because the platform has no per-app declaration
     of who this persona is supposed to be. So a NON-EMPTY LIST IS SUSPECT rather
     than settled: until the person-with-alias catalog can say which apps a
     persona was meant to reach, a run that names one should be treated as

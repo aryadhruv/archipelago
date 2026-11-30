@@ -53,8 +53,7 @@ async def lifespan(app: FastAPI):
     # this with an exec-form `CMD` and have no shell to run `umask 0002` in. Without it,
     # world directories `download_objects` creates under `/.apps_data` land `0o2755`
     # (group cannot write) rather than `0o2775` — nothing repairs modes outside
-    # `FILESYSTEM_ROOT`, so the umask alone decides it. Rationale and the launcher
-    # inventory: PR #18377.
+    # `FILESYSTEM_ROOT`, so the umask alone decides it.
     #
     # In the lifespan, not at import: `os.umask` is process-global and this module is
     # imported by the grading CLI and the tests. `main()` is not an option either, since
@@ -133,7 +132,7 @@ app.add_middleware(RequestDiagnosticsMiddleware)
 
 
 # Paths that do not require a signature even when API_SIGNING_PUBLIC_KEY is set.
-# Health probes originate from the container orchestrator, not the studio server.
+# Health probes originate from the container orchestrator, not the platform server.
 _SIGNING_EXEMPT_PATHS: frozenset[str] = frozenset({"/health", "/"})
 # Path prefixes that are also exempt: MCP and REST gateway endpoints are
 # accessed by agent MCP clients that cannot add signing headers. They are
@@ -147,7 +146,7 @@ def _is_signing_exempt(path: str) -> bool:
 
 @app.middleware("http")
 async def verify_signature_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
-    """Reject requests that lack a valid studio signature when signing is enabled."""
+    """Reject requests that lack a valid platform signature when signing is enabled."""
     if signing_enabled() and not _is_signing_exempt(request.url.path):
         ts = request.headers.get("X-Harness-Timestamp", "")
         nonce = request.headers.get("X-Harness-Nonce", "")

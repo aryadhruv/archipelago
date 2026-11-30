@@ -67,7 +67,7 @@ async def test_baseline_is_idempotent(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_baseline_creates_parent_dir(tmp_path, monkeypatch):
-    marker = tmp_path / "rlstudio" / ".rootfs_capture_baseline"
+    marker = tmp_path / "platform" / ".rootfs_capture_baseline"
     monkeypatch.setattr(rootfs_main, "BASELINE_MARKER_PATH", str(marker))
 
     await handle_rootfs_baseline()

@@ -36,7 +36,7 @@ ENVIRONMENT_ID = (
 )
 
 # Bound fields are also promoted to the top level so a query reads `@vca_id`
-# here and on the other Studio services, not `@extra.vca_id` on this one alone.
+# here and on the other platform services, not `@extra.vca_id` on this one alone.
 # These names are Datadog's or already ours, so a bound key may not take them.
 _PROTECTED_KEYS = frozenset(
     {

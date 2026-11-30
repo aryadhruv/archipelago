@@ -142,7 +142,7 @@ async def test_proxy_post_with_auth_and_query(gateway_app: FastAPI) -> None:
     assert resp.status_code == 200, resp.text
     data = resp.json()
     # The proxy rewrites the caller's sandbox connect token to the actor id
-    # (default target_agent) for upstream Foundry tenancy, mirroring MCP.
+    # (default target_agent) for app backend tenancy, mirroring MCP.
     assert data["auth"] == "Bearer target_agent"
     assert data["q"] == {"k": "v"}
     assert data["body"] == {"hello": "world"}

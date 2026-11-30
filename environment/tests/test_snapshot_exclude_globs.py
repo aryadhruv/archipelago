@@ -1,6 +1,6 @@
 """Snapshot capture honors exclude_globs (e.g. FTS sidecar DBs left in place).
 
-Connectors that protect files from the harvest sweep (mcp-shared
+Connectors that protect files from the harvest sweep (the apps'
 ``harvest_protect_globs``) leave them inside ``.apps_data``, where the
 capture walk would otherwise upload them into the trajectory snapshot.
 ``exclude_globs`` is the capture-side half of that contract: patterns are

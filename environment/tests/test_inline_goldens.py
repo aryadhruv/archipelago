@@ -159,7 +159,7 @@ async def test_grade_start_passes_the_sweeps_answer_to_the_grade(
 async def test_the_blocking_route_refuses_goldens_even_after_a_clean_signed_sweep(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """hosted-envs posts to `/grade`, and its refusal must not move with ours."""
+    """The hosting service posts to `/grade`, and its refusal must not move with ours."""
     monkeypatch.setattr(grade_jobs._SWEEP_STATE, "goldens_accepted", True)  # noqa: SLF001
     monkeypatch.setattr(grade_mod, "grading_available", lambda: True)
     monkeypatch.setattr(grade_mod, "_GRADE_WORK_DIR", str(tmp_path))

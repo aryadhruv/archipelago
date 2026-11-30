@@ -512,7 +512,7 @@ def _resolve_tool_alias_map(
     return resolved
 
 
-# Alias configs are staged by Studio into the snapshot at
+# Alias configs are staged by the platform into the snapshot at
 # .apps_data/<app>/.config/tool_aliases*.json, so they reach delivered bundles
 # with no extra plumbing and grading reads the same files back.
 #
@@ -996,7 +996,7 @@ def _specs_from_layers(
             # Not merely a hand-edited-file case: the world save path has no
             # union check at all (only the task path calls _check_union_routable),
             # so saving a task alias and LATER adding a colliding world alias
-            # reaches here through Studio alone.
+            # reaches here through the platform alone.
             withheld = merged_disabled.get(app, [])
             logger.warning(
                 f"Skipping tool aliases for {app!r}: the world and task layers "
@@ -1084,7 +1084,7 @@ def _resolve_withholding(
             # Withholds nothing, which is the safe direction — say so rather
             # than fail the rollout, exactly as an unknown alias canonical does.
             # The usual cause is an app version that renamed the tool since the
-            # set was authored, which is why Studio warns on tool drift too.
+            # set was authored, which is why the platform warns on tool drift too.
             logger.warning(
                 f"Withhold list for {app!r} names unknown tools: {sorted(unknown)}"
             )
@@ -1295,7 +1295,7 @@ def _validate_resolved_alias_map(
         )
 
 
-# Mirror of hosted_envs._strip_nonstring_enums (PR #13032); kept separate because
+# Mirrors the hosting service's enum stripping; kept separate because
 # this module is vendored into delivered worlds and can't import across packages.
 def _strip_nonstring_enums(node: Any) -> Any:
     """Return a copy of a JSON schema with every non-string ``enum`` dropped.
@@ -1599,7 +1599,7 @@ def _session_affinity_requested(config: MCPSchema) -> bool:
 #      browser), so it is the most dangerous of the three to miss.
 # fastmcp moves these between minor releases (3.4.2 already split the distribution into
 # fastmcp + fastmcp-slim). The env pins 3.2.0 but the specifier is unbounded
-# (`fastmcp>=3.2.0`) and the same monorepo already runs 3.4.2 in hosted-envs/uv.lock.
+# (`fastmcp>=3.2.0`), so a sync can pull 3.4.2 or later.
 # On any bump, re-run the session-reuse + drop-recovery tests in test_mcp_gateway.py:
 # they fail-closed on (1) and (2), but NOT reliably on (3) — verify (3) by hand.
 _NESTING_COUNTER_ERROR = "nesting counter should be 0"

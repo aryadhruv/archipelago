@@ -1655,7 +1655,7 @@ async def test_mixed_affinity_forwards_auth_header_to_stateless_backend() -> Non
     @plain_backend.tool
     def whoami() -> str:
         # Echo the Authorization header this backend actually received, the way
-        # a tenancy-enforcing Foundry app reads it.
+        # a tenancy-enforcing app reads it.
         return get_http_headers(include={"authorization"}).get(
             "authorization", "missing"
         )
@@ -1730,7 +1730,7 @@ class TestStripNonStringEnums:
 
 @pytest.mark.asyncio
 async def test_gateway_strips_nonstring_enum_from_served_schema() -> None:
-    """End-to-end through the middleware: an int enum (the GDM Xbox Go failure
+    """End-to-end through the middleware: an int enum (a docker-world task's failure
     shape) is served with the enum removed but every other schema key — notably
     ``type`` — preserved; an all-string enum is left intact."""
     from typing import Any, Literal

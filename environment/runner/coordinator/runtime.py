@@ -658,7 +658,7 @@ class Coordinator:
                     meta={
                         TOOL_CALL_ACTOR_KEY: actor_id,
                         # Marks a Coordinator dispatch so shadow-mode per-agent authz
-                        # (SECPRJ-1646) doesn't attribute a task-authored tool action
+                        # doesn't attribute a task-authored tool action
                         # to the persona it runs "as".
                         TOOL_CALL_ORIGIN_KEY: COORDINATOR_DISPATCH_ORIGIN,
                         TOOL_CALL_DISPATCH_NONCE_KEY: nonce,

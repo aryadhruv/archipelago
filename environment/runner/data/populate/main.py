@@ -344,12 +344,12 @@ async def run_lifecycle_hook(
 
 
 # How an app refusing the PINNED RUNTIME ACTOR (`ACTOR_EMAIL`)
-# reaches us. Each Foundry app's seed loader reads its own seed back through its
+# reaches us. Each app's seed loader reads its own seed back through its
 # REST API *as that actor* and reports to stderr, which `run_lifecycle_hook`
 # carries into the RuntimeError it raises:
 #
 #   [verify] /api/users: HTTP 401 (code='unauthorized',
-#            message='No user found with email: adammares@thednvr.com')
+#            message='No user found with email: persona@example.com')
 #
 # Matching on text is not lovely, and a distinct exit code from the apps would
 # be better — but that is ~20 self-contained repos with no shared library, and
@@ -397,7 +397,7 @@ _ACTOR_BOUNDARY_AFTER = r"(?![A-Za-z0-9-]|\.[A-Za-z0-9])"
 #: Keep an operator-facing reason short enough to sit on a result payload.
 _MAX_REASON_CHARS = 500
 
-#: The address Studio pins per task; the hook runs as this person.
+#: The address the platform pins per task; the hook runs as this person.
 _ACTOR_EMAIL_ENV_VAR = "ACTOR_EMAIL"
 
 #: How the SANDBOX is handed that address: under a prefix no app declares, for
@@ -445,7 +445,7 @@ def _pinned_actor_email(hook: LifecycleHook) -> str | None:
 
     KEY PRESENCE, NOT TRUTHINESS. `run_env.update(hook.env)` overrides with an
     empty string too, so a hook that pins the actor to "" runs with no actor —
-    a shape Studio really produces, for apps that test presence rather than
+    a shape the platform really produces, for apps that test presence rather than
     value. Falling back to the container's address there would let a line naming
     somebody the hook never acted as be read as that person's rejection.
     """
@@ -754,8 +754,8 @@ async def handle_populate(request: PopulateRequest) -> PopulateResult:
         # reaches a root first is the ONLY one that can ever act on it. Taking
         # both roots here would eat the `.apps_data` markers before the hooks
         # below re-seed those paths, leaving step 4 nothing to rediscover — the
-        # island splice shipped exactly that bug and had to be split the same
-        # way (`ISLAND_ROOTS` in the server copy).
+        # server splice shipped exactly that bug and had to be split the same
+        # way.
         #
         # `filesystem` belongs in this pass: nothing after the download stage
         # writes there, so an early pass is final, and a post-populate hook

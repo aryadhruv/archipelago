@@ -415,7 +415,7 @@ async def snapshot_s3_refresh_credentials(
 
     Every route on this app is signature-verified (see
     ``verify_signature_middleware``), which covers this body: only a holder of
-    the studio signing key can put credentials into a running upload.
+    the platform signing key can put credentials into a running upload.
     """
     try:
         job = await refresh_snapshot_job_credentials(

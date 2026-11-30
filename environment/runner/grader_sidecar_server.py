@@ -31,8 +31,7 @@ INPUTS_ROUTE = "/grade/relay/inputs"
 INPUTS_MANIFEST = "manifest.json"
 GRADE_DIR_PLACEHOLDER = "{grade_dir}"
 ENGINE_MODULE = "runner.main"
-# A copy of grade._ALLOWED_GRADING_CRED_KEYS, which a test holds equal: this file ships alone, and
-# rl-studio's tests read that literal from grade.py.
+# A copy of grade._ALLOWED_GRADING_CRED_KEYS, which a test holds equal: this file ships alone.
 CREDENTIAL_KEYS = frozenset(
     {
         "ANTHROPIC_API_KEY",
@@ -415,7 +414,7 @@ def serve(path: str, collect: OneCollect, ready: dict[str, object]) -> None:
 
 def main(socket_path: str) -> None:
     """Load the engine, then serve one collect. A sidecar that fails before it listens leaves
-    ``<socket>.failed``, which ends hosted-envs' wait for it."""
+    ``<socket>.failed``, which ends the hosting service's wait for it."""
     started = time.monotonic()
     try:
         # As `python -m` from the engine root: its `runner` before the editable install's build path.

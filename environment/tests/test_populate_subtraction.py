@@ -275,7 +275,7 @@ def test_one_root_per_pass_leaves_the_other_roots_markers_alone(
     """`handle_populate` resolves `filesystem` before the post-populate hooks and
     `.apps_data` after them. That only works because a pass is scoped to a root:
     resolution consumes a marker along with its target, so a first pass covering
-    BOTH roots would leave the second nothing to rediscover — the bug the island
+    BOTH roots would leave the second nothing to rediscover — the bug the server
     splice shipped and had to be split to fix."""
     fs = tmp_path / "filesystem"
     apps = tmp_path / ".apps_data"

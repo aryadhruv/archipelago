@@ -1,10 +1,10 @@
 """Tool disabling: the other half of the per-app tool_aliases configs.
 
-The world-file half of DEP-1034. A platform mounting two apps that overlap
+The world-file half of tool disabling. A platform mounting two apps that overlap
 (Filesystem and Stirrup Code Execution both expose ``read_image_file``) can
 withhold one of them without touching the other, and the config rides the same
-snapshot files aliasing already uses — so it reaches every delivery island
-without any per-island export code.
+snapshot files aliasing already uses — so it reaches every delivery path
+without any per-path export code.
 """
 
 import inspect
@@ -50,7 +50,7 @@ def _write_config(
 
 
 def _two_app_gateway() -> FastMCP:
-    """The GDM pair: two servers, one shared bare tool name."""
+    """The overlapping pair: two servers, one shared bare tool name."""
     server = FastMCP("test")
 
     @server.tool
@@ -360,7 +360,7 @@ class TestTheTwoLayersUnion:
         world's delivery contract withholds, silently, behind a container-log
         warning nobody reads.
 
-        Reachable through Studio alone: only the task save path checks the union
+        Reachable through the platform alone: only the task save path checks the union
         (_check_union_routable), so a task alias saved first and a colliding
         world alias added later arrives here with both files valid.
         """
@@ -403,7 +403,7 @@ class TestARejectedFileStillWithholds:
     """A file the model refuses must not hand a withheld tool back.
 
     Same asymmetry the unroutable-union branch honours: dropping a rename costs
-    a cosmetic name, dropping a withhold serves the tool. Studio never writes
+    a cosmetic name, dropping a withhold serves the tool. The platform never writes
     such a file, so this is the hand-edited world snapshot on a non-delivered
     rollout, where the bundle validator never runs.
     """
@@ -506,7 +506,7 @@ class TestUntrustedConfigInput:
             _ = ToolAliasSpec(disabled_tools=["../../etc/passwd"])
 
     def test_an_unknown_key_is_still_a_rejected_file(self) -> None:
-        """extra="forbid" is the reason Studio omits disabled_tools when empty."""
+        """extra="forbid" is the reason the platform omits disabled_tools when empty."""
         with pytest.raises(ValueError):
             _ = ToolAliasSpec.model_validate_json(json.dumps({"hidden": ["read"]}))
 

@@ -1,7 +1,7 @@
-"""Ed25519 request-signature verification for incoming studio → runner calls.
+"""Ed25519 request-signature verification for incoming platform → runner calls.
 
 When API_SIGNING_PUBLIC_KEY is set in settings, every non-exempt request must
-carry three headers signed by the studio server's private key:
+carry three headers signed by the platform server's private key:
 
     X-Harness-Timestamp  Unix epoch seconds (integer string)
     X-Harness-Nonce      Random 32-hex-char string

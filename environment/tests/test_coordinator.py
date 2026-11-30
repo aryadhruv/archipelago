@@ -2231,7 +2231,7 @@ async def _run_persona_tool_call_capturing_shadow(
     origin: str | None = None,
 ) -> tuple[ToolResult | None, list[dict[str, Any]], list[tuple[str, list[str]]]]:
     """Drive one persona tool call through the middleware and return
-    (result, shadow-violation records, shadow metric calls). SECPRJ-1646 shadow authz.
+    (result, shadow-violation records, shadow metric calls). Shadow authz.
 
     Asserts the telemetry CONTRACT, not rendered log prose: ``violations`` are the
     ``record["extra"]`` dicts of ``message_type == "tool_authz_shadow_violation"`` logs,
@@ -2324,7 +2324,7 @@ def _assert_shadow_violation(
     outcome: str,
 ) -> None:
     """Assert exactly one shadow violation was recorded with the expected structured
-    contract (fields + metric tags), including the SECPRJ-1599 agent identity."""
+    contract (fields + metric tags), including the agent identity."""
     assert len(violations) == 1
     v = violations[0]
     assert v["message_type"] == "tool_authz_shadow_violation"
@@ -2332,7 +2332,7 @@ def _assert_shadow_violation(
     assert v["tool_name"] == tool_name
     assert v["outcome"] == outcome
     assert v["allowed_count"] == 1
-    # Agent identity comes from the X-Agent-* headers (the SECPRJ-1599 dependency).
+    # Agent identity comes from the X-Agent-* headers.
     assert v["agent_id"] == "agent_1"
     assert v["agent_version"] == "3"
     assert len(metrics) == 1

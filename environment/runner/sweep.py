@@ -4,8 +4,6 @@ Both risks the mount creates need a live process to exploit: reading the grade
 subprocess's environment through ``/proc``, and rewriting the writable grading
 tree before it runs. Killing the agent's processes removes the actor from both,
 and the caller mounts only after this reports clean.
-
-What this does NOT close is in ``SECURITY-inline-grading.md`` beside this file.
 """
 
 from __future__ import annotations

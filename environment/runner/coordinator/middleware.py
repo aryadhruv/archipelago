@@ -139,7 +139,7 @@ def _set_authorization_header(actor_id: str) -> None:
 
     For example:
     - Internal TA <> MCP Gateway -- `Authorization: Bearer <Sandbox.create_connect_token()>`
-    - MCP Gateway <> Foundry MCP -- `Authorization: Bearer <actor_id>`
+    - MCP Gateway <> App MCP -- `Authorization: Bearer <actor_id>`
     """
 
     try:
@@ -160,12 +160,12 @@ def _set_authorization_header(actor_id: str) -> None:
 def _shadow_check_persona_tool_authz(
     actor_id: str, tool_name: str, agent_identity: dict[str, str], outcome: str
 ) -> None:
-    """Shadow-mode per-agent tool authorization (SECPRJ-1646). Observe only.
+    """Shadow-mode per-agent tool authorization. Observe only.
 
     When a persona (VCA) calls a tool outside its declared ``allowed_tool_names``,
     emit a "would-deny" signal so we can measure per-agent least-privilege
     violations before ever enforcing them (the first "control" rung after the
-    attribution work, SECPRJ-1338/1599). ``outcome`` records whether the task
+    attribution work). ``outcome`` records whether the task
     allowlist admitted the call ("admitted") or it failed / was rejected ("error"),
     so PR 2's baseline can weight them — a persona reaching for a tool that 401s or
     is task-blocked is exactly a case worth capturing.
@@ -246,7 +246,7 @@ class CoordinatorToolCallMiddleware(Middleware):
         actor_id = _resolve_actor_id(claim)
         agent_identity = _get_agent_identity_from_request()
         # Coordinator-dispatched direct tool actions aren't the persona's own tool
-        # choice, so exclude them from shadow attribution (SECPRJ-1646).
+        # choice, so exclude them from shadow attribution.
         origin = claim.origin if claim is not None else None
         shadow_eligible = origin != COORDINATOR_DISPATCH_ORIGIN
 

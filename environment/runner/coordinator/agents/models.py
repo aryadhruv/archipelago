@@ -12,17 +12,12 @@ from pydantic import BaseModel, Field
 #
 # The TA is "actor_id: target_agent", VCAs "actor_id: <vca_id>", and
 # the Coordinator with "actor_id: coordinator".
-#
-# NOTE: We copy these constants into the Foundry util package
-# mcp-shared, and Studio. Keep them in sync with:
-# - rl-studio/server/packages/vca_event_definitions/service.py
-# - mcp-shared/packages/mcp_actor/mcp_actor/paths.py
 TOOL_CALL_ACTOR_KEY = "actor_id"
 TARGET_AGENT_ACTOR_ID_VALUE = "target_agent"
 COORDINATOR_ACTOR_ID_VALUE = "coordinator"
 
 # Origin marker the Coordinator stamps on its own direct tool-call dispatches
-# (`_run_direct_tool_action`). Shadow-mode per-agent authz (SECPRJ-1646) uses it to
+# (`_run_direct_tool_action`). Shadow-mode per-agent authz uses it to
 # tell a task-authored CallMCPToolAction acting "as" a persona apart from that persona's
 # agent actually choosing the tool. Absent on a persona's own calls.
 TOOL_CALL_ORIGIN_KEY = "tool_call_origin"
@@ -129,8 +124,8 @@ class VirtualCoworkerAgent(BaseModel):
     # Optional unprivileged OS user to drop the VCA subprocess to (confined like the TA).
     # ``None`` (default) inherits the Coordinator's user, preserving prior behavior.
     run_as_user: str | None = None
-    # Optional per-persona tool grant for shadow-mode per-agent authorization
-    # (SECPRJ-1646). Each entry is the exact observed (namespaced) tool name, e.g.
+    # Optional per-persona tool grant for shadow-mode per-agent authorization.
+    # Each entry is the exact observed (namespaced) tool name, e.g.
     # ``email_send`` — matched exactly against the tool call, NOT suffix-matched like
     # the per-task allowlist (which would over-grant ``secrets_read`` from a grant of
     # ``read``). ``None`` or empty (default) means this persona is unscoped: no

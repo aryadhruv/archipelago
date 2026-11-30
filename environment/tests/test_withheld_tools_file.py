@@ -36,7 +36,7 @@ def _write_withhold_file(tmp_path, body: str):
 
 
 def _two_app_gateway() -> FastMCP:
-    """Two servers sharing one bare tool name, as the GDM pair does."""
+    """Two servers sharing one bare tool name, as one integration's pair does."""
     server = FastMCP("test")
 
     @server.tool

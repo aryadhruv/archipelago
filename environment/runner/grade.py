@@ -4,17 +4,17 @@
 no dispatch to the separate Modal grading lane, no snapshot round-trip, no queue. It captures the
 live ``filesystem`` + ``.apps_data`` (streamed to a temp file), writes the caller-supplied grading
 config to temp files, and runs the grading engine's CLI (``runner.main``) as a SUBPROCESS in its own venv, then
-returns the parsed result. It never persists — the caller (the hosted-envs servicer) records it in
-Studio. Signature-protected automatically: ``/grade`` is not in ``_SIGNING_EXEMPT_PATHS``.
+returns the parsed result. It never persists — the caller (the hosting service) records it.
+Signature-protected automatically: ``/grade`` is not in ``_SIGNING_EXEMPT_PATHS``.
 
 Why subprocess (not in-process import): the grading engine's package is ALSO named ``runner`` (it
 imports itself as ``from runner.main import …``), so it cannot be imported alongside this env runner
 (also ``runner``) without renaming its whole package. Running it in its own venv via the CLI —
-exactly how GDM docker worlds run ``score.command`` — sidesteps the collision and keeps this endpoint
+exactly how docker-world tasks run ``score.command`` — sidesteps the collision and keeps this endpoint
 free of any grading-package import (the config is opaque JSON, passed straight to the CLI as files).
 
 PACKAGING (deploy-gating): the grading engine is MOUNTED into the sandbox as a Modal Volume at
-``/app/grading`` (see hosted-envs ``sandbox.py`` / ``grading_volume.py``) — NOT baked into the shared
+``/app/grading`` — NOT baked into the shared
 platform image. Its interpreter is ``GRADING_VENV_PYTHON`` (default below), with ``runner.main``
 importable there; ``grade()`` creates ``GRADING_WORK_DIR`` (default ``/app/.grading``, root-owned
 ``0700``) inside the model-denied ``/app`` tree so the rubric scratch inherits the two-user boundary.
@@ -118,9 +118,9 @@ _SNAPSHOT_DOWNLOAD_TIMEOUT_S = float(
 # Allowlist of env-var names accepted from the request's grading_credentials_json — LLM grading
 # credentials, LLM Gateway routing and CAS ledger config ONLY. Mirrors GRADING_CREDENTIAL_ENV_NAMES +
 # DIRECT_GRADING_RUNTIME_ENV_NAMES + CAS_GRADING_ENV_NAMES + LLM_GATEWAY_GRADING_ENV_NAMES in
-# rl-studio packages/islands/shared/grading_credentials.py (duplicated because the env-runner cannot
+# the platform's grading credential module (duplicated because the env-runner cannot
 # import from the server). This is a SECURITY BOUNDARY, not a convenience filter: /grade is
-# unauthenticated in hosted-envs (no API_SIGNING_PUBLIC_KEY) and the runner binds 0.0.0.0, so the
+# unauthenticated in the hosting service (no API_SIGNING_PUBLIC_KEY) and the runner binds 0.0.0.0, so the
 # confined model user CAN POST /grade over localhost. Merging arbitrary keys into the ROOT grade
 # subprocess env would let it inject loader/exec controls (LD_PRELOAD, LD_LIBRARY_PATH, PYTHONPATH,
 # PATH) and run code AS ROOT — bypassing the uid split this endpoint depends on. Only these names
@@ -263,7 +263,7 @@ def _validated_baseline_prefix(prefix: str) -> str:
 async def _materialize_task_half(request: "GradeRequest", dest: Path) -> None:
     """The authored ``tasks/`` overlay, or nothing when this world has none.
 
-    Two sources, mirroring the world half: the presigned archive when Studio has one, the
+    Two sources, mirroring the world half: the presigned archive when the platform has one, the
     task's own S3 prefix when it does not. Left as its own archive for the CLI to merge.
 
     Writes nothing when neither source is armed.
@@ -503,11 +503,11 @@ def grading_available() -> bool:
 
 
 class GradeRequest(BaseModel):
-    """Everything the grading CLI needs, supplied by Studio/servicer as opaque JSON (never parsed
+    """Everything the grading CLI needs, supplied by the platform or hosting service as opaque JSON (never parsed
     here — written straight to files for the CLI). The graded (FINAL) state is captured live in this
     container; the diff BASELINE arrives as a presigned ZIP URL (optional — empty when the world
     provides none). Goldens are fetched only for an inline grade started after a clean signed
-    sweep (see SECURITY-inline-grading.md); every other route refuses them."""
+    sweep; every other route refuses them."""
 
     grading_run_id: str
     trajectory_id: str
@@ -517,10 +517,10 @@ class GradeRequest(BaseModel):
     eval_configs_json: str
     scoring_config_json: str
     # JSON object {env_name: value} of LLM grading credentials, injected into the grade subprocess
-    # env ONLY (see grade()). Defaults to empty so an older Studio that doesn't send it still grades
+    # env ONLY (see grade()). Defaults to empty so an older platform that doesn't send it still grades
     # (deterministic verifiers work; LLM verifiers then auth-fail → the run errors → lane fallback).
     grading_credentials_json: str = "{}"
-    # Who the judge's spend belongs to. Empty when an older Studio sends none.
+    # Who the judge's spend belongs to. Empty when an older platform sends none.
     campaign_id: str = ""
     # Presigned snapshot ZIP URL (empty = unsupported/none) for the diff BASELINE (the world-seed
     # state), downloaded here for the CLI's --initial-snapshot. Empty → an empty baseline (every
@@ -547,7 +547,7 @@ class GradeRequest(BaseModel):
     # server answers this; nothing here may infer it.
     subtraction_resolved: bool = False
     # A capture taken by POST /grade/capture before anything mutated the tree.
-    # Empty means capture now, which is what hosted-envs and the blocking route
+    # Empty means capture now, which is what the hosting service and the blocking route
     # do. See `capture_dir`.
     capture_id: str = ""
     # Refused unless the grade started after a clean signed sweep; never dropped silently.
@@ -588,7 +588,7 @@ class RelayScoreRequest(GradeRequest):
 
 class GradeResponse(BaseModel):
     """The grading CLI's raw output JSON (verifier_results + scoring_results), passed through for the
-    caller to record in Studio."""
+    caller to record in the platform."""
 
     result: dict[str, Any]
 
@@ -720,7 +720,7 @@ async def _snapshot_args(
     request: GradeRequest, d: Path, *, goldens_allowed: bool = False
 ) -> list[str]:
     """Materialize the baseline and live final state into ``d``; returns the CLI arguments."""
-    # Only /grade/start after a clean signed sweep allows goldens; hosted-envs' routes never do.
+    # Only /grade/start after a clean signed sweep allows goldens; the hosting service's routes never do.
     # Inline grading breaks without them: read .agents/rules/inline-grading-goldens.md first.
     if (
         request.golden_snapshot_urls or request.golden_snapshot_ids
@@ -889,8 +889,8 @@ async def _grade(
         # LLM grading credentials arrive in the request body and are injected into THIS subprocess's
         # env only — never into os.environ (which the model agent inherits via env=os.environ.copy())
         # and never to disk. The subprocess runs as root inside model-denied /app, so the unprivileged
-        # model user can't read them. Empty when Studio omits them.
-        # ALLOWLIST (security-critical): /grade is unauthenticated in hosted-envs and reachable by the
+        # model user can't read them. Empty when the platform omits them.
+        # ALLOWLIST (security-critical): /grade is unauthenticated in the hosting service and reachable by the
         # confined model over localhost, so only KNOWN credential names pass — never loader/exec
         # controls (LD_PRELOAD, PYTHONPATH, PATH, …) that would let a crafted /grade run code as root.
         sub_env.update(_filter_grading_credentials(request.grading_credentials_json))
@@ -931,7 +931,7 @@ async def _grade(
                 detail=f"grading failed (exit {proc.returncode}): {stderr.decode()[-500:]}",
             )
 
-        # Return the CLI's result JSON verbatim for the caller to record in Studio.
+        # Return the CLI's result JSON verbatim for the caller to record in the platform.
         result = json.loads(out.read_text())
         _log_engine_failure(request.grading_run_id, result, stderr)
         return GradeResponse(result=result)

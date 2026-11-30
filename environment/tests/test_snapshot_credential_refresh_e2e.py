@@ -203,7 +203,7 @@ def payload(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         snapshot_main,
         "_collect_subsystem_files",
         lambda _subsystems, prefix, exclude_globs=None: [
-            (str(target), f"{prefix}/.apps_data/foundry_google_workspace/workspace.db")
+            (str(target), f"{prefix}/.apps_data/workspace/workspace.db")
         ],
     )
 

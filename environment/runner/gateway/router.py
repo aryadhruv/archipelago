@@ -78,7 +78,7 @@ def _resolve_actor_id(authorization: str | None) -> str:
 
     Mirrors the MCP path's auth rewrite (CoordinatorToolCallMiddleware): the
     incoming bearer is a Modal sandbox connect token (internal TA) or an actor
-    id (VCA). Foundry backends expect ``Bearer <actor_id>`` for tenancy, so we
+    id (VCA). App backends expect ``Bearer <actor_id>`` for tenancy, so we
     keep a known actor id and otherwise default to the target agent.
     """
     token: str | None = None
@@ -222,7 +222,7 @@ async def proxy_rest(service: str, path: str, request: Request) -> Response:
         if k.lower() not in _HOP_BY_HOP and k.lower() != "authorization"
     }
     # Rewrite auth to the actor id (same contract as the MCP path): upstream
-    # Foundry backends key tenancy off Bearer <actor_id>, not the sandbox
+    # App backends key tenancy off Bearer <actor_id>, not the sandbox
     # connect token the caller arrives with.
     headers["Authorization"] = (
         f"Bearer {_resolve_actor_id(request.headers.get('authorization'))}"

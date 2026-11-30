@@ -41,7 +41,7 @@ class MCPServerConfig(BaseModel):
 
     # When True (transport "auto") the proxied openapi.json drops MCP-covered ops.
     openapi_mcp_filter: bool = False
-    # From arco.exposes_mcp; False disables the openapi_mcp_filter fallback.
+    # From the app manifest's exposes_mcp; False disables the openapi_mcp_filter fallback.
     exposes_mcp: bool = True
 
     # When True the gateway reuses ONE connected backend MCP session for every tool
@@ -54,7 +54,7 @@ class MCPServerConfig(BaseModel):
     # stateless. Set by the platform; see runner/gateway/gateway.py.
     session_affinity: bool = False
 
-    # From arco.allow_zero_tools. When True this server may legitimately serve
+    # From the app manifest's allow_zero_tools. When True this server may legitimately serve
     # NO tools — every one withheld by a `disabled_tools` config, or filtered
     # out by the app's own tool_filter.json — so readiness verifies it with a
     # direct backend probe instead of demanding it contribute to the aggregated
@@ -76,9 +76,9 @@ class ToolAliasSpec(BaseModel):
     when renaming. The file itself is the ground truth for grading, which
     reads it back out of the trajectory's snapshot.
 
-    ``extra="forbid"``: this crosses a trust boundary (authored in Studio,
+    ``extra="forbid"``: this crosses a trust boundary (authored in the platform,
     read inside the world container), so an unrecognized key is a rejected
-    file rather than a silently-ignored one. Which is why Studio omits
+    file rather than a silently-ignored one. Which is why the platform omits
     ``disabled_tools`` from the file when it is empty — an alias-only config
     stays parseable by gateways built before the key existed.
     """
@@ -105,7 +105,7 @@ class ToolAliasSpec(BaseModel):
                 disabled.append(name)
         self.disabled_tools = disabled
         # Disable wins over an alias for the same tool. Mirrors ToolAliasConfig
-        # in Studio: the pair can only arise from the union of two layers, and
+        # in the platform: the pair can only arise from the union of two layers, and
         # raising here would drop the whole app to canonical names.
         if seen:
             self.aliases = {
@@ -156,7 +156,7 @@ class ToolDescriptionSpec(BaseModel):
     """One app's description overrides, from ``.config/tool_descriptions*.json``.
 
     ``extra="ignore"``, unlike ToolAliasSpec: descriptions never route or withhold,
-    so a key a newer Studio adds must not get the file rejected by this gateway.
+    so a key a newer platform adds must not get the file rejected by this gateway.
     """
 
     model_config = ConfigDict(extra="ignore")
