@@ -1297,7 +1297,7 @@ async def call_llm(
     # Docs: https://docs.litellm.ai/docs/proxy/cost_tracking
     # Route via the LLM Gateway (DEV only) or LiteLLM proxy + ship
     # spend-attribution tags through extra_headers. See agents/runner/utils/llm.py
-    # for the full rationale; gateway PR #32 forwards these headers upstream.
+    # for the full rationale.
     workload = "grading_batch" if trajectory_batch_id_ctx.get() else "grading_single"
     _log_llm_route_once(workload=workload)
     settings.apply_llm_target(

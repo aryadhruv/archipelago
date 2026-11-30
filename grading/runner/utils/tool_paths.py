@@ -207,7 +207,7 @@ MOUNTED_TOOLCHAIN: dict[str, tuple[tuple[str, ...], str]] = {
 #
 # LD_LIBRARY_PATH names ONLY its dependency directory. Pointing it at the
 # mount's whole usr/lib/x86_64-linux-gnu put our libc on a search path served
-# by the world's loader and killed /bin/sh (spike #20977). FONTCONFIG_FILE is
+# by the world's loader and killed /bin/sh. FONTCONFIG_FILE is
 # not a convenience: the world's font set renders a chart differently from the
 # lane's, and a different chart is a different score.
 MOUNTED_TOOL_ENV: dict[str, dict[str, str]] = {
@@ -217,7 +217,7 @@ MOUNTED_TOOL_ENV: dict[str, dict[str, str]] = {
     },
     # Same shape, same reasons. `playwright install --with-deps` put chromium's
     # OS libraries in THIS image, and a world that ships no browser carries
-    # none of them: spike #20977 read that as 127. Fonts because a page the
+    # none of them: that reads as 127. Fonts because a page the
     # judge reads is a page chromium rendered.
     "chromium": {
         "LD_LIBRARY_PATH": "tools/chromium/lib",
@@ -291,8 +291,8 @@ def mounted_tool_env(path: str) -> dict[str, str]:
 
 
 def _runs(path: str) -> bool:
-    """True when ``path`` executes. os.access is not enough: spike #20977 found
-    a mounted LibreOffice that passes it and returns 127."""
+    """True when ``path`` executes. os.access is not enough: a
+    mounted LibreOffice that passes it and returns 127."""
     cached = _RUNNABLE.get(path)
     if cached is not None:
         return cached
@@ -399,8 +399,8 @@ def _present_data_dir(tool: str, data_dir: str, staged_share: Path) -> None:
     poppler reads its CMaps from a compile-time path and honours no
     environment variable, so a mounted grade needs that absolute path to hold
     the data the lane read. ``stage_tools.sh`` ships that data inside the
-    staged tree, and this is what puts it where poppler looks. Spike #20977
-    refused a grade for exactly this: one world shape had poppler-data of its
+    staged tree, and this is what puts it where poppler looks. Without it a
+    grade was refused for exactly this: one world shape had poppler-data of its
     own and the other did not.
 
     The tree does it rather than the consumer. There is no way to mount an

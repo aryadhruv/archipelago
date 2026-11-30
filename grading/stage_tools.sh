@@ -102,7 +102,7 @@ FONTS
 
 # ffmpeg, for video_ffmpeg_verifier. Poppler's exact shape: a binary with a
 # shared-library closure and nothing that finds itself by path, so `stage`
-# handles it unchanged. It reads 127 from a mount unstaged (spike #20977).
+# handles it unchanged. It reads 127 from a mount unstaged.
 stage ffmpeg ffmpeg ffprobe
 
 # pdf2image calls pdfinfo for the page count and pdftoppm or pdftocairo to raster.
@@ -192,7 +192,7 @@ rm -rf "$work"
 
 # LibreOffice: made path-independent where apt put it, NOT relocated.
 #
-# Spike #20977 measured every other option. Moving the install gives
+# Every other option was measured. Moving the install gives
 # DeploymentException, because it resolves its registry against the install
 # path. Linking the path back at mount time fixes that and leaves it loading
 # the world's libraries. And naming the whole of our usr/lib/x86_64-linux-gnu
@@ -288,7 +288,7 @@ if [ -d "$LO" ]; then
     case "$lo_dep" in
       # program/ has to keep resolving through its own RPATH. A symlink to it
       # here moves $ORIGIN to this directory and the UNO bootstrap stops
-      # finding unorc beside itself, which spike #20977 read as
+      # finding unorc beside itself, which shows up as
       # soffice_starts rc=134 with DeploymentException.
       "$LO"/*) continue ;;
       /*) ;;
@@ -325,7 +325,7 @@ fi
 # Chromium, the same shape as LibreOffice: left where playwright put it, and
 # given a directory of its own dependencies.
 #
-# Spike #20977 measured it. The mounted binary runs in a world that ships
+# Measured: the mounted binary runs in a world that ships
 # chromium and returns 127 in one that does not, which is the loader and not a
 # path: `playwright install --with-deps` put the OS libraries in THIS image and
 # the world has no reason to carry them. Browser-based verifiers drive a live

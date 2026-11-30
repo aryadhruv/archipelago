@@ -1011,8 +1011,7 @@ class SnapshotDiffGenerator:
     # which let the coordinator's own control plane through as "agent output":
     # ``.apps_data/.coordinator/config/config.json`` and
     # ``.apps_data/.coordinator/checkpoint_observations/physical_time.json``
-    # reached the judge in 36/50 tasks of the Kimi K3 Project Balboa batch (1,444
-    # judge grades). Those land in the artifact group fed to file-inventory
+    # reached the judge in most tasks of one batch. Those land in the artifact group fed to file-inventory
     # criteria — exactly the "generates exactly one file" / "both files must be
     # submitted and named exactly" rubrics — so they are one judgment call away
     # from costing a real score. Written by the environment coordinator; see

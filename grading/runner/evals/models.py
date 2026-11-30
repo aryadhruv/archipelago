@@ -99,8 +99,8 @@ class EvalIds(StrEnum):
     # Criterion Output Verifier - criterion-based evaluation with output grading capabilities
     CRITERION_OUTPUT_VERIFIER = "criterion_output_verifier"
     # Same as above with a different Type vocabulary: Critical splits by whether the
-    # prompt asked explicitly, and Nice-to-have / Subjective are dropped. Balboa v4
-    # asked for it; a sibling rather than an edit, so worlds already on
+    # prompt asked explicitly, and Nice-to-have / Subjective are dropped. A
+    # sibling rather than an edit, so worlds already on
     # criterion_output_verifier keep the vocabulary their verifiers were authored
     # against.
     CRITERION_OUTPUT_VERIFIER_EXPLICIT = "criterion_output_verifier_explicit"
