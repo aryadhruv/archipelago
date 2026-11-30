@@ -18,7 +18,7 @@ Design:
     flag, evaluated server-side). It defaults to ``"boto3"`` so the path is
     backwards-compatible and self-disables when anything is off.
 
-Security (per Corridor guardrails):
+Security:
   * subprocess is always invoked with an argv list, never ``shell=True``.
   * Every bucket / key / prefix is validated against a strict allowlist regex and
     pinned to the known snapshot namespace before being interpolated into an

@@ -8,8 +8,7 @@ The actual LLM call is made once per task in the USER_SIM_JUDGE_RESULT helper;
 this function just reads the cached per-criterion result.
 
 USER_SIM_FEW_SHOT_EXAMPLES is kept here (imported by the helper) to avoid
-duplication. Examples were sampled from Julius bad-behavior tasks where Opus
-confirmed the judge's verdict.
+duplication.
 """
 
 from loguru import logger
