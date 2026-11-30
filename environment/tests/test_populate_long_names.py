@@ -24,9 +24,7 @@ _REAL_GMAIL_KEY = (
     "dNErbWYwM-20p-F-pB9wyJqEmfh5IRN4_H4ogHi1viW2QxbIoVyCAhc-a102cb738f427712"
 )
 
-# `SHORT_NAME_VECTORS` IS DUPLICATED, ON PURPOSE, into the hydrate_worker and
-# seed_convert suites: three deployables with no shared code, and one object
-# shortened two ways is two files. As `RULE_VECTORS` is, for file subtraction.
+# Expected shortenings; any other copy of this rule must match these vectors.
 SHORT_NAME_VECTORS: list[tuple[str, str, str]] = [
     (
         "a name under the limit is returned unchanged",

@@ -1379,7 +1379,7 @@ class MCPReadinessError(Exception):
 # result delivery with "Upstream request timed out" even while the upstream is
 # healthy and emitting keepalive progress. When set, every proxied tool call
 # may wait this long for an upstream response — size it above the longest
-# expected single-tool runtime (e.g. a full antigravity_run) to decouple result
+# expected single-tool runtime (e.g. a full agent-harness run) to decouple result
 # delivery from that ceiling. (FastMCP 3.x ignores per-server `sse_read_timeout`;
 # the live knob is the client's `timeout` → ClientSession `read_timeout_seconds`.)
 _READ_TIMEOUT_ENV = "MCP_GATEWAY_SSE_READ_TIMEOUT_SECONDS"

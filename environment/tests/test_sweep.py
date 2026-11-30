@@ -1,6 +1,6 @@
 """The sweep that empties the sandbox before the grading image is mounted.
 
-Both live Corridor findings on the inline path need a process the agent left
+Both known attacks on the inline path need a process the agent left
 running: one reads the grade subprocess's environment through `/proc`, the other
 rewrites the writable grading tree. These cover the filter, the door, and the
 ways the sweep must fail closed instead of vouching for a box it cannot read.

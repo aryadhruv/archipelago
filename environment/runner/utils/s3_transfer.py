@@ -15,7 +15,7 @@ Selection is explicit (the server-resolved backend rides in on the populate
 request) rather than via a ContextVar — the environment runner threads config as
 parameters, not context.
 
-Security (Corridor): subprocess is argv-only (never shell=True); the S3 key comes
+Security: subprocess is argv-only (never shell=True); the S3 key comes
 from a DB-sourced source URL, so it's allowlist-validated and pinned to the
 snapshot namespace before reaching argv; the local destination is realpath-
 confined to the sandbox subsystem roots; AWS creds are passed ephemerally via the

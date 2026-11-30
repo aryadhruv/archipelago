@@ -67,12 +67,10 @@ _RANGE_MAX_CONCURRENCY = 10  # parallel range requests per file
 _RANGE_CHUNK_MAX_RETRIES = 5  # retries per individual chunk
 FILESYSTEM_ROOT = "/filesystem"
 
-# Per-component filename limit on ext4/xfs/APFS. Duplicates
-# `pipelines/runner/s3_io.py::NAME_MAX_BYTES`, which is not importable here.
+# Per-component filename limit on ext4/xfs/APFS.
 NAME_MAX_BYTES = 255
 
-# Duplicates `pipelines/functions/seed_convert/payloads.py::_SHORT_SEGMENT_HASH_CHARS`,
-# not importable here for the same reason.
+# Hash length for shortened path segments.
 _SHORT_SEGMENT_HASH_CHARS = 16
 
 # Exception types that are retryable for S3 downloads.
@@ -175,8 +173,7 @@ def _relative_path_for_object(object_key: str, key: str) -> str:
 def short_rel_path(rel_path: str) -> str:
     """``rel_path`` with every segment past ``NAME_MAX_BYTES`` cut to fit.
 
-    Copied byte for byte from ``seed_convert/payloads.py::short_rel_path``,
-    which this deployable cannot import; ``SHORT_NAME_VECTORS`` pins the copies.
+    ``SHORT_NAME_VECTORS`` pins the expected output.
     """
     return "/".join(_short_segment(segment) for segment in rel_path.split("/"))
 

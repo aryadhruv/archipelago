@@ -1245,9 +1245,8 @@ async def handle_snapshot_s3_files(
             # again. It is built regardless, because the costs are asymmetric —
             # building it spends time bounded by the caller's snapshot polling
             # deadline, while omitting it charges every future grade of this
-            # trajectory a prefix LIST plus one GET per object. On the
-            # large-snapshot campaign lane a grade spends 112s of 446s pulling
-            # ~14.9 GB, and this archive is what holds that to one GET.
+            # trajectory a prefix LIST plus one GET per object; this archive
+            # holds that to one GET.
             #
             # The upload below keeps the default `slow_read=False`: the archive
             # is read back from a local tempfile whatever tree it was built

@@ -1,7 +1,7 @@
 """Unit tests for the environment-runner pluggable S3 download backend.
 
-Covers backend selection + safe-fallback and the security guardrails Corridor
-flagged (namespace allowlist, path-traversal/metachar rejection, dest confinement
+Covers backend selection + safe-fallback and the security guardrails
+(namespace allowlist, path-traversal/metachar rejection, dest confinement
 to the sandbox subsystem roots). No network/subprocess — the live A/B exercises
 s5cmd itself.
 """
@@ -66,7 +66,7 @@ def test_get_downloader_returns_s5cmd_when_selected_and_available(monkeypatch):
     assert dl.name == "s5cmd"
 
 
-# --- key allowlist (Corridor) -----------------------------------------------
+# --- key allowlist ----------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -110,7 +110,7 @@ def test_validate_bucket():
             _validate_bucket(bad)
 
 
-# --- destination confinement (Corridor) -------------------------------------
+# --- destination confinement ------------------------------------------------
 
 
 @pytest.mark.parametrize("dest", ["/filesystem", "/filesystem/data", "/.apps_data"])
