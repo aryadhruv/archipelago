@@ -265,10 +265,6 @@ class Settings(BaseSettings):
                 kwargs["extra_body"] = body
                 kwargs["timeout"] = call_timeout + DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S
 
-    # Scraping / web content
-    ACE_FIRECRAWL_API_KEY: str | None = None
-    ACE_SEARCHAPI_API_KEY: str | None = None  # YouTube transcript API
-    ACE_REDDIT_PROXY: str | None = None  # Proxy for Reddit requests
 
     # Ed25519 keypair (base64) for signing env-runner API requests.
     # Private key signs outgoing requests; public key is injected into env-runner
