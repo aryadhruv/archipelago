@@ -10,7 +10,7 @@ Signature-protected automatically: ``/grade`` is not in ``_SIGNING_EXEMPT_PATHS`
 Why subprocess (not in-process import): the grading engine's package is ALSO named ``runner`` (it
 imports itself as ``from runner.main import …``), so it cannot be imported alongside this env runner
 (also ``runner``) without renaming its whole package. Running it in its own venv via the CLI —
-exactly how docker-world tasks run ``score.command`` — sidesteps the collision and keeps this endpoint
+exactly how container tasks run ``score.command`` — sidesteps the collision and keeps this endpoint
 free of any grading-package import (the config is opaque JSON, passed straight to the CLI as files).
 
 PACKAGING (deploy-gating): the grading engine is MOUNTED into the sandbox as a Modal Volume at
@@ -79,10 +79,10 @@ _GRADING_INSTALL_DIR = os.path.dirname(
 )
 _GRADING_TIMEOUT_S = float(os.environ.get("GRADING_SUBPROCESS_TIMEOUT_S", "900"))
 # Root-owned 0700 scratch base for the grade run, INSIDE the model-denied `/app` tree (the two-user
-# boundary: start.sh's build-time `setfacl -R -m u:$CODE_EXEC_RUN_AS_USER:--- /app` denies the model
-# user access to /app). Writing the rubric (verifiers/eval/scoring) + result.json here — instead of a
+# boundary: the image may deny the model user access to /app at build time, e.g.
+# `setfacl -R -m u:$CODE_EXEC_RUN_AS_USER:--- /app`). Writing the rubric (verifiers/eval/scoring) + result.json here — instead of a
 # world-traversable /tmp — keeps them unreadable/untamperable by the unprivileged model user. Falls
-# back to the system default only when absent (dev/test, single-user worlds). See PR security notes.
+# back to the system default only when absent (dev/test, single-user worlds).
 _GRADE_WORK_DIR = GRADE_WORK_DIR
 
 
@@ -116,10 +116,7 @@ _SNAPSHOT_DOWNLOAD_TIMEOUT_S = float(
     os.environ.get("GRADING_SNAPSHOT_TIMEOUT_S", "120")
 )
 # Allowlist of env-var names accepted from the request's grading_credentials_json — LLM grading
-# credentials, LLM Gateway routing and CAS ledger config ONLY. Mirrors GRADING_CREDENTIAL_ENV_NAMES +
-# DIRECT_GRADING_RUNTIME_ENV_NAMES + CAS_GRADING_ENV_NAMES + LLM_GATEWAY_GRADING_ENV_NAMES in
-# the platform's grading credential module (duplicated because the env-runner cannot
-# import from the server). This is a SECURITY BOUNDARY, not a convenience filter: /grade is
+# credentials, LLM gateway routing and CAS ledger config ONLY. This is a SECURITY BOUNDARY, not a convenience filter: /grade is
 # unauthenticated in the hosting service (no API_SIGNING_PUBLIC_KEY) and the runner binds 0.0.0.0, so the
 # confined model user CAN POST /grade over localhost. Merging arbitrary keys into the ROOT grade
 # subprocess env would let it inject loader/exec controls (LD_PRELOAD, LD_LIBRARY_PATH, PYTHONPATH,
@@ -187,7 +184,7 @@ def _transcode_archive_to_zip(src: Path, dest: Path) -> None:
         tarfile.open(fileobj=reader, mode="r|") as tf,  # streaming tar (no seek)
         # ZIP_STORED, not DEFLATE: the source is already zstd-compressed and this zip is a transient
         # artifact the grader reads once — recompressing wastes CPU in the sandbox for a temporary
-        # size win. Mirrors the deploy entrypoint's transcode + the grading-probe zip.
+        # size win.
         zipfile.ZipFile(dest, "w", zipfile.ZIP_STORED) as zf,
     ):
         for member in tf:
@@ -336,7 +333,7 @@ async def _prefix_half(
 def _pack_baseline_tree(root: Path, dest: Path) -> int:
     """Zip ``root`` into ``dest``, dropping each file as it is archived.
 
-    Entry names are relative to ``root``, reproducing ``build_snapshot_zip``'s layout. The
+    Entry names are relative to ``root``, the snapshot root. The
     archive is ZIP_STORED, so unlinking as we go keeps peak disk at tree + largest file
     instead of ~2x the snapshot.
     """
@@ -526,17 +523,17 @@ class GradeRequest(BaseModel):
     # state), downloaded here for the CLI's --initial-snapshot. Empty → an empty baseline (every
     # seeded file reads as agent-created) so diff verifiers should be gated off upstream in that case.
     initial_snapshot_url: str = ""
-    # The baseline kept on local disk when the snapshot was taken, which spares
-    # the download above. Preferred when set. The digest and size are the
-    # runner's record of what it wrote: they travel out of this sandbox and back,
-    # so a tree the model rewrote during its run fails the check here instead of
-    # deciding its own diff. See `_local_baseline`.
     baseline_s3_bucket: str = ""
     baseline_s3_world_prefix: str = ""
     baseline_s3_task_prefix: str = ""
     baseline_s3_credentials: S3Credentials | None = None
     prefer_local_baseline: bool = False
     task_baseline_required: bool = False
+    # The baseline kept on local disk when the snapshot was taken, which spares
+    # the download above. Preferred when set. The digest and size are the
+    # runner's record of what it wrote: they travel out of this sandbox and back,
+    # so a tree the model rewrote during its run fails the check here instead of
+    # deciding its own diff. See `_local_baseline`.
     initial_snapshot_local_id: str = ""
     initial_snapshot_local_sha256: str = ""
     initial_snapshot_local_bytes: int = 0
@@ -721,7 +718,7 @@ async def _snapshot_args(
 ) -> list[str]:
     """Materialize the baseline and live final state into ``d``; returns the CLI arguments."""
     # Only /grade/start after a clean signed sweep allows goldens; the hosting service's routes never do.
-    # Inline grading breaks without them: read .agents/rules/inline-grading-goldens.md first.
+    # Inline grading needs goldens baked into the image.
     if (
         request.golden_snapshot_urls or request.golden_snapshot_ids
     ) and not goldens_allowed:
@@ -908,7 +905,7 @@ async def _grade(
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             # Own process group so a timeout can kill the WHOLE tree, not just the CLI parent —
-            # code-executing verifiers (llm_code_verifier / agentic_verifier) spawn grandchildren
+            # code-executing verifiers (e.g. llm_code_verifier) spawn grandchildren
             # that would otherwise keep consuming sandbox resources after we've fallen back.
             start_new_session=True,
         )

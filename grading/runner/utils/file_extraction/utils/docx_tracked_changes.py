@@ -290,10 +290,8 @@ def extract_tracked_change_authors(
 
     ``body_paragraphs_only`` (meaningful only with ``body_only=True``) narrows the
     scope to the direct ``w:body/w:p`` children of ``word/document.xml``, matching
-    python-docx ``Document.paragraphs`` — which is what an in-container gate
-    walks. This
-    EXCLUDES revisions inside table cells and block-level ``w:sdt`` containers, and,
-    like that gate, counts only an element that carries a ``w:id``. The default
+    python-docx ``Document.paragraphs``. This EXCLUDES revisions inside table cells and block-level ``w:sdt`` containers, and,
+    like python-docx, counts only an element that carries a ``w:id``. The default
     (``False``) preserves the whole-part scan every other caller relies on.
 
     Used by a redline validity gate to confirm a change is attributed to
@@ -317,8 +315,8 @@ def extract_tracked_change_authors(
         src.seek(0)
         with zipfile.ZipFile(src, "r") as zin:
             if body_paragraphs_only:
-                # Mirror the in-container gate's revision walk: over the
-                # direct w:body/w:p children (upstream's doc.paragraphs), in
+                # Revision walk over the direct w:body/w:p children
+                # (python-docx's doc.paragraphs), in
                 # document order and tag order, take only the FIRST supported
                 # element per integer w:id. Elements with no w:id or a non-integer
                 # w:id are skipped, and a repeated id is ignored, so a duplicate id
@@ -421,9 +419,8 @@ def extract_comment_authors(
     un-anchored comment cannot let an otherwise UNCHANGED document satisfy a
     redline author gate — the anti-gaming guard every other caller
     keeps. When ``False``, every ``w:comment`` in the referenced part counts,
-    anchored or not, matching an in-container gate, which iterates
-    ``doc.comments`` (python-docx ``Comments.__iter__`` over every comment in the
-    part) and never filters on anchoring. The part is still resolved through the
+    anchored or not, matching a reader that iterates ``doc.comments``
+    (python-docx ``Comments.__iter__`` over every comment in the part) and never filters on anchoring. The part is still resolved through the
     document relationship, so an unreferenced orphan ``comments.xml`` is excluded
     either way — python-docx's ``Document.comments`` resolves the part the same way.
 

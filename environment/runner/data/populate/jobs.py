@@ -8,7 +8,7 @@ launches the populate as a background task and returns a ``job_id``; the caller
 polls ``/populate/s3/status/{job_id}`` with short requests until it finishes.
 
 The synchronous ``POST /data/populate/s3`` route is unchanged — small worlds
-(and the playground path) keep using it.
+(and the interactive sandbox path) keep using it.
 
 State is per-process and lives for the sandbox's lifetime. There is at most one
 populate per sandbox, so a plain module-level dict is sufficient; no eviction.

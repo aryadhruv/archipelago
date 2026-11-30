@@ -51,12 +51,10 @@ _BORDER_SIDES = ("top", "bottom", "left", "right")
 
 # Per-cell detail covers only the top of each sheet, where title bands and
 # headers live; rows past it are covered by the style digest. Emitting every
-# styled cell turned a 17MB workbook into 45MB of metadata, most of it one
-# 470k-row data dump.
+# styled cell lets one large data dump swamp the metadata.
 _HEAD_ROWS_PER_SHEET = 50
 
-# Guard against a pathological sheet with per-cell unique formats. Real
-# workbooks are nowhere near this (14 was the worst single sheet observed).
+# Guard against a pathological sheet with per-cell unique formats.
 _MAX_DIGEST_ENTRIES = 24
 
 # Character budget for per-cell head detail, split evenly across worksheets.
@@ -394,8 +392,8 @@ def _cell_style_attrs(
     controls inclusion — the caller skips a cell whose attrs are empty, so
     anything that is present on nearly every cell (a font name, a size) must
     not participate in that test or every cell in the sheet becomes "styled".
-    An earlier draft of this got it wrong and would have reproduced the 45MB
-    blowup the head/digest split exists to prevent.
+    An earlier draft of this got it wrong and would have reproduced the unbounded
+    output the head/digest split exists to prevent.
     """
     notable: list[str] = []
 
@@ -488,7 +486,7 @@ def _sheet_fonts_xml(
     Exists because per-cell attrs are only emitted for cells that are already
     notable, while "all body text is Verdana 11" concerns cells with no bold,
     fill or border. Counts come from the caller's existing row walk rather than
-    a second pass, which would double iteration on a 470k-row sheet.
+    a second pass, which would double iteration on a very large sheet.
     """
     if not combos:
         return ""
@@ -631,8 +629,8 @@ def _style_digest_xml(
     Per-cell detail is only emitted for the first _HEAD_ROWS_PER_SHEET rows
     (that's where title bands and headers live). But criteria are often
     phrased "…applied throughout every worksheet", which a head slice can't
-    answer. Real workbooks reuse a tiny number of distinct styles — a
-    470k-row data dump was 5 signatures — so a digest describes 100% of the
+    answer. Real workbooks reuse a tiny number of distinct styles — even
+    a very large data dump has few signatures — so a digest describes 100% of the
     cells in a handful of lines, which answers "throughout" better than a
     truncated per-cell dump ever could.
     """
@@ -673,8 +671,8 @@ def _style_digest_xml(
 def _collapse_row_xml(row_idx: int, styled: list[tuple[int, str]]) -> str:
     """Render one row, collapsing runs of identically-styled adjacent cells.
 
-    Header rows are typically wide and uniformly styled (a 55-column navy
-    title band was 55 separate lines before this). A range carries exactly
+    Header rows are typically wide and uniformly styled (a wide title band
+    was one line per cell before this). A range carries exactly
     the same information as the individual cells, so this is lossless.
     """
     entries: list[str] = []
@@ -775,7 +773,7 @@ def _spreadsheet_to_style_xml(file_bytes: bytes) -> str:
                         else:
                             # Only rich text needs the de-duplicating set, and
                             # it is the rare cell — allocating one per plain
-                            # cell cost measurable time on a 320k-cell sheet.
+                            # cell cost measurable time on a large sheet.
                             cell_combos: set[tuple[str, float | None]] = set()
                             for raw_face, raw_size, raw_slot in runs:
                                 # A run inherits whichever of the two it omits,

@@ -133,9 +133,8 @@ def _sidecar_differs(
 # real OOM risk lives — get dedicated, memory-bounded row-level diffs in
 # _generate_content_diff before ever reaching here. As a backstop, any other
 # text whose combined size exceeds this cap is NOT line-diffed: difflib's
-# matcher is super-linear and a multi-GB artifact has OOM'd the grader (the
-# 66 GB event). Such cases emit a marker plus a Datadog counter so they stay
-# visible. Tune via SNAPSHOT_DIFF_MAX_TEXT_BYTES.
+# matcher is super-linear and a multi-GB artifact can OOM the grader. Such
+# cases emit a marker plus a Datadog counter so they stay visible. Tune via SNAPSHOT_DIFF_MAX_TEXT_BYTES.
 _MAX_TEXT_DIFF_BYTES = int(
     os.getenv("SNAPSHOT_DIFF_MAX_TEXT_BYTES", str(50 * 1024 * 1024))
 )
@@ -1029,11 +1028,10 @@ class SnapshotDiffGenerator:
     _NEVER_DELIVERABLE_SUFFIXES = (".pyc", ".pyo")
 
     # Derived index sidecars (``.fts.db`` FTS DBs, ``workspace_docvec_*.db`` vector
-    # indexes, + journal / `.srcmeta` provenance companions). Trajectory captures exclude them at
-    # source; these patterns mirror ``_SNAPSHOT_EXCLUDE_GLOBS`` (the agents'
-    # deploy entrypoint) relative to ``.apps_data/`` so masking both zip
-    # listings keeps a baseline-only sidecar from reading as an agent
-    # deletion.
+    # indexes, + journal / `.srcmeta` provenance companions). Trajectory
+    # captures exclude them at source; these patterns mirror that exclude list
+    # relative to ``.apps_data/`` so masking both zip listings keeps a
+    # baseline-only sidecar from reading as an agent deletion.
     _DERIVED_SIDECAR_GLOBS = (
         "*.fts.db",
         "*.fts.db-*",
@@ -3175,8 +3173,8 @@ async def generate_snapshot_diff(
         final_zip: ZipFile object containing the final snapshot
         debug_logging: Whether to enable debug logging
         file_extraction_strategy: Strategy for file extraction (FileExtractionStrategy enum)
-            - FileExtractionStrategy.LOCAL_WITH_REDUCTO: Local for change detection, Reducto for full extraction
-            - FileExtractionStrategy.LOCAL_ONLY (default): Local extraction only (faster, lower cost, lower quality)
+            - FileExtractionStrategy.LOCAL_WITH_REDUCTO (default): Local for change detection, Reducto for full extraction
+            - FileExtractionStrategy.LOCAL_ONLY: Local extraction only (faster, lower cost, lower quality)
         content_extensions: Optional scope restriction. When provided, text content
             is only materialized for files with these extensions (others appear in
             the diff with change type + metadata but no content). None (default)
@@ -3778,10 +3776,8 @@ def extract_artifact_changes_from_diff(
     Since multi-part documents are already flattened during diff generation,
     this function simply converts the dict representation back to ArtifactChange objects.
 
-    Memoised per ``diff_result``: every artifact-consuming verifier called this
-    on the same shared diff, so an N-verifier run re-derived an identical list N
-    times (measured: 12 passes x 783 artifacts on the All City world, ~17 min of
-    a 21 min run; other worlds hit 48-421 passes on smaller lists).
+    Memoised per ``diff_result``: otherwise every artifact-consuming verifier
+    re-derives the same list from the same shared diff.
 
     Callers get shallow copies rather than the memo itself, because two evals
     rebind fields on the artifacts they receive (``criterion_output_verifier``
@@ -3817,13 +3813,9 @@ def extract_artifact_changes_from_diff(
             artifact_type = artifact_dict.get("artifact_type", "file")
             index = artifact_dict.get("index")
 
-            # Deliberately NOT logged per artifact. This used to emit a
-            # ten-line debug record for every artifact, which measured at a flat
-            # ~110ms each regardless of payload size or artifact count — the
-            # dominant cost of this function on artifact-heavy worlds (783
-            # artifacts => ~85s a pass). The per-change detail is recoverable
-            # from the diff itself; the aggregate counts logged above and below
-            # are what the diagnostics actually keyed on.
+            # Deliberately NOT logged per artifact: a per-artifact debug record
+            # dominated this function's cost on artifact-heavy snapshots. The
+            # per-change detail is recoverable from the diff itself.
 
             # is_visual should only be True for actual image files (.png, .jpg, etc.)
             file_ext = Path(path).suffix.lower()
@@ -4145,7 +4137,7 @@ async def snapshot_diff_helper(
 
     Environment Variables:
         FILE_EXTRACTION_STRATEGY: Strategy for file extraction (LOCAL_WITH_REDUCTO or LOCAL_ONLY)
-            Defaults to LOCAL_ONLY if not set or invalid.
+            Defaults to LOCAL_WITH_REDUCTO if not set or invalid.
         SNAPSHOT_DIFF_MAX_TEXT_BYTES: Combined-size cap (default 50 MB) above
             which a non-tabular text artifact is not line-diffed — a marker is
             emitted and a Datadog counter (snapshot_diff_skipped_oversize)

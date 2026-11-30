@@ -343,10 +343,8 @@ _UPLOAD_RETRYABLE_EXCEPTIONS: tuple[type[BaseException], ...] = (
 # The expiry codes are retryable only because the credentials are rotatable
 # (see runner.utils.s3.RefreshableS3Credentials): the caller pushes a fresh STS
 # lease over the status-poll channel while the harvest runs, so a part that
-# raced the swap succeeds on the retry. Treating them as permanent is what
-# turned one large file's expiry into a whole failed snapshot — the retry
-# passes re-attempted every other file against the same dead lease and
-# reported all of them as failed.
+# raced the swap succeeds on the retry. Treated as permanent, one file's expiry
+# would fail the whole snapshot.
 _UPLOAD_RETRYABLE_S3_CODES = frozenset(
     {
         "IncompleteBody",
@@ -372,21 +370,15 @@ def _is_retryable_upload_error(exc: BaseException) -> bool:
 
 # A stalled multipart PUT has no deadline of its own: botocore's read_timeout
 # only bounds *reads*, so an upload whose send side wedges hangs forever. The
-# snapshot job has no server-side timeout either (see .jobs), so the stall was
-# only ever discovered by the caller's multi-hour polling deadline — one wedged
-# file burned the entire trajectory. Give each attempt its own budget instead,
-# scaled by size so a 4 GiB DB isn't held to a small file's allowance.
+# snapshot job has no server-side timeout either (see .jobs), so a stall would
+# only surface at the caller's polling deadline. Give each attempt its own
+# budget instead, scaled by size so a 4 GiB DB isn't held to a small file's
+# allowance.
 #
 # The floor is what most files actually get: at 5 MiB/s it only starts to bind
-# above ~1.5 GiB, so on a typical world every file but the largest DB runs on
-# the floor alone. Measured over 20 sandboxes uploading the same 6.5 GB payload,
-# the slowest *successful* upload of any single file was 143s (a 1.4 GiB DB
-# under 7-way contention; medians were 3-52s). 300s is ~2x that worst case, so
-# a transient multi-minute wedge is absorbed inside one attempt instead of
-# burning all three — the 120s this started at killed 72-468 MiB files three
-# times over on sandboxes that then completed fine on the retry pass. A
-# genuinely stalled upload is still cut loose in 5 minutes rather than hanging
-# until the caller's deadline.
+# above ~1.5 GiB. 300s leaves about 2x headroom over the slowest successful
+# single-file upload observed, so a transient wedge is absorbed in one attempt;
+# a real stall is still cut loose in 5 minutes.
 _UPLOAD_TIMEOUT_FLOOR_SECONDS = float(
     os.getenv("SNAPSHOT_UPLOAD_TIMEOUT_FLOOR_SECONDS") or 300.0
 )
@@ -394,18 +386,13 @@ _UPLOAD_MIN_THROUGHPUT_MIB_S = float(
     os.getenv("SNAPSHOT_UPLOAD_MIN_THROUGHPUT_MIB_S") or 5.0
 )
 # BOTH NUMBERS ABOVE DESCRIBE A READ FROM LOCAL DISK, and a subsystem root that
-# is a live Modal image mount is not one. The mount presents as `9p rw`, and a
-# full-tree read over it measured ~4.6x slower than local disk. The floor's
-# safety margin is only ~2x (300s against a 143s worst case), so a file read
-# through a mount can exhaust its budget while still transferring — and
-# `_upload_with_timeout` ABANDONS at that point. The failure mode is a LOST
-# snapshot, not a slow one, which is why the read side cannot mount `.apps_data`
-# until this scaling exists.
+# is a live 9p image mount is not one: reads over it are several times slower.
+# The floor's margin is only ~2x, so a file read through a mount can exhaust its
+# budget while still transferring, and `_upload_with_timeout` ABANDONS at that
+# point, losing the snapshot.
 #
-# Applied to the WHOLE budget rather than the floor alone, so the same ~2x
-# margin survives on both terms: a mounted 143s worst case becomes ~658s and the
-# floor becomes ~1380s, and the throughput term stays honest for a multi-GB DB
-# whose bytes now arrive at ~1.1 MiB/s rather than 5.
+# Applied to the WHOLE budget rather than the floor alone, so the same margin
+# survives on both terms.
 #
 # PER FILE, NOT PER SNAPSHOT. Only the roots the agent actually reported as
 # mounted are scaled; a downloaded half in the same snapshot keeps the local-disk
@@ -431,10 +418,8 @@ def slow_read_ceiling(job_deadline_seconds: float | None) -> float | None:
 
     ``_upload_single_file`` spends up to ``_UPLOAD_MAX_RETRIES`` attempts of one
     budget each, and the caller abandons the whole job at its polling deadline.
-    Unbounded, the mount factor pushes 3 x 300s to 3 x 1380s = 4140s against a
-    3300s deadline, so a wedged file would be cut off mid-sequence — losing the
-    snapshot anyway, having spent the entire trajectory's snapshot window to get
-    there. Dividing the deadline by the attempt count keeps the sequence inside
+    Unbounded, the mount factor can push the attempts past the deadline, so a
+    wedged file would be cut off mid-sequence and lose the snapshot anyway. Dividing the deadline by the attempt count keeps the sequence inside
     it.
 
     ``None`` when the caller states no deadline, which is what an agent older
@@ -585,14 +570,9 @@ async def _upload_single_file(
     (``max_concurrency`` x ``multipart_chunksize`` = another 200 MiB), plus the
     reader's part-in-progress. Counting only the queue understates it ~2x.
 
-    So ~400 MiB per file and ~3.2 GiB across the 8-file gate. Measured, not
-    derived: 8 concurrent 1.2 GB uploads peak at 3198 MB RSS, against 2661 MB
-    for the pre-retune config. The retune therefore RAISES the realized floor
-    by ~20% and lowers the ceiling by ~5x — main's 100-deep queue tops out at
-    2.2 GiB per file (17.6 GiB across the gate) and only stays under that
-    because a fast link keeps the reader from ever filling it. A slow or wedged
-    upload is precisely when it would fill, which is the case this path already
-    OOM'd on at 20 concurrent uploads.
+    So ~400 MiB per file and ~3.2 GiB across the 8-file gate. The default
+    100-deep queue would allow ~2.2 GiB per file, which a slow or wedged upload
+    can actually fill.
 
     *progress* is advanced as parts land so the watchdog can tell a slow
     upload from a wedged one, and is restarted at the top of every attempt
@@ -1056,7 +1036,7 @@ async def handle_snapshot_s3_files(
     to create incremental snapshots of the environment state.
 
     Implementation notes:
-    - Uses concurrent uploads (up to 10 parallel) for speed
+    - Uploads up to 8 files at once
     - Files < 20 MiB use single PUT; larger files use multipart upload_file
     - Per-file transient errors are retried with jittered backoff
     - Failed files are retried as a batch after the first pass completes
@@ -1066,8 +1046,8 @@ async def handle_snapshot_s3_files(
             by caller
         pre_snapshot_hooks: Optional list of hooks to run before creating snapshot
             (e.g., database dumps)
-        snapshot_zip_enabled: When True, also build a prebuilt single-ZIP copy
-            of the snapshot for one-GET grading downloads (per-world gated)
+        snapshot_zip_enabled: When True, also upload a prebuilt tar.zst copy
+            of the snapshot for one-GET grading downloads
         exclude_globs: Optional fnmatch patterns tested against each file's
             archive name; matching files are excluded from the snapshot
         mounted_subsystems: Subsystem roots that are LIVE 9p image mounts at
@@ -1207,9 +1187,8 @@ async def handle_snapshot_s3_files(
                 else:
                     sizes.append(result)
 
-            # Retry failed files once more (per-file retry already ran
-            # inside _upload_single_file, so this is a second chance after
-            # a brief pause for transient network recovery).
+            # Retry failed files over backed-off passes (per-file retry
+            # already ran inside _upload_single_file).
             if failed:
                 await _retry_failed_uploads(
                     bucket, files_to_upload, failed, sizes, slow_read_roots, ceiling
@@ -1219,8 +1198,8 @@ async def handle_snapshot_s3_files(
             total_bytes = sum(sizes)
 
             # Emit snapshot size + sandbox peak memory. Peak memory is captured
-            # here, at end-of-run, so it reflects the populate / big-DB load
-            # that drives the env-sandbox OOM. Tagged by a coarse snapshot-size
+            # here, at end-of-run, so it reflects the populate / big-DB load.
+            # Tagged by a coarse snapshot-size
             # bucket; never raises (fire-and-forget).
             wbucket = f"snapshot_size_bucket:{snapshot_size_bucket(total_bytes)}"
             distribution(
@@ -1235,10 +1214,10 @@ async def handle_snapshot_s3_files(
                 tags=[wbucket],
             )
 
-            # Also upload a single-ZIP copy for one-GET grading downloads.
-            # Files are already on local disk, so this costs one zip pass.
-            # Gated per-world via `snapshot_zip_enabled`; consumers fall back to
-            # the per-file prefix download when the prebuilt ZIP is absent.
+            # Also upload a tar.zst copy for one-GET grading downloads.
+            # Files are already on local disk, so this costs one archive pass.
+            # Gated via `snapshot_zip_enabled`; consumers fall back to the
+            # per-file prefix download when the archive is absent.
             #
             # "Already on local disk" does not hold for a mounted root: the
             # archive is a SECOND full-tree read, so it pays the 9p penalty

@@ -34,19 +34,19 @@ def setup_logger(grading_db_sinks: bool = True) -> None:
     logger.remove()
 
     if settings.DATADOG_LOGGING:
-        from .datadog_logger import datadog_sink  # import-check-ignore
+        from .datadog_logger import datadog_sink
 
         logger.debug("Adding Datadog logger")
         logger.add(datadog_sink, level="DEBUG", enqueue=True)
 
     if grading_db_sinks and settings.REDIS_LOGGING:
-        from .redis_logger import redis_sink  # import-check-ignore
+        from .redis_logger import redis_sink
 
         logger.debug("Adding Redis grading_logs logger")
         logger.add(redis_sink, level="INFO", filter=grading_db_filter)
 
     if grading_db_sinks and settings.API_LOGGING:
-        from .api_logger import api_sink  # import-check-ignore
+        from .api_logger import api_sink
 
         logger.debug("Adding API grading_logs logger")
         logger.add(api_sink, level="INFO", filter=grading_db_filter)
@@ -88,7 +88,7 @@ async def teardown_logger() -> None:
         return
 
     if settings.API_LOGGING:
-        from .api_logger import teardown_api_logger  # import-check-ignore
+        from .api_logger import teardown_api_logger
 
         logger.debug("Tearing down API grading_logs logger")
         await teardown_api_logger()

@@ -542,8 +542,8 @@ async def transform_output_artifacts(
 # spreadsheet_to_style_metadata itself.
 #
 # Not covered: pdf (no style extractor exists — PDFs record glyph placement
-# rather than a style model, so this needs a new dependency and is tracked
-# separately).
+# rather than a style model, so it would need a new dependency; not supported
+# yet).
 _STYLE_METADATA_FAMILIES: dict[str, InputFileFamily] = {
     **{
         ext: InputFileFamily.SPREADSHEET
@@ -572,10 +572,9 @@ _STYLE_METADATA_FAMILIES: dict[str, InputFileFamily] = {
 # This text is appended directly to the prompt in main.py, after
 # build_grading_prompt() has already run its own model-context-derived
 # token budget — nothing trims it after that point, so it needs its own,
-# real, token-based budget rather than a flat character guess. Reuses the
-# same truncate_files_equally utility the rest of grading already relies on
-# for token-aware, per-model truncation, so the cap actually reflects what
-# the specific judge model can hold rather than an arbitrary constant.
+# real, token-based budget rather than a flat character guess. Each file is
+# cut head-only and re-closed (see the budget split in
+# fetch_style_metadata_artifacts), sized for the specific judge model.
 #
 # Sized for a task emitting several style-eligible outputs at once, since the
 # budget is split evenly across them: each extractor already bounds its own
@@ -607,7 +606,7 @@ async def fetch_style_metadata_artifacts(
 ) -> list[Artifact]:
     """
     Extract exact style facts (bold, colors, borders, gridlines, frozen
-    panes, print settings) from spreadsheet output artifacts.
+    panes, print settings) from spreadsheet, .pptx and .docx output artifacts.
 
     Spreadsheet formatting criteria are otherwise judged either from the
     plain-value text extraction (no style info at all) or a rendered
@@ -615,7 +614,7 @@ async def fetch_style_metadata_artifacts(
     loses print-only settings and any sheet the renderer didn't reach). This
     gives the judge the exact underlying facts instead.
 
-    Applies to the whole spreadsheet family. .xlsx/.xlsm are read directly
+    For spreadsheets, .xlsx/.xlsm are read directly
     by openpyxl; .xls (legacy binary) falls back to a LibreOffice conversion
     inside spreadsheet_to_style_metadata, which costs a subprocess round
     trip (120s timeout) for those files only. Agent-produced workbooks are

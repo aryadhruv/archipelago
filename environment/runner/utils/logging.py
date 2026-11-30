@@ -16,7 +16,7 @@ def setup_logger() -> None:
 
     if settings.DATADOG_LOGGING:
         # Datadog logger
-        from .datadog_logger import datadog_sink  # import-check-ignore
+        from .datadog_logger import datadog_sink
 
         datadog_sink.start()
         logger.add(datadog_sink, level="DEBUG")
@@ -48,7 +48,7 @@ async def teardown_logger() -> None:
     await logger.complete()
 
     if settings.DATADOG_LOGGING:
-        from .datadog_logger import api_client, datadog_sink  # import-check-ignore
+        from .datadog_logger import api_client, datadog_sink
 
         await asyncio.to_thread(datadog_sink.close)
         api_client.close()
@@ -58,6 +58,6 @@ def pending_datadog_logs() -> int | None:
     """Lines queued for Datadog and not yet sent; None when Datadog logging is off."""
     if not settings.DATADOG_LOGGING:
         return None
-    from .datadog_logger import datadog_sink  # import-check-ignore
+    from .datadog_logger import datadog_sink
 
     return datadog_sink.pending()

@@ -117,7 +117,7 @@ if input.final_snapshot_bytes is None:
 
 The constructor sets `status=ERROR`, which most scoring methods treat as "do
 not score this run". It omits every score key from
-`verifier_result_values`, and it raises if you pass one, so a warehouse sum
+`verifier_result_values`, and it raises if you pass one, so a downstream sum
 cannot count a voided grade as a real zero.
 
 #### Which of the three states is this?
@@ -158,12 +158,11 @@ Nothing extra. `soft_causes()` reads `eval_config_values` off the world, so the
 opt-in already works for your eval without it declaring anything.
 
 Do not copy `ungradeable_soft_causes` into your `eval_config_fields`. The
-field belongs on every `EvalDefn`, so a per-eval copy repeats the same block in
-both registries for each eval.
+field belongs on every `EvalDefn`, so a per-eval copy just duplicates it.
 
 #### Adding a new cause
 
-Only when no existing cause fits. Causes are a closed set so a warehouse query
+Only when no existing cause fits. Causes are a closed set so a query
 can group on `ungradeable_cause` instead of parsing the English in `reason`.
 
 1. Add it to `UNGRADEABLE_CAUSES` in `runner/utils/ungradeable.py`, the owner.
@@ -197,49 +196,11 @@ The scoring method takes the list of all `VerifierResult` objects and reduces th
 
 ### Structured critical-criteria counts
 
-A verifier can opt into identified criteria by setting
-`criterion_definitions` in its `verifier_values`. Supply the complete authored
-criterion list with unique IDs and explicit boolean criticality:
-
-```json
-[
-  {"criterion_id": "owner", "criterion": "Name an owner for every row", "critical": true},
-  {"criterion_id": "style", "criterion": "Use concise headings", "critical": false}
-]
-```
-
-Grader Guidance remains required for context. The judge returns the declared
-IDs and met/not-met results. The evaluator retains the authored definitions
-with the result. Criticality is never taken from the judge's response or
-inferred from prose, difficulty, or primary-objective flags.
-
-Every scoring method emits `critical_criteria_total` and `critical_criteria_met`
-in `scoring_method_result_values` when the verifiers in scope declare
-`criterion_definitions`. There is no flag: the authored definitions are the
-trigger. It selects structured verifiers by their configured IDs and saved
-definitions, including agentic results excluded from the numeric score, and
-each needs a valid result and a complete, uniquely identified guidance ledger.
-Beyond-guidance observations and non-critical criteria do not enter the counts.
-An empty delivery keeps its valid zero grade and reports every authored
-criterion as unmet.
-
-A scope that declares no definitions emits neither key, because criticality
-does not apply to it. Where definitions are declared, both counts come back
-`null` if a result is incomplete, ungradeable or salvaged, or if the ledger does
-not cover the definitions exactly. Display that as unavailable, not zero or
-passing, and note the reason is logged. A rubric with no critical criteria is
-not one of those cases: it reports `0` and `0`, which is valid and must not be
-divided into a rate. The reporter does not suppress errors from the numeric
-scoring method.
-
-Filtered rescoring reports counts for its selected verifier scope when that
-scope has valid structured metadata. It does not fetch omitted verifiers or
-claim whole-grade completion. The task-level solvability card must read the
-golden's full grading run, not a filtered scoring run.
-
-The counts do not change the final score. The
-counts describe the graded attempt. Showing the golden's latest completed grade
-is a separate concern for the code that displays it.
+Scoring methods add `critical_criteria_total` and `critical_criteria_met` to
+`scoring_method_result_values` when verifiers declare `criterion_definitions`
+in `verifier_values` and their results carry the matching `criteria` ledger. No bundled eval
+produces one yet; see `runner/utils/criterion_metadata.py` for the shape. The
+counts never change the final score.
 
 ## Usage
 

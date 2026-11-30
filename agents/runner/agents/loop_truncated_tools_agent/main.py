@@ -912,7 +912,7 @@ class LoopTruncatedToolsAgent(NoToolCallsTurnMixin):
             self._track_step_cost(response)
         parsed = parse_responses_api_output(response)
         # Prefer the summary-aware extraction (handles the summary_text path that
-        # parse_responses_api_output misses). Mirrors react_toolbelt_responses.
+        # parse_responses_api_output misses).
         summary = extract_reasoning_summary(response)
         if summary:
             parsed.reasoning_content = summary

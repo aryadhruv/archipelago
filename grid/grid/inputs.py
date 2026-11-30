@@ -319,7 +319,7 @@ def agent_config_for(grid: Grid, model: Model) -> dict[str, Any]:
 
 
 def verifiers_for(task: Task) -> list[dict[str, Any]]:
-    """One output_llm verifier per rubric criterion, as the HF example builds them."""
+    """One output_llm verifier per rubric criterion; the first is the primary objective."""
     return [
         {
             "verifier_id": c.get("verifier_id") or f"{task.task_id}_criterion_{i}",

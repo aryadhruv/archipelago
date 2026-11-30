@@ -57,14 +57,11 @@ class GradingRunTrajectoryMetadata(BaseModel):
     # read task-level inputs (e.g. browsecomp_judge_2 reads `expected_answer`)
     # at grade time.
     task_custom_fields: dict[str, Any] = Field(default_factory=dict)
-    # Set when the graded trajectory was launched as part of a batch.
-    # Drives LLM Gateway workload selection in runner.utils.llm:
-    #   set  -> "grading_batch" (P1)
-    #   None -> "grading_single" (P0)
+    # Set when the graded trajectory was launched as part of a batch. Drives
+    # LLM gateway workload selection in runner.utils.llm, when configured.
     trajectory_batch_id: str | None = None
-    # Drives LLM Gateway X-Fairness-Key (interleaves grading traffic
-    # across campaigns within the same priority bucket). None when the
-    # server is older than the field — runner omits the header.
+    # Gateway fairness key across campaigns. None when the server is older
+    # than the field — runner omits the header.
     campaign_id: str | None = None
     # Owning account for campaign_id, resolved server-side — CAS spend
     # attribution. None for older servers that omit the field.
@@ -74,9 +71,8 @@ class GradingRunTrajectoryMetadata(BaseModel):
     # attribution, same rationale as campaign_id/account_id above. None for
     # trajectories with no owning task, or an older server.
     task_id: str | None = None
-    # The dispatched world_id — used with campaign_id to build the X-Work-Unit
-    # `{campaign}~{world}` so per-unit attribution matches the priority the
-    # server resolved. Falls back to the first verifier's world_id when None
+    # The dispatched world_id — used with campaign_id to build the gateway
+    # work-unit header `{campaign}~{world}`. Falls back to the first verifier's world_id when None
     # (older server).
     world_id: str | None = None
     # Acting user's email, recorded on the graded trajectory at creation.
@@ -93,23 +89,18 @@ class GradingRunTrajectoryMetadata(BaseModel):
     # Acting user's IP — companion to actor_email; threaded to the runtime
     # so its outbound calls can be attributed to the real user.
     actor_ip: str | None = None
-    # S3 download backend selected server-side (GRADING_S3_TRANSFER_BACKEND
-    # PostHog flag): "boto3" (default) or "s5cmd". The grading entrypoints set
+    # S3 download backend selected server-side: "boto3" (default) or "s5cmd". The grading entrypoints set
     # the s3_backend_ctx ContextVar from this so the snapshot-download seam
     # routes the prebuilt-archive object through the chosen backend.
     s3_transfer_backend: str = "boto3"
     # Backend-resolved LLM Gateway routing decision for this grading run.
-    # The server resolves gateway routing (default on, kill switch off) at
-    # config-build time (Modal workers can't call PostHog) and threads the
-    # bool here. Read by `Settings.is_gateway_routed` via the
+    # Resolved server-side at config-build time and threaded here as a bool. Read by `Settings.is_gateway_routed` via the
     # `gateway_routing_enabled_ctx` ContextVar; None is treated as False
     # (fail-closed) so older servers that omit the field keep traffic on
     # LiteLLM.
     gateway_routing_enabled: bool | None = None
 
-    # Backend-resolved X-Priority (0..5) for this grading run. Server runs
-    # `resolve_priority` at config-build time — full precedence (PostHog
-    # override → workload dict → default P3). Read by `Settings.resolve_priority`
+    # Server-resolved gateway priority (0..5) for this grading run. Read by `Settings.resolve_priority`
     # via the `priority_ctx` ContextVar; None falls back to worker-default
     # P3 so older servers that omit the field grade at middle priority.
     resolved_priority: int | None = None
@@ -170,11 +161,11 @@ class GradingSettings(BaseModel):
     # switch for grading spend metering; False for older servers.
     budget_metering_enabled: bool = False
     # Vertex judge prefix-cache TTL ("600s") and priming threshold, resolved
-    # server-side per campaign from PostHog. None (incl. older servers) = off.
+    # server-side per campaign. None (incl. older servers) = off.
     vertex_prompt_cache_ttl: str | None = None
     prompt_cache_prime_min_fanout: int | None = None
     # Vertex judges use the proxy's Flex PayGo route, resolved server-side per
-    # campaign from PostHog. False (incl. older servers) = standard tier.
+    # campaign. False (incl. older servers) = standard tier.
     vertex_flex_enabled: bool = False
     # Set by a caller that cannot reach the grading_logs sinks. The CLI then
     # returns the records in its output for the caller to persist.

@@ -46,10 +46,9 @@ SANDBOX_EXEC_REDIRECTS = f"{LIBREOFFICE_OOSPLASH}={CODE_EXEC_MIRROR_BIN}/soffice
 # Substrings in environment variable names that indicate sensitive values.
 # If any of these appear (case-insensitive) in a variable name, it is scrubbed.
 #
-# This is a denylist, so it is inherently incomplete: a sandboxed `env` dump
-# revealed real secrets/infra vars that slipped past the original keyword set
-# (e.g. DATADOG_APP_KEY — "APP_KEY" is one letter off from "API_KEY" — plus
-# Modal/S3 recon vars). The additions below close those families. We avoid
+# This is a denylist, so it is inherently incomplete (e.g. DATADOG_APP_KEY —
+# "APP_KEY" is one letter off from "API_KEY" — plus Modal/S3 recon vars). The
+# entries below cover such families. We avoid
 # over-broad tokens like a bare "KEY"/"ARN"/"ENV"/"DD_" that would scrub benign
 # vars; each entry is scoped enough to not match the control vars we rely on
 # (PATH, HOME, LANG, LD_PRELOAD, SANDBOX_BLOCKED_PATHS, PYTHONUSERBASE, ...).
@@ -84,7 +83,7 @@ _SENSITIVE_ENV_NAMES = frozenset(
         "MONGODB_URI",
         "CONNECTION_STRING",
         "DSN",
-        # Docker-world DB-at-rest decryption master key. The code_execution
+        # Container DB-at-rest decryption master key. The code_execution
         # server inherits it from the container environment, and it must never
         # reach sandboxed model code — otherwise the model could decrypt the
         # encrypted app SQLite DBs (read them directly or via the public shim).
@@ -166,8 +165,7 @@ _SANDBOX_ENV_ALLOWLIST = frozenset(
         # These have to be allowlisted or the clock stops at this boundary: the
         # server process is on the task's date, but every command the model runs
         # through us is not, so `date` answers today while the rest of the
-        # sandbox answers the task's "as of" date. Measured on a backdated
-        # platform, which is what motivated this entry.
+        # sandbox answers the task's "as of" date.
         #
         # Safe to inherit: the values are a relative offset ("-35700000s") and
         # two literal "1"s, computed server-side from a task field. They name no
@@ -190,7 +188,7 @@ _SANDBOX_ENV_ALLOWLIST = frozenset(
 DEFAULT_LIBRARY_PATH = "/app/lib/sandbox_fs.so"
 
 # Opt-in: name of an unprivileged user to run model commands as. When set (e.g.
-# to "gemini" by a Docker World launch), commands run via ``runuser`` as
+# by a container launch that creates an unprivileged user), commands run via ``runuser`` as
 # that user INSTEAD of under the LD_PRELOAD sandbox — the boundary becomes
 # kernel-enforced file permissions (the user can't read root-owned /app or
 # /.apps_data), which the model cannot disable by clearing an env var. Unset
@@ -358,8 +356,8 @@ def _sandbox_home_candidates() -> list[str]:
     """Ordered candidate directories for the sandboxed process's HOME.
 
     ``$STATE_LOCATION/sandbox-home`` stays first so hosts that point
-    STATE_LOCATION at a writable, non-blocked directory keep the behavior
-    introduced for the read-only-``/tmp`` compute. ``/tmp`` is next (the
+    STATE_LOCATION at a writable, non-blocked directory keep using it.
+    ``/tmp`` is next (the
     original default), then ``/var/tmp``, then ``/sandbox-home`` as a last
     resort for hosts where ``/tmp`` is not writable.
     """
@@ -539,7 +537,7 @@ def build_run_as_user_argv(command: str, user: str) -> list[str]:
     """Wrap ``command`` to run as ``user`` via ``runuser`` (non-login).
 
     Uses the non-login form ``runuser -u <user> -- sh -c "<command>"`` (requires
-    the server to be root, which it is in the Docker World launch). We deliberately avoid
+    the server to be root, as it is in a run-as-user container launch). We deliberately avoid
     the login form ``runuser -l``: an end-to-end test confirmed its login shell
     **drops** proxy/TLS env vars (e.g. HTTP_PROXY) that ``pip`` / network installs
     need. The non-login form preserves the env we pass — and that env is already

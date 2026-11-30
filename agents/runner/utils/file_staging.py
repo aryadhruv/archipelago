@@ -2,7 +2,7 @@
 
 WHY THIS EXISTS. A task's prompt messages can carry attachments, and the server
 materializes them into the agent's `initial_messages` as litellm file blocks
-holding base64 bytes (`models/msg_representations.py`). Once such a block is in
+holding base64 bytes. Once such a block is in
 the conversation it is re-sent on EVERY subsequent LLM call for the rest of the
 run, so a single 3 MB brief costs ~4 MB of base64 per call across a 100-turn
 agentic loop. For a document-heavy benchmark that is the dominant input cost and
@@ -19,12 +19,10 @@ MERGES: paths not in the archive are left alone. That merge is what makes a
 later turn add files rather than replace the earlier turn's, which is the
 behaviour the two-turn task design depends on.
 
-WHEN these functions run is a correctness property for `scripted_turns_agent`,
-which invokes them once per turn so a later turn's files reach the sandbox only
-after the earlier turn has finished (mechanism 2 of the isolation guarantee in
-its `main.py`). `stage_message_files` stages a whole history at once, so it is
-only for callers whose every message is already visible to the model, such as
-`loop_agent`.
+WHEN these functions run matters: a multi-turn harness must stage each turn's
+files only after the earlier turn has finished. `stage_message_files` stages a
+whole history at once, so it is only for callers whose every message is already
+visible to the model, such as `loop_agent`.
 
 TWO THINGS THE CALLER CANNOT CHOOSE, both least-privilege:
 

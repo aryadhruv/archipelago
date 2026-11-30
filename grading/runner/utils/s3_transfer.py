@@ -14,8 +14,8 @@ Design:
     only owns the **s5cmd** implementation plus the **selection** logic and
     safety guardrails shared by both.
   * :func:`resolve_backend` reads a ContextVar set once per grading run from the
-    server-resolved ``GradingConfig.s3_transfer_backend`` (a PostHog multivariate
-    flag, evaluated server-side). It defaults to ``"boto3"`` so the path is
+    server-resolved ``GradingConfig.s3_transfer_backend`` (a per-run
+    setting). It defaults to ``"boto3"`` so the path is
     backwards-compatible and self-disables when anything is off.
 
 Security:
@@ -51,7 +51,7 @@ from runner.utils.metrics import increment
 S3Backend = Literal["boto3", "s5cmd"]
 DEFAULT_BACKEND: S3Backend = "boto3"
 
-# Set once per grading run (in ``run_grading`` / ``run_validate_verifiers``) from
+# Set once per grading run (in ``run_grading``) from
 # the server-resolved ``GradingConfig.s3_transfer_backend``. Mirrors the existing
 # ``campaign_id_ctx`` / ``lane_ctx`` ContextVar pattern in the grading runner so
 # the download primitives stay parameter-free.
@@ -149,8 +149,8 @@ def snapshot_read_family(s3_prefix: str) -> str:
 
     Bounded (``worlds`` / ``tasks`` / ``trajectories`` / ``golden-responses`` /
     ``playgrounds``), so it is safe as a metric tag. The snapshot id in the second
-    segment is NOT: grading reads ~139k distinct trajectory snapshots a day, and
-    tagging that would multiply every series by it. Reuse per snapshot is a logs
+    segment is NOT: there are far too many distinct snapshots, and tagging them
+    would multiply every series. Reuse per snapshot is a logs
     question, which is why the read sites bind the whole prefix onto their log
     line instead of tagging it here.
     """

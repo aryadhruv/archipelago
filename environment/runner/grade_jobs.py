@@ -56,8 +56,7 @@ router = APIRouter()
 class _SweepState:
     """Whether this sandbox's last sweep came back clean with signing enforced.
 
-    Inline grading's goldens depend on this. See
-    `.agents/rules/inline-grading-goldens.md` before changing it.
+    Inline grading's goldens depend on this.
     """
 
     goldens_accepted: bool = False

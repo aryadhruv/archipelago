@@ -27,7 +27,7 @@ class PathTraversalError(ValueError):
 def _dealias_root_prefix(path: str, root: str) -> str:
     """Rewrite a host-absolute path that ALIASES the root into its rooted form.
 
-    Delivered worlds expose the slides root under a second name: ``/app/files``
+    Some worlds expose the slides root under a second name: ``/app/files``
     is a symlink to ``/filesystem`` (the ``APP_FS_ROOT``), and the task prompt
     names that alias — so an agent following the prompt sends
     ``/app/files/deck.pptx``. Re-rooting that verbatim yields

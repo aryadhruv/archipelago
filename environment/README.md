@@ -38,7 +38,7 @@ A headless RL environment gateway designed to run in a Docker container. It serv
 
    ```bash
    curl http://localhost:8080/health
-   # Should return: {"status": "ok"}
+   # Should return: OK
    ```
 
 4. **Run several environments side by side (optional):**
@@ -259,16 +259,7 @@ Creates a snapshot and uploads it directly to the configured S3 bucket. Returns 
 
 ## MCP Servers
 
-The project includes dependencies for several specialized MCP servers. These are defined in `pyproject.toml` dependency groups:
-
-- `code-execution-server`: Pandas, NumPy, SciPy, etc.
-- `websearch-server`: BeautifulSoup4, HTTPX
-- `docs-server`: python-docx
-- `pdf-server`: pypdf
-- `sheets-server`: openpyxl
-- `slides-server`: python-pptx
-- `sql-execution-server`: pysqlite3, pandas
-- `calendar-server`: icalendar
+MCP servers live in the top-level `mcp_servers/`, each with its own `pyproject.toml` and `.venv`.
 
 ## Directory Structure
 

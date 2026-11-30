@@ -38,8 +38,8 @@ async def run_grading(
             neither can occur there: a sandbox timeout is exit 124 and a cancel
             is ``terminate()``, so the process dies rather than raising into us.
         read_budget_stop: How to read a budget denial back when saving. Defaults
-            to ``budget_stop_ctx``, which is the LANE's channel and must stay
-            so. A standalone process has to pass
+            to ``budget_stop_ctx``, which is the in-process channel and must
+            stay so. A standalone process has to pass
             ``runner.utils.budget_stop_record.budget_stop`` instead: every
             verifier runs in its own task and ``asyncio.gather`` copies the
             context into each one, so a denial recorded inside the grade is
@@ -55,18 +55,17 @@ async def run_grading(
 
         NOT a save failure. Those are caught, counted on
         ``harness.grading.save_results_errors``, logged, and swallowed, so a run
-        whose grade succeeded but whose save failed still exits 0; the
-        dead-container sweep catches such a run.
+        whose grade succeeded but whose save failed still exits 0.
     """
-    import asyncio  # import-check-ignore
-    import time  # import-check-ignore
-    import traceback  # import-check-ignore
-    from typing import cast  # import-check-ignore
+    import asyncio
+    import time
+    import traceback
+    from typing import cast
 
-    from loguru import logger  # import-check-ignore
+    from loguru import logger
 
-    # import-check-ignore
-    from modal_helpers import (  # import-check-ignore
+  
+    from modal_helpers import (
         SnapshotPrefix,
         _file_size,
         baseline_expected,
@@ -79,14 +78,14 @@ async def run_grading(
         fetch_snapshot_ids,
         fetch_trajectory_output,
     )
-    from runner.main import main  # import-check-ignore
-    from runner.models import (  # import-check-ignore
+    from runner.main import main
+    from runner.models import (
         GradingRunStatus,
         ScoringMethodResult,
         VerifierResult,
     )
-    from runner.save.main import save  # import-check-ignore
-    from runner.utils.decorators import (  # import-check-ignore
+    from runner.save.main import save
+    from runner.utils.decorators import (
         FirstLLMState,
         account_id_ctx,
         actor_email_ctx,
@@ -109,12 +108,12 @@ async def run_grading(
         triggered_by_ctx,
         world_id_ctx,
     )
-    from runner.utils.grading_log import logger as grading_logger  # import-check-ignore
-    from runner.utils.logging.main import (  # import-check-ignore
+    from runner.utils.grading_log import logger as grading_logger
+    from runner.utils.logging.main import (
         setup_logger,
         teardown_logger,
     )
-    from runner.utils.metrics import (  # import-check-ignore
+    from runner.utils.metrics import (
         PhaseHandle,
         distribution,
         grading_dims_ctx,
@@ -123,12 +122,12 @@ async def run_grading(
         phase,
         snapshot_size_bucket,
     )
-    from runner.utils.s3_transfer import (  # import-check-ignore
+    from runner.utils.s3_transfer import (
         backend_used,
         loose_timing,
         s3_backend_ctx,
     )
-    from runner.utils.settings import (  # import-check-ignore
+    from runner.utils.settings import (
         gateway_routing_enabled_ctx,
         priority_ctx,
         work_unit_ctx,
@@ -150,8 +149,8 @@ async def run_grading(
         p.value("snapshot_download_bytes", size_bytes)
         p.value("snapshot_download_mbps", size_bytes / 1e6 / elapsed)
         # The single-snapshot s5cmd loose paths (post_populate/world/trajectory)
-        # record a (cp, pack) split so the A/B can attribute latency to transfer
-        # vs serial STORED-zip packing. boto3, the prebuilt-archive path, and the
+        # record a (cp, pack) split so latency can be split into transfer vs
+        # serial STORED-zip packing. boto3, the prebuilt-archive path, and the
         # concurrent golden fan-out leave it at (0, 0) — skip so we don't emit
         # zeros (or, for goldens, a sum that wouldn't reconcile with the phase
         # wall-clock; see download_golden_snapshots).
@@ -174,8 +173,8 @@ async def run_grading(
     pipeline_run_id_token = pipeline_run_id_ctx.set(None)
     root_pipeline_run_id_token = root_pipeline_run_id_ctx.set(None)
 
-    # Injected rather than read from Modal: this module must not import
-    # `modal` (see the module docstring).
+    # Injected rather than read from Modal, so this module never imports
+    # `modal`.
     function_call_id = run_handle
 
     grading_run_status: GradingRunStatus | None = None
@@ -222,18 +221,16 @@ async def run_grading(
                         exclude_none=True,
                     )
                 )
-                # Surface batch membership for LLM Gateway priority routing:
-                # set → grading_batch (P1), unset → grading_single (P0).
+                # Batch membership, for LLM gateway priority routing when one
+                # is configured.
                 trajectory_batch_id_ctx.set(trajectory_metadata.trajectory_batch_id)
-                # Batch-spend guardrail: metering decided server-side per batch
-                # (LLM_BUDGET_GUARDRAIL), threaded via the grading config.
+                # Batch-spend guardrail: metering decided server-side per batch,
+                # threaded via the grading config.
                 budget_enabled_ctx.set(bool(grading_settings.budget_metering_enabled))
                 # Server-resolved judge rate card for spend metering.
                 model_rates_ctx.set(grading_settings.llm_judge_model_rates)
-                # Campaign id drives LLM Gateway X-Fairness-Key so grading
-                # traffic interleaves across campaigns within the same
-                # priority bucket. None when the server is older than the
-                # field — the runner falls back to omitting the header.
+                # Campaign id, for gateway fairness across campaigns. None
+                # when the server is older than the field.
                 campaign_id_ctx.set(trajectory_metadata.campaign_id)
                 # Owning account for the campaign — CAS spend attribution.
                 # None when the server is older than the field.
@@ -244,8 +241,8 @@ async def run_grading(
                 task_id_ctx.set(trajectory_metadata.task_id)
                 # Trajectory being graded — attached as the `trajectory_id`
                 # spend-attribution header so grading LLM cost rows join to the
-                # trajectory (and its task) in the spend dashboard. world_id
-                # is set below, once the dispatched/fallback value is resolved.
+                # trajectory. world_id is set below, once the
+                # dispatched/fallback value is resolved.
                 trajectory_id_ctx.set(trajectory_id)
                 # Acting user attribution for the grading run's outbound
                 # external-platform API calls (per-user rate-limit
@@ -257,20 +254,17 @@ async def run_grading(
                 actor_user_id_ctx.set(trajectory_metadata.actor_user_id)
                 # Acting user's originating IP.
                 actor_ip_ctx.set(trajectory_metadata.actor_ip)
-                # Server-resolved S3 download backend (PostHog flag) for the
-                # snapshot-download seam in the deploy helpers.
+                # Server-resolved S3 download backend for the snapshot
+                # download.
                 s3_backend_ctx.set(trajectory_metadata.s3_transfer_backend)
-                # Backend-resolved gateway routing decision (per
-                # (judge_model, workload) PostHog rule). Worker cannot
-                # call PostHog, so the backend resolves once and threads
-                # the bool here. None → False in `is_gateway_routed`
+                # Server-resolved gateway routing decision, threaded here
+                # as a bool. None → False in `is_gateway_routed`
                 # (fail-closed) so older servers keep traffic on LiteLLM.
                 gateway_routing_enabled_ctx.set(
                     trajectory_metadata.gateway_routing_enabled
                 )
-                # Backend-resolved X-Priority (0..5). Server runs the full
-                # precedence — PostHog LLM_GATEWAY_PRIORITY_OVERRIDE →
-                # workload dict → default P3 — and threads the int here.
+                # Server-resolved gateway priority (0..5), threaded here as
+                # an int.
                 # `Settings.resolve_priority` reads this via `priority_ctx`.
                 # None falls back to worker-default P3 (older server).
                 priority_ctx.set(trajectory_metadata.resolved_priority)
@@ -449,13 +443,12 @@ async def run_grading(
             )
             # Resolved world is also the `world_id` spend-attribution header
             # (allowlisted in the LiteLLM proxy) so grading LLM cost rows slice
-            # per-project in the spend dashboard. Set here — not at the
+            # per project. Set here — not at the
             # metadata block above — because task-scoped runs fall back to the
             # first verifier's world_id, which is only known after fetch.
             world_id_ctx.set(_world_id)
-            # Queue monitor X-Work-Unit: key by the graded run's
-            # trajectory batch id (→ batch name), else `{campaign}~{world}`
-            # (→ campaign · world). None only when neither is available. Set
+            # Gateway work-unit header: the graded run's trajectory batch id,
+            # else `{campaign}~{world}`. None only when neither is available. Set
             # OUTSIDE the dims try below so a snapshot-size/dims failure can't
             # skip it and leave grading gateway calls without X-Work-Unit.
             work_unit_ctx.set(
@@ -557,15 +550,15 @@ async def run_grading(
                 save_start = time.perf_counter()
                 # Batch-spend guardrail: if a judge LLM call was budget-denied, the
                 # runner stashed a structured stop — forward it so the webhook can
-                # halt the batch (grading-lane parity with the trajectory path).
+                # halt the batch, as the trajectory path does.
                 await save(
                     grading_run_id,
                     grading_run_status,
                     verifier_results or [],
                     final_scoring_results,
-                    # Injected: the lane reads the contextvar, a standalone
-                    # process must read the process-scoped record. See the
-                    # signature.
+                    # Injected: in-process callers read the contextvar, a
+                    # standalone process must read the process-scoped record.
+                    # See the signature.
                     budget_stop=(read_budget_stop or budget_stop_ctx.get)(),
                 )
                 distribution(
@@ -667,12 +660,10 @@ async def run_grading(
 # this function guards. `runner/save/services/webhook.py` logs a warning and
 # RETURNS when either is unset, so without them a grade downloads its snapshots,
 # runs every verifier, spends the judge-LLM budget, exits 0, and writes nothing
-# -- `Sandbox.poll()` then reports a successful grade that produced no result,
-# and the run sits active until the dead-container sweep reaps it. The OIDC pair
-# below at least raises. Not hypothetical on a preview deploy either: the
-# grading App overrides SAVE_WEBHOOK_URL through an app-level Secret, which a
-# Sandbox does not inherit unless its creator passes it. k8s and
-# Docker set both as well, so requiring them costs those paths nothing.
+# -- `Sandbox.poll()` then reports a successful grade that produced no result.
+# The OIDC pair below at least raises. A deployment that sets SAVE_WEBHOOK_URL
+# only on the app leaves a Sandbox without it unless its creator passes it.
+# k8s and Docker set both as well, so requiring them costs those paths nothing.
 _REQUIRED_ENV = (
     "GRADING_RUN_ID",
     "TRAJECTORY_ID",
@@ -682,30 +673,27 @@ _REQUIRED_ENV = (
     "SAVE_WEBHOOK_API_KEY",
 )
 
-# Needed only ON MODAL. The deploy helpers' `_get_s3_session` exchanges these two for
+# Needed only ON MODAL. The deployment's S3 helper `_get_s3_session` exchanges these two for
 # short-lived AWS credentials, and a bare k8s/Docker run legitimately has
 # neither -- there it falls through to an ambient aioboto3 session, which is
 # why this is conditional rather than blanket.
 _REQUIRED_ENV_ON_MODAL = ("MODAL_IDENTITY_TOKEN", "MODAL_OIDC_ROLE_ARN")
 
-# TWO signals for "on Modal", because either alone is an unverified assumption
+# THREE signals for "on Modal", because any one alone is an unverified assumption
 # about the platform. `MODAL_IS_REMOTE` is what `_get_s3_session` itself keys on
 # to choose between raising and falling back, but nothing in this repo SETS it
 # -- every occurrence is a read -- so whether Modal sets it inside a Sandbox as
 # it does in a Function container is not something the code can answer.
 # `MODAL_TASK_ID` is the second: already load-bearing in this file for
 # `run_handle` below, on the same understanding that Modal sets it in every
-# container it runs. `MODAL_SANDBOX_ID` is the third, added because review
-# reported that Modal sets the task and sandbox ids inside a Sandbox while
-# MODAL_IS_REMOTE is documented for Function containers -- which, if right,
-# means the single-signal version of this check was silent in every sandbox,
-# the exact case it exists for.
+# container it runs. `MODAL_SANDBOX_ID` is the third: Modal sets the task and
+# sandbox ids inside a Sandbox, while MODAL_IS_REMOTE is documented for
+# Function containers.
 #
-# Requiring the pair when ANY is present means the check only goes quiet if all
+# Requiring the OIDC pair when ANY is present means the check only goes quiet if all
 # three are absent. None exists off Modal, so the k8s/Docker fallback is
 # untouched.
-# MODAL_IS_REMOTE is tested UNTRIMMED, exactly as `_get_s3_session` tests it
-# in the deploy helpers. That is deliberate and it is the whole point: this
+# MODAL_IS_REMOTE is tested UNTRIMMED, exactly as `_get_s3_session` tests it. That is deliberate and it is the whole point: this
 # preflight must never be LOOSER than the thing it protects. Trimming it made
 # a whitespace-only value read as off-Modal here while the consumer still read
 # it as on-Modal and raised -- so the grade started and died opaquely inside
@@ -727,8 +715,8 @@ def _missing_env() -> list[str]:
 
     A Sandbox receives MODAL_IDENTITY_TOKEN only if its creator passed
     `include_oidc_identity_token=True`; a Function gets it from the platform.
-    Every other sandbox creator in the server passes False, so getting this
-    wrong is the likely mistake, and without this check the symptom is an opaque
+    A creator that omits it is the likely mistake, and without this check the
+    symptom is an opaque
     credentials failure inside the first snapshot download rather than a named
     variable at startup.
     """
@@ -757,18 +745,17 @@ async def _main() -> None:
     grading_run_id = (os.environ.get("GRADING_RUN_ID") or "").strip()
     trajectory_id = (os.environ.get("TRAJECTORY_ID") or "").strip()
 
-    # The lane each Function sets with `lane_ctx.set(...)` in its own body.
-    # Without it every metric this run emits is attributed to no lane, which is
-    # the dimension the debugging runbook tells you to group by.
+    # Metric dimension for the grading path; without it every metric this run
+    # emits carries no lane tag.
     lane = (os.environ.get("GRADING_LANE") or "").strip()
     if lane:
-        from runner.utils.metrics import lane_ctx  # import-check-ignore
+        from runner.utils.metrics import lane_ctx
 
         lane_ctx.set(lane)
 
     # Before the grade, so a denial can never outlive the run that produced
     # it. `budget_stop_record` is process-scoped and this process runs one grade.
-    from runner.utils.budget_stop_record import (  # import-check-ignore
+    from runner.utils.budget_stop_record import (
         budget_stop,
         reset_budget_stop,
     )

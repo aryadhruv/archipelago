@@ -481,8 +481,8 @@ def build_grading_prompt(
         #
         # Making the budget criterion-independent would keep the discount on
         # these tasks, but it moves where truncation lands and so changes what
-        # the judge sees. That is a grading change, not a cost change, and wants
-        # its own PR and its own A/B.
+        # the judge sees. That is a grading change, not a cost change, and should
+        # be evaluated separately.
         cacheable_prefix=(
             ""
             if (evaluate_was_truncated or reference_was_truncated)

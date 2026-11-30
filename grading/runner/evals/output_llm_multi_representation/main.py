@@ -373,11 +373,8 @@ async def multi_representation_eval(input: EvalImplInput) -> VerifierResult:
                 # seek(0) cannot move the cursor out from under a read in
                 # progress — and the seek+read pair has no await inside it, so
                 # on a single-threaded loop it cannot interleave at all.
-                # Verified empirically: 24 concurrent verifiers x 4 reads over
-                # one shared BytesIO, zero corrupt or short reads. Handing each
-                # verifier its own io.BytesIO(getvalue()) would copy the whole
-                # snapshot per verifier — tens of MB x ~80 verifiers — which is
-                # a far worse problem than the one it would be guarding against.
+                # Handing each verifier its own io.BytesIO(getvalue()) would
+                # copy the whole snapshot for every verifier.
                 input.final_snapshot_bytes.seek(0)
                 with zipfile.ZipFile(input.final_snapshot_bytes, "r") as final_zip:
                     if enable_visual_grading:
@@ -390,10 +387,7 @@ async def multi_representation_eval(input: EvalImplInput) -> VerifierResult:
                     # metadata is plain text, not a rendered image, so it has no
                     # dependency on the image pipeline — and the criteria that
                     # need it most are exactly the ones failing on runs that never
-                    # opted into images. The trajectory behind criteria 56 was one
-                    # of those: its judge saw only text artifacts and failed the
-                    # criterion for "no color information", which gating this
-                    # behind the image flag would not have fixed.
+                    # opted into images.
                     #
                     # Nor is it gated on the criterion's wording. Eligibility is
                     # purely by file extension, so a content-only criterion on a
@@ -401,9 +395,8 @@ async def multi_representation_eval(input: EvalImplInput) -> VerifierResult:
                     # any content-based gate is the same brittle heuristic that
                     # produced the bug in the first place, and a verifier opt-in
                     # flag would default off and so miss the criteria that need
-                    # it. Measured cost of carrying it everywhere instead:
-                    # ~14.5k tokens for the 17MB 8-sheet workbook and ~600 for a
-                    # one-page docx, i.e. 1.4% and 0.05% of a 1M window. It is
+                    # it. Cost is small: roughly 15k tokens for a large
+                    # multi-sheet workbook, a few hundred for a short docx. It is
                     # appended from leftover headroom after the prompt budget has
                     # already been applied, and skipped when there is none, so it
                     # never displaces artifact text. Extraction is cached per
@@ -622,7 +615,7 @@ async def multi_representation_eval(input: EvalImplInput) -> VerifierResult:
                         # is paid for out of RESPONSE_RESERVE_TOKENS: ~85 tokens
                         # of a 2,000-token reserve for one file, ~460 for twelve.
                         # Reserving for it before this comparison instead (the
-                        # review's suggestion) moves the same cost rather than
+                        # alternative) moves the same cost rather than
                         # removing it — once headroom is exhausted, any notice
                         # comes out of the response reserve either way. Chosen
                         # deliberately: the reserve is a conservative floor for a

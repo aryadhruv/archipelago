@@ -35,23 +35,23 @@ from runner.data.populate.models import PopulateSource
 
 RULE_VECTORS: list[tuple[str, str | None]] = [
     # Sibling form: the marker names the file next to it.
-    ("reports/q3.pdf.rls_removed", "reports/q3.pdf"),
-    ("notes.txt.rls_removed", "notes.txt"),
-    ("a/b/c/deep.txt.rls_removed", "a/b/c/deep.txt"),
+    ("reports/q3.pdf.removed", "reports/q3.pdf"),
+    ("notes.txt.removed", "notes.txt"),
+    ("a/b/c/deep.txt.removed", "a/b/c/deep.txt"),
     # Directory form: the marker names its own parent.
-    ("reports/.rls_removed", "reports"),
-    ("a/b/.rls_removed", "a/b"),
+    ("reports/.removed", "reports"),
+    ("a/b/.removed", "a/b"),
     # Refused: the target would be the subsystem root itself. That is what the
     # Task-Specific Environments toggle is for, far too blunt for a filename.
-    (".rls_removed", None),
+    (".removed", None),
     # Refused: the target resolves to a dot segment rather than a sibling.
-    ("..rls_removed", None),
-    ("a/..rls_removed", None),
-    ("a/...rls_removed", None),
+    ("..removed", None),
+    ("a/..removed", None),
+    ("a/...removed", None),
     # Refused: a control character has no place in a snapshot key, and the
     # server-side parser refuses these — so this side must too.
-    ("we\nird.txt.rls_removed", None),
-    ("tab\there.txt.rls_removed", None),
+    ("we\nird.txt.removed", None),
+    ("tab\there.txt.removed", None),
 ]
 
 
@@ -141,7 +141,7 @@ def test_a_dangling_symlink_marker_is_still_resolved(tmp_path: Path) -> None:
 
 
 def test_a_directory_named_like_a_marker_subtracts_nothing(tmp_path: Path) -> None:
-    """`filesystem/foo.rls_removed/bar.txt` creates a DIRECTORY ending in the
+    """`filesystem/foo.removed/bar.txt` creates a DIRECTORY ending in the
     suffix. Stripping it would delete `filesystem/foo`, which no marker named —
     and the server-side parser would not have excluded it, so the diff would
     report it as an agent deletion. A marker is a file."""
@@ -327,7 +327,7 @@ def test_an_authored_task_layer_arms_resolution() -> None:
 
 def test_a_continuation_does_not_arm_resolution() -> None:
     """A continuation's task half is the PARENT TRAJECTORY's snapshot — agent
-    output, not authored intent. A `.rls_removed` the agent happened to create in
+    output, not authored intent. A `.removed` the agent happened to create in
     turn 1 must not start deleting the world out from under turn 2, and the
     merged tree cannot say which layer delivered a file, so the source URLs are
     the only place that distinction survives into the sandbox."""

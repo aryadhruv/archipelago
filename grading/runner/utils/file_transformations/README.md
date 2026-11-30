@@ -44,8 +44,8 @@ same reason. If you add a section, prefer the zero-count form.
 
 These summaries share one token budget with the rest of the judge prompt, and
 nothing downstream truncates them — `style_metadata_cache` bounds how many
-entries it keeps, not how large they are. An unbounded dump once cost 45MB and
-lost most of a workbook to truncation.
+entries it keeps, not how large they are. An unbounded dump can lose most of a
+workbook to truncation.
 
 So each section lists at most `_MAX_*` entries and says so when it truncates
 (`shapes_listed="3 of 9"`, `<!-- 12 more omitted -->`), while the count
@@ -65,7 +65,6 @@ than dropped — an unreported gap would again read as absence.
 - Give the new section a count and a cap.
 - Add a test for the case where nothing declares the value, asserting the
   output still says `inherited`/`auto` rather than a number.
-- Existing evals consume these dicts directly (`pptx_style_verifier`,
-  `docx_style_verifier`, `pptx_style_verifier`) as well as the
+- Existing evals consume these dicts directly (`pptx_style_verifier`) as well as the
   generic `output_llm_multi_representation` judge, so a changed value reaches
   more than one grader.

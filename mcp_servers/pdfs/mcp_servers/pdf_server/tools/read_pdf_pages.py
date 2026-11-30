@@ -88,18 +88,13 @@ ROTATED_TEXT_NOTE = (
 
 # A page with no text layer has no characters to extract, so what the caller
 # gets is tesseract's transcription of a picture of the page. Served unlabelled
-# it is indistinguishable from text the document actually holds: a scanned load
-# chart reads back `595 KN` where the page says `535 kN`, a status matrix reads
-# `$4` where it says `S4`, and nothing in the response says which of the two
-# kinds of text this was.
+# it is indistinguishable from text the document actually holds: a scan can
+# read `KN` for `kN` or `$4` for `S4`, and nothing in the response says which
+# kind of text this was.
 #
 # The note is a fixed marker and reports no per-word confidence, because the
-# engine's confidence does not tell the two kinds of word apart. Measured on
-# those two pages: `A/C` read as `AIC` at 96%, the `535 kN` misread scored 79%,
-# and three of the four `$4` occurrences scored 51-83% -- all of them above any
-# cutoff that would have caught the fourth. Naming a handful of low scorers
-# would therefore present several hundred words per page, misreads among them,
-# as the ones that did not need checking.
+# engine's confidence does not tell the two kinds of word apart: misreads can
+# score above any usable cutoff.
 #
 # The note names no tool, deliberately. A rollout can serve this server's tools
 # under per-world aliases, and the gateway rewrites only the list_tools payload
@@ -428,20 +423,15 @@ MAX_STRIKETHROUGH_SPAN_FRACTION = 0.9
 # is placed by the text it cancels and stops with it; a table rule, a drawing
 # border, a title-block line, a chart gridline or an annotation leader is placed
 # by the page and runs on past the text into the margin, the next cell or the
-# drawing. Over the 266 documents of the ten worlds this was reported from the
-# two separate cleanly: every line that visibly strikes text keeps at least
-# 0.975 of its length inside that text's line box, while the lines that strike
-# nothing -- the invoice row rules, the title-block rule the ME 02 zone labels
-# sit on, the retainer's running-header rule, the civil drawings' leaders --
-# reach 0.571 at most. This sits in the middle of that gap, leaving about a
-# fifth of a line's length of room on either side of it.
+# drawing. Lines that strike text keep nearly all their length inside its line
+# box, while table rules, borders and leaders run well past it; 0.8 sits
+# between the two.
 MIN_RULE_TEXT_CONTAINMENT = 0.8
 
 # A line of text whose baseline is not horizontal cannot be struck by one of
 # these segments: a strike follows the text it cancels, so on rotated text it is
-# rotated too and is not a horizontal line at all. Without this the diagonal
-# "SUPERSEDED" and "NOT RELEASED" stamps and the sheet footers set sideways down
-# the margin of the civil drawings all read as struck, because a rotated run's
+# rotated too and is not a horizontal line at all. Without this, diagonal
+# stamps and footers set sideways down a margin all read as struck, because a rotated run's
 # bounding box is deep enough for any rule on the page to land within a fifth of
 # a text height of its centre. The bound is on slope rather than angle, so text
 # set upside down -- direction (-1, 0) -- still qualifies.
@@ -449,9 +439,8 @@ MAX_BASELINE_SLOPE = 0.05
 
 # The shortest run of characters a line has to cross before that run is reported
 # as struck. A strikethrough cancels a word or a value; a line that reaches into
-# a single glyph of one is something else passing through, which is what the
-# routing sheet's cell separator dashes do to the last letter of the operation
-# text in the column beside them. One character is also the most a glyph's own
+# a single glyph of one is something else passing through, such as a table's
+# cell separator dashes touching the last letter in the next column. One character is also the most a glyph's own
 # contour can cover, so this is the bound MIN_STRIKETHROUGH_CHAR_WIDTHS already
 # puts on the line's width, restated against what the line turned out to cross.
 MIN_STRUCK_CHARACTERS = 2
@@ -465,8 +454,7 @@ def _horizontal_rules(fitz_page: fitz.Page) -> list[tuple[float, float, float]]:
     by replaying the whole page inside a clip around each edited line, so every
     rule on the page is issued once per such line and only the sliver inside the
     clip is painted. Read at face value those replays put a full-width rule
-    through most of the page, which is how the governance standard reported its
-    live Section 5 text as struck.
+    through most of the page and mark live text as struck.
     """
     rules: list[tuple[float, float, float]] = []
     clips: list[tuple[int, fitz.Rect]] = []
@@ -500,10 +488,9 @@ def _struck_runs(
 
     A rule is reported with the text it actually crosses rather than with the
     whole span it lands in. A redline through one value leaves the replacement
-    beside it in force, and PyMuPDF routinely hands both back as one span: the
-    retainer's "trailing twelve (12) months eighteen (18) months" is a single
-    span of which only the first half is struck, and reporting the span told the
-    caller the governing eighteen months had been deleted too.
+    beside it in force, and PyMuPDF routinely hands both back as one span: in
+    "twelve (12) months eighteen (18) months" only the first half may be struck,
+    and reporting the whole span would mark the replacement deleted too.
 
     A character counts as crossed when its own midpoint falls under a rule, so a
     rule stopping a fraction of a point inside the final glyph still takes that

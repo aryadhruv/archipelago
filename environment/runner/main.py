@@ -49,8 +49,8 @@ async def lifespan(app: FastAPI):
     logger.info("Starting environment gateway server")
     diagnostics = start_diagnostics()
 
-    # Set on the process that creates the files, because three of the six launchers start
-    # this with an exec-form `CMD` and have no shell to run `umask 0002` in. Without it,
+    # Set on the process that creates the files, because some launchers start this with
+    # an exec-form `CMD` and no shell to run `umask 0002` in. Without it,
     # world directories `download_objects` creates under `/.apps_data` land `0o2755`
     # (group cannot write) rather than `0o2775` — nothing repairs modes outside
     # `FILESYSTEM_ROOT`, so the umask alone decides it.
@@ -63,13 +63,8 @@ async def lifespan(app: FastAPI):
     # lifecycle hooks, which `data/populate/main.py` starts with
     # `asyncio.create_subprocess_shell` and which therefore inherit it.
     #
-    # WHAT IT DOES NOT: the `umask 0002` in `populate_hook_with_user.sh.template`,
-    # `mcp_launch_with_user.sh.template` and `build_context.py`'s service launches. Those
-    # are rendered into `start.sh` and run as SIBLINGS of the runner, so they inherit
-    # nothing from here and revert to `0022` if deleted. Only the RUNNER-launch lines are
-    # redundant now. Raised in review twice: once because a cleanup that greps
-    # `umask 0002` and deletes every hit would break those three silently, and once
-    # because an earlier version of this note called the runtime hooks siblings too.
+    # WHAT IT DOES NOT: service launches an image's launcher starts as SIBLINGS of the
+    # runner. They inherit nothing from here and must set their own umask.
     #
     # Process-wide is the intended scope, not an oversight. It also relaxes files the
     # runner writes elsewhere, but their group is the runner's own (`root`) outside a
@@ -220,7 +215,7 @@ async def root() -> PlainTextResponse:
 
 
 if __name__ == "__main__":
-    import uvicorn  # import-check-ignore
+    import uvicorn
 
     port = int(os.environ.get("PORT", "8080"))
     uvicorn.run(app, host="0.0.0.0", port=port)

@@ -177,7 +177,7 @@ async def cancel_snapshot_job(
     """Stop a running snapshot job and wait for it to actually stop.
 
     Called when the poller gives up (its deadline expired). The caller releases
-    the per-playground lock that serializes snapshots the moment this returns,
+    the per-sandbox lock that serializes snapshots the moment this returns,
     so a harvest still running at that point would overlap the next one against
     an env that rejects concurrent snapshots — the exact race the lock exists to
     prevent.
@@ -242,7 +242,7 @@ async def cancel_snapshot_job(
             logger.error(
                 f"Snapshot job {job_id} did not stop within {grace_seconds:.0f}s "
                 "of being cancelled; the harvest may still be writing while the "
-                "caller releases the playground's snapshot lock"
+                "caller releases the sandbox's snapshot lock"
             )
             return job
 

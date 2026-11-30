@@ -176,7 +176,7 @@ def _tool_call_names(messages: Iterable[Any]) -> dict[str, str]:
 def _owning_app(tool_name: str, folded_apps: Mapping[str, str]) -> str | None:
     """The mounted app whose ``{server}_`` prefix this tool name carries.
 
-    Longest prefix wins, so ``word`` never claims ``word_v2``'s tools.
+    Longest prefix wins, so ``foo`` never claims ``foo_v2``'s tools.
     """
     lowered = tool_name.lower()
     best: str | None = None

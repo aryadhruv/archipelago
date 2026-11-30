@@ -279,7 +279,7 @@ class ArchiveExtractor(BaseFileExtractor):
     ) -> tuple[str, list[ImageMetadata]]:
         """Same validation the top-level pure-image path applies: real image
         bytes, a known image MIME type, under the per-image ceiling."""
-        # import-check-ignore
+      
         from runner.helpers.snapshot_diff.constants import (
             PURE_IMAGE_MIME_TYPES,
             has_image_magic_bytes,
@@ -316,7 +316,7 @@ class ArchiveExtractor(BaseFileExtractor):
         """How this member would be read: as an image, plain text, or a document
         parse (which costs a Reducto call). `None` means nothing can read it, so
         it must not spend any budget."""
-        # import-check-ignore
+      
         from runner.helpers.snapshot_diff.constants import TEXT_EXTENSIONS
 
         suffix = Path(member_name).suffix.lower()

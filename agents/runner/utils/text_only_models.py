@@ -18,7 +18,6 @@ KNOWN_TEXT_ONLY_MODELS: frozenset[str] = frozenset(
         "minimax-m2.7",
         "nemotron-3-ultra",
         "beam-501b-a23b",
-        "vendors_rc37",
     }
 )
 

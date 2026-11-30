@@ -72,9 +72,8 @@ REMOTE_IMAGE_FETCH_CAPS: dict[str, int] = {
     "gemini": VERTEX_REMOTE_FETCH_CAP_BYTES,
 }
 # Budget for the re-encoded copy we inline once an image is over the cap. A
-# PER-IMAGE CEILING, not a target: the worst real offender re-encodes to 0.43 MiB.
-# Loose enough that the encoder never reaches its downscale ladder, so full pixel
-# resolution survives — the point for a coordinate-grounding benchmark. Well inside
+# PER-IMAGE CEILING, not a target. Loose enough that full pixel resolution
+# survives. Well inside
 # what the endpoint accepts inline, which is far looser than its URL-fetch cap.
 REMOTE_IMAGE_REENCODE_B64_BUDGET = 7 * 1024 * 1024
 # Aggregate ceiling across every image inlined into ONE request, so N over-cap

@@ -49,7 +49,7 @@ trajectory_batch_id_ctx: ContextVar[str | None] = ContextVar(
 campaign_id_ctx: ContextVar[str | None] = ContextVar("campaign_id", default=None)
 
 # account_id set at the worker entrypoint from the agent-config response
-# (campaigns.account_id, resolved server-side). Read inside `runner.utils.llm`
+# (resolved server-side). Read inside `runner.utils.llm`
 # for CAS spend attribution. Default None means "unknown account" (older
 # server) — the runner omits it from CAS tags.
 account_id_ctx: ContextVar[str | None] = ContextVar("account_id", default=None)
@@ -128,17 +128,16 @@ orchestrator_version_ctx: ContextVar[int | None] = ContextVar(
 # Default None (CLI / older server) omits attribution.
 actor_user_id_ctx: ContextVar[str | None] = ContextVar("actor_user_id", default=None)
 
-# Flow-scoped "time to first successful LLM" SLI — shared infra used by trajectory,
-# remix-sync, and remix-async flows. Each flow's entrypoint sets these three ctxvars,
+# Flow-scoped "time to first successful LLM" SLI, shared by every flow (e.g.
+# trajectory, grading). Each flow's entrypoint sets these three ctxvars,
 # and `with_retry` emits `{prefix}.time_to_first_llm_seconds` (success) or
 # `{prefix}.first_llm_giveup_seconds` (terminal failure) on the first wrapped LLM call
 # of the flow. `first_llm_state_ctx` shares a mutable latch so subsequent
 # wrapped calls in the same flow don't re-emit.
 #
 # `flow_prefix_ctx` selects which namespace the SLI lands under:
-#   - "harness.trajectory"   (default — backward compat for existing trajectory call sites)
-#   - "harness.remix.sync"
-#   - "harness.remix.async"
+#   - "harness.trajectory"   (default)
+#   - "harness.<flow>[.<mode>]" for other flows
 #
 # Outside a flow (e.g. grading, unit tests) `flow_started_at_ctx` is None and the SLI
 # emit is a no-op, so non-flow `with_retry` usages don't pollute any prefix's metrics.
@@ -169,8 +168,7 @@ first_llm_state_ctx: ContextVar[FirstLLMState | None] = ContextVar(
 # that wraps the call in its own wall-clock `asyncio.wait_for` recover the
 # buried retry history even when that outer timeout cancels the call mid-retry —
 # in which case the only exception that escapes is a bare `TimeoutError` that
-# hides the real cause (e.g. a run that was thrashing on gpt-5.5 TPM 429s until
-# the wall clock). The list is mutated in place, so it survives the context copy
+# hides the real cause (e.g. repeated 429s until the wall clock). The list is mutated in place, so it survives the context copy
 # that `wait_for`/`create_task` makes: the sink object is shared by reference
 # across the task boundary even though contextvar *rebinds* are not.
 llm_retry_error_sink_ctx: ContextVar[list[Exception] | None] = ContextVar(
@@ -194,13 +192,11 @@ def _flow_tags_from_prefix(prefix: str) -> list[str]:
     """Derive (flow_type, mode) tags from a `harness.<flow>[.<mode>]` prefix.
 
     Splits the namespace into category + optional variant so DD queries can
-    pivot on either axis independently — `flow_type:remix by {mode}` cleanly
-    compares sync vs async without wildcards or IN clauses.
+    pivot on either axis independently (e.g. `flow_type:<flow> by {mode}`).
 
         "harness.trajectory"   → ["flow_type:trajectory"]
         "harness.grading"      → ["flow_type:grading"]
-        "harness.remix.sync"   → ["flow_type:remix", "mode:sync"]
-        "harness.remix.async"  → ["flow_type:remix", "mode:async"]
+        "harness.example.sync" → ["flow_type:example", "mode:sync"]
 
     Anything deeper than `harness.<flow>.<mode>` is ignored — the contract is
     one optional sub-axis. If a flow ever needs a second axis, model it as a
@@ -448,7 +444,7 @@ def with_retry(
                         )
 
                     # Flow-scoped "time to first LLM" SLI — fires once per flow
-                    # (trajectory, remix-sync, or remix-async) on the first
+                    # (e.g. trajectory or grading) on the first
                     # wrapped LLM call that reaches a *resolved* outcome: either
                     # a success, or a max_retries give-up. A caller-handled skip
                     # (skip_on / skip_if / not in retry_on) is treated as "not

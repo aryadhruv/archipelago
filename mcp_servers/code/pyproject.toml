@@ -87,7 +87,7 @@ data-science = [
 scicomp = [
     # Fully Native Python scientific computing libraries
     "sympy>=1.12",               # Symbolic math — CritPT's answer() contract
-    "lifelines>=0.30.0",         # Survival analysis — GeneBench reference env
+    "lifelines>=0.30.0",         # Survival analysis
     "biopython>=1.84",           # Biological computation (covers 3+ tools)
     "requests>=2.31.0",          # HTTP library (covers 5+ APIs)
     "openmm>=8.0.0",             # Molecular dynamics simulation

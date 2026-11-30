@@ -437,7 +437,7 @@ async def snapshot_s3_cancel(job_id: str) -> SnapshotJobStatus:
     """Stop a background snapshot the caller has given up polling.
 
     Without this, a caller whose deadline expires releases the lock that
-    serializes snapshots for the playground while the harvest keeps running,
+    serializes snapshots for the sandbox while the harvest keeps running,
     so the next snapshot overlaps it on an env that rejects concurrent ones.
     Idempotent: cancelling an already-terminal job returns its state unchanged.
     """

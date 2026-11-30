@@ -132,7 +132,7 @@ CALCULATION_TYPES: dict[str, dict[str, Any]] = {
         "filters": ["date_range", "state"],
         "result_type": "percentage",
     },
-    # Projection with corrected base (for criteria 13, 14)
+    # Projection with corrected base
     "Projected Corrected Merchandise Sales": {
         "description": "Corrected net taxable sales × (1 + growth_rate)",
         "operation": "projected_corrected_sales",
@@ -145,7 +145,7 @@ CALCULATION_TYPES: dict[str, dict[str, Any]] = {
         "filters": ["date_range", "state"],
         "required_params": ["growth_rate"],
     },
-    # ZIP/City-based calculations (ZIP/city-based rubrics)
+    # ZIP/City-based calculations
     "Net Taxable Sales by ZIP": {
         "description": "Net taxable sales for orders shipped to a specific ZIP code. Uses 'to_zip' column.",
         "operation": "net_taxable_by_zip",

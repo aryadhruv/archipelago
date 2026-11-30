@@ -59,9 +59,9 @@ DEFAULT_TEMPERATURE = 0.2
 # support alias-claim justification), and `reasoning` is still emitted before
 # `extracted_final_answer`/`correct` in the required field order. A verbose
 # reasoning pass at the old 4096 budget risks exhausting max_tokens before the
-# JSON verdict closes — the same failure shape already described above for
-# thinking-token budgets. 8192 is the value actually used in the A/B testing
-# that validated this prompt/schema change (0/15 hallucinations, 0 truncations).
+# JSON verdict closes — the same failure shape described below for
+# thinking-token budgets. 8192 leaves room for a verbose reasoning field before
+# the verdict.
 DEFAULT_MAX_TOKENS = 8192
 
 # Judge calls occasionally fail transiently: empty content (a thinking-enabled
@@ -136,7 +136,7 @@ class BrowseCompJudge2Verdict(BaseModel):
     # `is_alias_claim` first so the judge commits to it before writing
     # `reasoning` — matches the field order mandated in the prompt's "Emit
     # these fields IN THIS ORDER" rule. Deliberately carries NO evidence
-    # fields: this call never has search-tool access (see module docstring),
+    # fields: this call never has search-tool access (see verify_alias),
     # so it has no way to produce real evidence. A flagged alias claim is
     # verified afterward by a separate, dedicated call (`verify_alias`).
     is_alias_claim: bool
@@ -276,8 +276,8 @@ async def browsecomp_judge_2_eval(input: EvalImplInput) -> VerifierResult:
 
     question = extract_first_user_message(input.trajectory)
     # No truncation: grade the FULL final response. The earlier 6,000-char cap
-    # silently dropped the final answer of verbose models (e.g. Opus emits a
-    # 10k-68k-char research narrative with the answer at the END), so the judge
+    # silently dropped the final answer of verbose models (which can put the
+    # answer at the end of a long narrative), so the judge
     # saw only the opening deliberation and scored "no final answer" → false
     # negatives. `final_response` is a single assistant message bounded by the
     # orchestrator's output-token limit, and the judge model has a large context,

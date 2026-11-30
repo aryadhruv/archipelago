@@ -382,11 +382,6 @@ The following visual changes made by the Agent are provided as images for evalua
 
 
 # ==========================================================================
-# HELPER FUNCTIONS
-# ==========================================================================
-
-
-# ==========================================================================
 # GRADING PROMPTS (TASK-SPECIFIC)
 # ==========================================================================
 # These prompts are used for task-specific verification criteria that grade
@@ -536,13 +531,13 @@ GRADING_EXTENDED_USER_PROMPT_TEMPLATE: str = """<AGENT_OUTPUT>
 # Flow: Intro → Task Context → Artifact Structure (if applicable) → Evidence (Agent Output) → What to Evaluate (Criteria) → Reminder
 #
 # Split in two at the criterion so the shared half can carry a prompt-cache
-# breakpoint. A grading run issues one call per criterion, so a 118-criterion
-# task re-sends this identical PREFIX 118 times at full input rate while only
+# breakpoint. A grading run issues one call per criterion, so a task with N
+# criteria re-sends this identical PREFIX N times at full input rate while only
 # the ~30-token criterion differs. Everything above VERIFICATION_CRITERIA is
 # fixed by the trajectory, which is what makes it cacheable.
 #
-# The split is presentational only: PREFIX + TAIL is the template verbatim, and
-# ``test_prompt_prefix_split`` pins that. Do not move a placeholder across the
+# The split is presentational only: PREFIX + TAIL is the template verbatim.
+# Do not move a placeholder across the
 # boundary — the criterion must stay in TAIL or every call gets its own prefix
 # and nothing caches.
 GRADING_XML_USER_PROMPT_PREFIX: str = """{reference_section}{artifact_structure_section}

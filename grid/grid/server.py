@@ -105,9 +105,8 @@ class GridControl:
 class Smoke:
     """One cheap run per model on the first task, in its own grid and grid.db.
 
-    The fairness rules ask for this before a full grid, so provider quirks
-    (tool-call formats, image input, rate limits) show up before they cost
-    a grid's worth of scores.
+    Run before a full grid so provider quirks (tool-call formats, image
+    input, rate limits) show up before they cost a grid's worth of scores.
     """
 
     def __init__(self, grid: Grid, log: Log):

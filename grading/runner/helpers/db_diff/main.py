@@ -166,9 +166,8 @@ JSON_DENYLIST_FILENAMES = {
 # only ever excludes the harness artifacts someone already thought of, and the
 # snapshot is an agent-writable filesystem, so the next unlisted path silently
 # becomes "application state" again. A denylist of harbor/ + filesystem/skills/
-# still admitted many JSON paths that were the agent's own scratch
-# (filesystem/work/, tmp/, build/, scratch/, qb/) -- the same class of defect as the agent transcript that
-# motivated the exclusion in the first place.
+# still admitted the agent's own scratch JSON (filesystem/work/, tmp/, build/,
+# scratch/).
 #
 # Files outside this root are not ungraded: snapshot_diff still diffs them at
 # file level. This governs only the row-level JSON diff handed to the DB judge,
@@ -2261,7 +2260,7 @@ async def _diff_json_files(
     result["summary"]["databases_found"] = [db_path]
 
     # Namespace every table by its source file. Without this, two apps that each
-    # ship a metadata.json (odoo_erp and jupyterhub both do, in production) are
+    # ship a metadata.json are
     # named after the same stem and merged into ONE table -- so two apps' state
     # is diffed against each other and the judge cannot tell which app changed.
     # The same collision happens for any shared top-level key ("users", "rows").

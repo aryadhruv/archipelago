@@ -81,7 +81,7 @@ def resolve_trajectory_log_id(record: Any) -> str:
         # Deferred so importing this module — and therefore logging/main.py — does not
         # pull in datadog_api_client or resolve Settings at import time. Matches the
         # lazy-sink convention in logging/main.py, and runs at most once per process.
-        from runner.utils.metrics import increment  # import-check-ignore
+        from runner.utils.metrics import increment
 
         increment("harness.trajectory.log_id_unstamped")
     return mint_trajectory_log_id()

@@ -160,7 +160,7 @@ async def code_execution_eval(input: EvalImplInput) -> VerifierResult:
     try:
         logger.info(f"[VERIFIER] Working directory: {working_dir}")
 
-        # Sandbox-free agents (e.g. a "No Environment" platform) never
+        # Agents that run without a sandbox never
         # populate a trajectory snapshot, so solution.py can't already exist
         # in working_dir. When solution_output_key is set, the agent instead
         # returns its assembled code in trajectory.output, and it's written

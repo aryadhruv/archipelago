@@ -54,8 +54,8 @@ from typing import NamedTuple
 from loguru import logger
 
 #: Suffix marking a sibling path for removal. Also the whole filename of a
-#: directory marker, so ``<dir>/.rls_removed`` removes ``<dir>``.
-SUBTRACTION_MARKER = ".rls_removed"
+#: directory marker, so ``<dir>/.removed`` removes ``<dir>``.
+SUBTRACTION_MARKER = ".removed"
 
 #: Subsystem roots a marker may target. Anything outside them is not part of the
 #: environment the agent sees.
@@ -128,11 +128,11 @@ def _target(marker: str) -> str | None:
     """
     parts = marker.split("/")
     if parts[-1] == SUBTRACTION_MARKER:
-        # `<dir>/.rls_removed` — the marker names its own parent directory.
+        # `<dir>/.removed` — the marker names its own parent directory.
         target = "/".join(parts[:-1])
     else:
         stripped = parts[-1][: -len(SUBTRACTION_MARKER)]
-        # `foo/..rls_removed` strips to `foo/.` and `foo/...rls_removed` to
+        # `foo/..removed` strips to `foo/.` and `foo/...removed` to
         # `foo/..`; neither names a sibling. (normpath already collapsed any
         # interior dot segments, so this is the only place they can appear.)
         if stripped in ("", ".", ".."):
@@ -168,9 +168,9 @@ def parse_markers(rel_keys: Iterable[str]) -> RemovalSet:
         norm = normalize(key)
         # The suffix is tested on the NORMALIZED key, as the server copy does,
         # because a marker can arrive as a directory-placeholder object whose key
-        # ends in a slash — `filesystem/dir/.rls_removed/`. Raw, that is not a
+        # ends in a slash — `filesystem/dir/.removed/`. Raw, that is not a
         # marker; collapsed, it is the one that removes `filesystem/dir`, and the
-        # hook agrees because `find -name '*.rls_removed'` matches a directory as
+        # hook agrees because `find -name '*.removed'` matches a directory as
         # readily as a file. Testing the raw key made this copy the outlier, and
         # the whole subtree read as an agent deletion.
         #

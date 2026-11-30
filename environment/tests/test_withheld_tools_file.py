@@ -91,7 +91,7 @@ class TestTheFlagGatesTheFile:
 
     def test_the_file_is_inert_without_the_flag(self, tmp_path, monkeypatch):
         """A world run with no args must serve everything. This is the test that
-        would catch the whole set silently vanishing from a delivered world."""
+        would catch the whole set silently vanishing from a world."""
         _write_withhold_file(tmp_path, "mail:send_email\n")
         monkeypatch.delenv("DISABLE_OPTIONAL_MCP", raising=False)
         monkeypatch.setattr(
@@ -102,7 +102,7 @@ class TestTheFlagGatesTheFile:
 
     @pytest.mark.parametrize("value", ["0", "", "true", "yes", "1 "])
     def test_only_exactly_1_arms_it(self, tmp_path, monkeypatch, value):
-        """start.sh writes exactly "1"; anything else is a shell accident and
+        """The image entrypoint writes exactly "1"; anything else is a shell accident and
         must not silently arm withholding."""
         _write_withhold_file(tmp_path, "mail:send_email\n")
         monkeypatch.setenv("DISABLE_OPTIONAL_MCP", value)
@@ -134,7 +134,7 @@ class TestTheFlagGatesTheFile:
 
 class TestTheFileParse:
     def test_comments_blanks_and_whitespace_are_ignored(self, tmp_path, monkeypatch):
-        """Parsed exactly as start.sh parses disabled_mcp_servers.txt, so the two
+        """Parsed exactly as the image entrypoint parses disabled_mcp_servers.txt, so the two
         readers cannot disagree about what a line says."""
         _write_withhold_file(
             tmp_path,
@@ -221,7 +221,7 @@ class TestServeToolsSubtracts:
         }
 
     def test_an_empty_value_changes_nothing(self, tmp_path, monkeypatch):
-        """start.sh exports SERVE_TOOLS="" when the flag is absent."""
+        """The image entrypoint exports SERVE_TOOLS="" when the flag is absent."""
         _write_withhold_file(tmp_path, "mail:send_email\n")
         _, disable_mw = await_sync(_install(tmp_path, monkeypatch, serve=""))
         assert disable_mw.disabled_observed == {"mail_send_email"}
@@ -403,9 +403,9 @@ def await_sync(coro):
 
 
 class TestTheFileIsSharedWithTheAppOptOut:
-    """The same file carries bare ``app`` lines for start.sh. The gateway must
+    """The same file carries bare ``app`` lines for the image entrypoint. The gateway must
     pass over them silently — they are not malformed ``app:tool`` entries, they
-    are the other consumer's half, and by the time this runs start.sh has
+    are the other consumer's half, and by the time this runs the entrypoint has
     already dropped those apps from mcp.json."""
 
     def test_bare_app_lines_are_ignored_not_reported(self, tmp_path, monkeypatch):

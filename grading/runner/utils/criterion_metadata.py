@@ -27,7 +27,7 @@ class CriterionDefinition(BaseModel):
         default=None, gt=0, allow_inf_nan=False, exclude_if=lambda v: v is None
     )
     # A penalty row states a mistake: its weight comes off the score when the judge
-    # marks it met, and never counts toward the total. See SCORING.md.
+    # marks it met, and never counts toward the total.
     penalty: StrictBool = Field(default=False, exclude_if=lambda v: v is False)
 
     @model_validator(mode="after")

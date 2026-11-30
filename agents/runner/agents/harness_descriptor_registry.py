@@ -190,7 +190,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Selects no per-call budget accounting, token accounting, or cost accounting.",
             field_schema={
                 "field_type": "select",
-                "description": "Which per-step $/token budget-warning mechanism is active for this run: Default (none), 90/10 Token Accounting (Token Budget below), or Full Cost Accounting (real $ cost tracking further below). Mutually exclusive. Agents configured before this field existed that already have a Token Budget set keep working under 90/10 Token Accounting automatically. Turn Warnings (below) are independent of this selector and apply in any mode.",
+                "description": "Which per-step $/token budget-warning mechanism is active for this run: Default (none), Token tracking (Token Budget below), or Cost tracking (real $ cost further below). Mutually exclusive. Agents configured before this field existed that already have a Token Budget set keep working under Token tracking automatically. Turn Warnings (below) are independent of this selector and apply in any mode.",
                 "default_value": "default",
                 "options": ["default", "token_accounting", "cost_accounting"],
             },
@@ -203,7 +203,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Sets the total provider-reported prompt plus completion token budget.",
             field_schema={
                 "field_type": "number",
-                "description": "Total provider-reported prompt+completion tokens the run may spend. The agent is told the remaining budget each step and gets one final step once it is exhausted. 0 disables budgeting. Only used in 90/10 Token Accounting.",
+                "description": "Total provider-reported prompt+completion tokens the run may spend. The agent is told the remaining budget each step and gets one final step once it is exhausted. 0 disables budgeting. Only used in Token tracking.",
                 "default_value": 0,
                 "min_value": 0.0,
                 "conditional_render_filter": [
@@ -223,7 +223,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Sets the run's model-cost budget in USD.",
             field_schema={
                 "field_type": "number",
-                "description": "Total USD the run may spend. The agent is told the remaining budget each step and gets one final step once it is exhausted. 0 disables the cap, but cost is still logged. Only used in Full Cost Accounting.",
+                "description": "Total USD the run may spend. The agent is told the remaining budget each step and gets one final step once it is exhausted. 0 disables the cap, but cost is still logged. Only used in Cost tracking.",
                 "default_value": 0,
                 "min_value": 0.0,
                 "conditional_render_filter": [
@@ -243,7 +243,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Overrides the USD price of one uncached input token.",
             field_schema={
                 "field_type": "number",
-                "description": "Overrides the litellm pricing table's input rate for this run. Only used when explicitly set; otherwise the table default applies. Only used in Full Cost Accounting.",
+                "description": "Overrides the litellm pricing table's input rate for this run. Only used when explicitly set; otherwise the table default applies. Only used in Cost tracking.",
                 "min_value": 0.0,
                 "conditional_render_filter": [
                     {
@@ -262,7 +262,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Overrides the USD price of one output token.",
             field_schema={
                 "field_type": "number",
-                "description": "Overrides the litellm pricing table's output rate for this run. Only used when explicitly set; otherwise the table default applies. Only used in Full Cost Accounting.",
+                "description": "Overrides the litellm pricing table's output rate for this run. Only used when explicitly set; otherwise the table default applies. Only used in Cost tracking.",
                 "min_value": 0.0,
                 "conditional_render_filter": [
                     {
@@ -281,7 +281,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Overrides the USD price of one cache-read input token.",
             field_schema={
                 "field_type": "number",
-                "description": "Overrides the litellm pricing table's cache-read rate for this run. Only used when explicitly set; otherwise the table default (or a 10% of input rate heuristic) applies. Only used in Full Cost Accounting.",
+                "description": "Overrides the litellm pricing table's cache-read rate for this run. Only used when explicitly set; otherwise the table default (or a 10% of input rate heuristic) applies. Only used in Cost tracking.",
                 "min_value": 0.0,
                 "conditional_render_filter": [
                     {
@@ -300,7 +300,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Overrides the USD price of one cache-write token.",
             field_schema={
                 "field_type": "number",
-                "description": "Overrides the litellm pricing table's cache-write rate for this run. Only used when explicitly set; otherwise the table default (or a 125% of input rate heuristic) applies. Only used in Full Cost Accounting.",
+                "description": "Overrides the litellm pricing table's cache-write rate for this run. Only used when explicitly set; otherwise the table default (or a 125% of input rate heuristic) applies. Only used in Cost tracking.",
                 "min_value": 0.0,
                 "conditional_render_filter": [
                     {
@@ -319,7 +319,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Tells the model how much step budget remains.",
             field_schema={
                 "field_type": "boolean",
-                "description": "Inject a per-step 'N step(s) remaining' warning so the agent wraps up before hitting Max Steps. Off by default. Independent of Accounting Mode/Token Budget — applies in any mode, including Full Cost Accounting.",
+                "description": "Inject a per-step 'N step(s) remaining' warning so the agent wraps up before hitting Max Steps. Off by default. Independent of the budget mode and Token Budget; applies in any mode, including Cost tracking.",
                 "default_value": False,
             },
         ),
@@ -386,7 +386,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Sets the deadline in seconds for each summarizer call, separate from the model call timeout.",
             field_schema={
                 "field_type": "number",
-                "description": "Timeout for each LLM call that summarizes the conversation. 0 = harness default (300, or the orchestrator's timeout if it sets one). A set value takes precedence over the orchestrator's timeout. The LLM gateway caps priority by timeout: above 600 seconds these calls run at P4 at best, above 1200 at P5, so they can wait longer in the queue.",
+                "description": "Timeout for each LLM call that summarizes the conversation. 0 = harness default (300, or the orchestrator's timeout if it sets one). A set value takes precedence over the orchestrator's timeout.",
                 "default_value": 0,
                 "min_value": 0.0,
                 "max_value": 3600.0,
@@ -531,7 +531,7 @@ DESCRIPTOR_CATALOG = TypeAdapter(
             meaning="Includes the exact offered tool schemas in trajectory output.",
             field_schema={
                 "field_type": "boolean",
-                "description": "Write the exact tool definitions offered to the model (name, description and parameter schema, after Disabled Tools and the text-only image filter) into the trajectory output as output['tool_declarations'], so an export can ship them with the transcript. Off by default: the list can run to tens of KB and every consumer that renders the whole trajectory output (QA tooling, judges) would carry it.",
+                "description": "Write the exact tool definitions offered to the model (name, description and parameter schema, after Disabled Tools and the text-only image filter) into the trajectory output as output['tool_declarations'], so they are recorded with the transcript. Off by default: the list can run to tens of KB and every consumer that renders the whole trajectory output (QA tooling, judges) would carry it.",
                 "default_value": False,
             },
         ),
@@ -823,8 +823,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
             field_schema={
                 "description": "Stream model responses so the HTTP connection stays active. Required "
                 "for long generations: a non-streaming call holds an idle connection "
-                "that the load balancer drops at its 30-minute idle timeout, causing "
-                "502/timeout errors and 3-hour run failures. Leave on unless a "
+                "that an idle-timeout proxy can drop. Leave on unless a "
                 "provider misbehaves on streaming.",
                 "default_value": True,
             },
@@ -876,8 +875,8 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
         "accounting_mode": ParameterOverride(
             field_schema={
                 "description": "Which per-turn $/token budget-warning mechanism is active for this "
-                "run: Default (none), 90/10 Token Accounting (Token Budget below), or "
-                "Full Cost Accounting (real $ cost tracking further below). Mutually "
+                "run: Default (none), Token tracking (Token Budget below), or "
+                "Cost tracking (real $ cost further below). Mutually "
                 "exclusive. Turn Warning Threshold (above) is independent of this "
                 "selector and applies in any mode."
             }
@@ -887,7 +886,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
                 "description": "Total provider-reported prompt+completion tokens the run may spend. "
                 "The agent is told the remaining budget each turn and gets one final "
                 "turn to call the finish tool once it is exhausted. 0 disables "
-                "budgeting. Only used in 90/10 Token Accounting."
+                "budgeting. Only used in Token tracking."
             }
         ),
         "input_cost_per_token": ParameterOverride(),
@@ -899,7 +898,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
                 "description": "Total USD the run may spend. The agent is told the remaining budget "
                 "each turn and gets one final turn to call the finish tool once it is "
                 "exhausted. 0 disables the cap, but cost is still logged. Only used in "
-                "Full Cost Accounting."
+                "Cost tracking."
             }
         ),
         "input_files": ParameterOverride(
@@ -942,8 +941,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
             field_schema={
                 "description": "Stream model responses so the HTTP connection stays active. Required "
                 "for long generations: a non-streaming call holds an idle connection "
-                "that the load balancer drops at its 30-minute idle timeout, causing "
-                "502/timeout errors and 3-hour run failures. Leave on unless a "
+                "that an idle-timeout proxy can drop. Leave on unless a "
                 "provider misbehaves on streaming.",
                 "default_value": True,
             },

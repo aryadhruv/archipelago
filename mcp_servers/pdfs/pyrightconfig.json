@@ -16,10 +16,8 @@
   ],
   "extraPaths": [
     ".",
-    "packages/mcp_auth",
-    "packages/mcp_cache",
-    "packages/mcp_middleware",
-    "packages/mcp_schema"
+    "packages/mcp-shared/packages/mcp_actor",
+    "packages/mcp-shared/packages/mcp_schema"
   ],
   "typeCheckingMode": "basic",
   "pythonVersion": "3.12",

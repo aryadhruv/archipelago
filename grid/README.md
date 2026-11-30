@@ -232,7 +232,7 @@ pass `--start`). The screens: Setup (the grid, preflight, smoke test), Mission
 Control (progress, the task × model board, activity, workers, pause and stop),
 Live Map (tool calls as they happen; focus on one run with its world's files;
 replay a finished run), run detail, Leaderboard and Infra. The UI is plain
-HTML, CSS and JavaScript in `grid/static/`; see its README.
+HTML, CSS and JavaScript in `grid/grid/static/`; see its README.
 
 On a remote machine, forward the port (`ssh -L 7070:127.0.0.1:7070 host`)
 rather than binding to a public address: the API has no authentication.
@@ -259,7 +259,7 @@ Everything under `/api`:
 | GET | `/stream[?run=&kinds=&after=]` | Server-sent events, one JSON event per message |
 
 A new stream starts with the latest 200 events unless `after` is given, and
-a reconnect resumes from `Last-Event-ID`. The fixtures in `grid/static/mock/`
+a reconnect resumes from `Last-Event-ID`. The fixtures in `grid/grid/static/mock/`
 show every response's shape.
 
 Events come from three places, normalized into one shape (`seq, ts, run_id,

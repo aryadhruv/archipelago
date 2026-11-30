@@ -119,7 +119,7 @@ configuration's value and source key.
 `runner.agents.harness_descriptor_registry` populates the core catalog and projects
 saved platform `agent_config_values` into separate descriptor values. Descriptor ids
 are the canonical harness-contract keys (`max_steps`, `wall_clock_timeout_sec`,
-`llm_call_timeout_sec`, `disabled_tools`, `enabled_tools`, `input_files`, ...);
+`llm_call_timeout_sec`, `disabled_tools`, `input_files`, ...);
 saved keys keep their existing ids and project through `legacy_keys`. For example,
 Loop's saved `timeout: 10800` projects to `wall_clock_timeout_sec: 10800`, with
 `timeout` retained as its source key. `RENAMED_DESCRIPTOR_IDS` records the
@@ -127,11 +127,6 @@ pre-contract ids so they stay readable.
 Projection reports unknown keys and conversion issues, copies mutable values, and
 never inserts missing defaults or rewrites saved configuration.
 
-The default-off `harness_descriptors` flag enables two campaign-member read paths:
-`GET /agents/definitions/descriptors` returns the catalog, and
-`GET /agents/{agent_id}/descriptor-values` projects the accessible saved agent's
-configuration. Both return 404 when disabled. The existing definitions endpoint,
-forms, persistence, and agent execution remain unchanged in either flag state.
 Schema and runtime defaults are metadata; applying them to runs is deferred.
 
 ## Local Development
@@ -197,7 +192,7 @@ The agent runner requires several configuration files. Here's how to create them
 
 Available agent IDs:
 - `loop_agent` - Basic tool-calling loop
-- `toolbelt_agent` - Dynamic tool selection
+- `react_toolbelt_agent` - Dynamic tool selection
 - `singleshot_agent` - Single LLM call (no tools)
 
 **3. Run the agent:**
@@ -290,5 +285,3 @@ logger.bind(message_type="final_answer").info(answer)
 ```
 
 This is used to denote the final response to display to end users.
-
-A test in `tests/test_final_answer_log.py` enforces this requirement for all registered agents.

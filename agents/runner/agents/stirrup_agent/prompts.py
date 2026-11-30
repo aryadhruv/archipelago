@@ -77,8 +77,7 @@ def render_base_system_prompt(
     `_build_initial_messages` before the turn loop starts, so none of those are
     caught — the whole trajectory would die as an unhandled error, and because
     that is retryable it would burn the same budget again. Under a batch that is
-    every trajectory in the world. Same reasoning, and same fix, as
-    `scripted_turns_agent.render_staged_files_notice`.
+    every trajectory in the world.
 
     A literal replacement of the one supported token cannot raise, and it lets
     braces mean what an author writing a JSON example intends: themselves.
@@ -182,7 +181,7 @@ def build_system_prompt(
             files_section += f"\n- {file_path}"
         parts.append(files_section)
 
-    # 4. Custom system prompt (if provided)
+    # Custom system prompt (if provided)
     if custom_system_prompt:
         parts.append(
             f"\n\nFollow these instructions from the User:\n{custom_system_prompt}"

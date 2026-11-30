@@ -99,7 +99,3 @@ uv pip compile runner/evals/db_code_verifier/requirements.in \
   --exclude-newer 2026-09-07 --generate-hashes \
   -o runner/evals/db_code_verifier/requirements.txt
 ```
-
-The standalone tests use real SQLite ZIPs and the actual privileged subprocess.
-Run `pytest tests/test_db_code_verifier_standalone.py` in the privileged worker.
-Non-root test runs explicitly skip the privilege-dependent cases.

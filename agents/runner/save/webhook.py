@@ -58,7 +58,7 @@ async def report_trajectory_result(
             if disabled or the capture failed); registered against
             `service_state/<state_dir>`. `total_bytes` rides as a decimal STRING
             because the capture dict is uniformly str-valued like the one above;
-            the server's `DatadirImageReport` coerces it.
+            the server coerces it.
         env_image_layer_s3_uri: S3 URI of the captured rootfs layer (None if
             capture is disabled or failed); triggers the env image build
     """

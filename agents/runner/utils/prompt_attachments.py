@@ -14,8 +14,7 @@ different harnesses. An attachment one harness forwards and the other silently
 drops would make the pair incomparable for reasons that have nothing to do
 with the skill under test.
 
-Two block shapes arrive from the platform's message conversion
-(``models/msg_representations.py``):
+Two block shapes arrive from the platform's message conversion:
 
 * ``{"type": "file", "file": {...}}`` — every non-image attachment. Carries its
   bytes inline; the server has already resolved S3 to base64.

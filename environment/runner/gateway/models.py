@@ -11,8 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from runner.coordinator.config.models import CoordinatorConfig
 
-# Duplicated from the platform's task schema (this module is vendored into delivered worlds
-# and can't import across packages): tool names/aliases must stay routable
+# Duplicated from the platform's task schema (this module can't import across
+# packages): tool names/aliases must stay routable
 # through fastmcp and safe as .apps_data path segments.
 TOOL_ALIAS_NAME_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 

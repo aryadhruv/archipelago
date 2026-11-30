@@ -231,8 +231,8 @@ async def evaluate_verifier(
 
 
 # Distinguishes a raise from a verifier that reports ERROR itself. Scoring
-# methods like `swe_atlas_all_pass` exclude ERROR rows and score what is left,
-# which would let a crashed criterion shrink the denominator.
+# methods that exclude ERROR rows score what is left, which would let a
+# crashed criterion shrink the denominator.
 _CRASHED = "verifier_crashed"
 
 
@@ -324,7 +324,7 @@ async def settle_level(
         settled = list(await asyncio.gather(*tasks, return_exceptions=True))
     # gather(return_exceptions=True) hands back BaseException too, and a row
     # below is a scored verdict. A mount that cannot run a tool has to stop the
-    # whole grade for the lane, not finish as one ERROR row among many.
+    # whole grade, not finish as one ERROR row among many.
     for outcome in settled:
         if isinstance(outcome, StagedToolsError):
             raise outcome
@@ -382,9 +382,8 @@ async def main(
     )
     _ = vertex_flex_ctx.set(grading_settings.vertex_flex_enabled)
     start_vertex_cache_registry(bool(grading_settings.vertex_prompt_cache_ttl))
-    # Before anything grades, and here because both paths reach it. The lane
-    # sets no prefix so this is a no-op there, and an inline grade runs this
-    # module off the mount and cannot import the deploy entrypoint.
+    # Before anything grades, and here because both paths reach it. The hosted
+    # path sets no prefix so this is a no-op there.
     verify_staged_tools()
 
     # Per-run ids stay out of metric tags; logs and traces carry them.
@@ -560,7 +559,7 @@ async def main(
             # that verifier alone: `return_exceptions=True` keeps its siblings'
             # results, which the scoring layer already knows how to refuse to
             # score. One verifier pointing at a deleted eval config used to
-            # discard a whole run's work, 43 results at a time.
+            # discard a whole run's work.
             for level_idx, level_verifiers in enumerate(levels):
                 runnable_level: list[Verifier] = []
                 for verifier in level_verifiers:
@@ -615,8 +614,7 @@ async def main(
             # Exclude skipped (no-transcript) verifiers from scoring so their
             # NEUTRAL 0.0 results don't deflate the score (kept in
             # verifier_results_list so they still surface in judge_grades).
-            # Single-sourced with the filtered-recompute path
-            # (the deploy entrypoint's run_scoring) — see
+            # Single-sourced with the filtered-recompute path — see
             # exclude_skipped_from_scoring in runner/skip_rules.py for the full
             # rationale, including the gate/critical-value semantics.
             scored_results, scored_verifiers = exclude_skipped_from_scoring(
@@ -700,8 +698,8 @@ async def main(
             )
 
             # Persist whatever verdicts WERE collected before the failure.
-            # Previously this was reset to [], so a scoring failure (e.g. 2 of
-            # 62 judges erroring) silently dropped all 60 successful verdicts
+            # Previously this was reset to [], so a scoring failure (e.g. a few
+            # judges erroring) silently dropped every successful verdict
             # and the UI showed every criterion as "Pending" forever, with no
             # visible reason. Keeping the partial results lets the UI render
             # per-criterion verdicts (including the errored ones, which carry
@@ -759,7 +757,7 @@ if __name__ == "__main__":
         type=str,
         help=(
             "Path to the authored tasks/ overlay zip. Merged over --initial-snapshot "
-            "to form the diff baseline, which is what the lane downloads as one piece."
+            "to form the diff baseline."
         ),
     )
     parser.add_argument(
@@ -794,7 +792,7 @@ if __name__ == "__main__":
     parser.add_argument("--account-id", type=str, default="")
     parser.add_argument("--actor-user-id", type=str, default="")
     parser.add_argument("--trajectory-batch-id", type=str, default="")
-    # Sent by a caller with no trajectory for the lane's own source to read.
+    # Sent by a caller with no trajectory for the runner to read them from.
     parser.add_argument("--campaign-id", type=str, default="")
     parser.add_argument("--task-id", type=str, default="")
     parser.add_argument("--world-id", type=str, default="")
@@ -888,7 +886,7 @@ if __name__ == "__main__":
         _ = synth_spend_purpose_ctx.set(args.spend_purpose)
     # Env, not flags, for the same reason as ROOT_PIPELINE_RUN_ID above.
     adopt_inline_gateway_routing(os.environ)
-    # The gateway's X-Work-Unit, keyed the way `grading_entrypoint` keys it.
+    # The gateway work-unit header, keyed the way `grading_entrypoint` keys it.
     work_unit = args.trajectory_batch_id or (
         f"{args.campaign_id}~{args.world_id}"
         if args.campaign_id and args.world_id
@@ -897,7 +895,7 @@ if __name__ == "__main__":
     if work_unit:
         _ = work_unit_ctx.set(work_unit)
     # Read off grading_settings and not a flag, so it has the one source the
-    # lane reads.
+    # hosted path reads.
     _ = budget_enabled_ctx.set(bool(grading_settings.budget_metering_enabled))
     # The rate card the meter prices against. Without it `_model_rates` falls
     # back to generic rates and the budget halts early or overspends.

@@ -18,9 +18,8 @@ gateway_routing_enabled_ctx: ContextVar[bool | None] = ContextVar(
     "gateway_routing_enabled", default=None
 )
 
-# Our read timeout must outwait the gateway's own clocks (edge deadline T+45,
-# plus queue wait) or we never receive its error. Duplicated from the server's
-# LLM client: separate Modal image, cannot import it.
+# Our read timeout must outwait the gateway's own deadline plus queue wait,
+# or we never receive its error.
 GATEWAY_CLIENT_RESPONSE_BUFFER_S = 60
 
 # Smaller on the direct path: no gateway queue wait to absorb, just a hop.
@@ -30,9 +29,7 @@ DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S = 30
 # entrypoint from `AgentConfigResponse.resolved_priority`. Read by
 # `Settings.resolve_priority` so the worker doesn't need to mirror the
 # server-side workload → priority dict (the server is the single source of
-# truth). Server also runs
-# the LLM_GATEWAY_PRIORITY_OVERRIDE server-side flag check, so the int
-# threaded here already reflects any active override. Defaults to None,
+# truth) and already reflects any server-side override. Defaults to None,
 # which the resolver treats as P3 (middle) — matches the previous
 # "unknown workload" behavior when an older server omits the field.
 priority_ctx: ContextVar[int | None] = ContextVar(
@@ -40,10 +37,9 @@ priority_ctx: ContextVar[int | None] = ContextVar(
     default=None,
 )
 
-# Backend-threaded per-unit-of-work id for the LLM Gateway queue monitor.
-# Set once per run from the trajectory batch id (`batch_…`) and
-# emitted as X-Work-Unit so the gateway's per-unit Redis counters — and the
-# queue-monitor hover card — attribute this run's calls to its batch. Defined
+# Backend-threaded per-unit-of-work id for gateway metrics. Set once per run
+# from the trajectory batch id and emitted as X-Work-Unit (observability-only)
+# so the gateway attributes this run's calls to its batch. Defined
 # here (not in `decorators`) to match `priority_ctx` and avoid the
 # decorators→metrics→settings import cycle. None → header omitted.
 work_unit_ctx: ContextVar[str | None] = ContextVar(
@@ -97,11 +93,8 @@ class Settings(BaseSettings):
     # PLATFORM_API + PLATFORM_API_KEY when enabled).
     API_LOGGING: bool = False
 
-    # Dual-write trajectory logs to S3; peer of API_LOGGING. Gates BOTH the
-    # s3_log_sink registration (logging/main.py) AND the register()/finalize() wiring
-    # (deploy entrypoint), so the two can't diverge — no empty manifest is ever sealed when off.
-    # Independent of the server-side TRAJECTORY_LOGS_S3_WRITE flag, which controls
-    # per-campaign policy minting; both must be on to actually write.
+    # Dual-write trajectory logs to S3; peer of API_LOGGING. Gates both the
+    # s3_log_sink registration and the register()/finalize() wiring.
     S3_LOGGING: bool = False
 
     # Redis logging
@@ -143,7 +136,7 @@ class Settings(BaseSettings):
              deployment can route. LOCAL short-circuits to False.
           2. ``LLM_GATEWAY_API_BASE`` and ``LLM_GATEWAY_API_KEY`` are set.
           3. ``LLM_GATEWAY_API_BASE`` starts with ``https://`` — rejects
-             plaintext + placeholder shapes seen in telemetry.
+             plaintext and placeholder values.
           4. ``gateway_routing_enabled_ctx.get() is True`` — backend-resolved
              server-side flag decision for this trajectory's
              (orchestrator_model, workload) tuple. ``None`` (older server)
@@ -196,12 +189,12 @@ class Settings(BaseSettings):
 
         X-Priority resolution order:
           1. Explicit `priority` kwarg (0..5) — caller override wins locally
-          2. Backend-threaded `priority_ctx` value (already includes the
-             LLM_GATEWAY_PRIORITY_OVERRIDE server-side flag)
+          2. Backend-threaded `priority_ctx` value (already includes any
+             server-side override)
           3. Default P3 (middle — older server / unset ctx)
 
         `workload` is forwarded as the observability-only `X-Workload` header so
-        the queue monitor can break gateway traffic down by workload class; it
+        gateway traffic can be broken down by workload class; it
         is NOT used for priority resolution — the server did that at dispatch
         time (threaded via `priority_ctx`).
         """
@@ -227,24 +220,16 @@ class Settings(BaseSettings):
                     "X-Fairness-Key",
                     f"{workload}_{campaign_id}" if workload else campaign_id,
                 )
-            # Queue-monitor breakdown: X-Workload lets the monitor
-            # group traffic by workload class; without it Modal-worker calls
-            # (trajectory / grading, batch + single) render as "unknown".
-            # Observability-only — scheduling is driven solely by X-Priority,
-            # which already encodes the workload.
+            # Observability-only workload class; scheduling is driven solely by
+            # X-Priority, which already encodes the workload.
             if workload:
                 hdrs.setdefault("X-Workload", workload)
-            # Queue-monitor per-unit breakdown: X-Work-Unit keys the
-            # gateway's per-unit Redis counters by the trajectory batch id, which
-            # the queue-monitor BE resolves to the batch name. Observability-only
-            # — the gateway drops a malformed/oversized value — so forward as-is.
+            # Per-batch breakdown, observability-only; the gateway drops a
+            # malformed/oversized value, so forward as-is.
             work_unit = work_unit_ctx.get()
             if work_unit:
                 hdrs.setdefault("X-Work-Unit", work_unit)
-            # Diagnostics: single-task runs are reaching the gateway
-            # with no X-Work-Unit. Log the resolved value (None means the ctx
-            # was never set at the worker entrypoint) to pinpoint the gap.
-            logger.debug(f"queue_monitor X-Work-Unit resolved={work_unit}")
+            logger.debug(f"gateway X-Work-Unit resolved={work_unit}")
             # Caller-supplied gateway timeout T. Read T
             # BEFORE widening our own deadline — the header must stay at T.
             call_timeout = kwargs.get("timeout")

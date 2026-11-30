@@ -132,8 +132,7 @@ llm_idle_credit_ctx: ContextVar[LLMIdleCreditAccumulator | None] = ContextVar(
 def _chat_delta_has_output(chunk: Any) -> bool:
     """True when a streamed chat-completion chunk carries real output.
 
-    Copied from the mini-swe-agent TTFT credit reference; keep the two rules in
-    sync. litellm emits a role-only opener chunk that carries no output; latching
+    litellm emits a role-only opener chunk that carries no output; latching
     TTFT on it would put idle at ~0 and charge real queue+prefill to the wall.
     """
     choices = getattr(chunk, "choices", None)
@@ -154,9 +153,7 @@ def _chat_delta_has_output(chunk: Any) -> bool:
 def _responses_event_has_output(event: Any) -> bool:
     """True when a Responses-API stream event carries real output.
 
-    Copied from the same reference,
-    ``in_container_wait_credit_model.py::_response_event_has_output``; keep in
-    sync. A text/reasoning/tool-argument delta, or the first output item being
+    A text/reasoning/tool-argument delta, or the first output item being
     added (reasoning or function_call), is the first sign of output.
     """
     event_type = getattr(event, "type", "")
@@ -211,8 +208,7 @@ def _classify_llm_error(exc: BaseException) -> str:
     ``APIConnectionError`` with a synthetic 500 and ``Timeout`` with 408, and
     ``ContentPolicyViolationError`` subclasses ``BadRequestError`` (400); a
     status-first lookup would misclassify all three. Everything else keys off
-    the real HTTP status code. Mirrors the server-side classifier so the server and
-    these runners share one taxonomy.
+    the real HTTP status code.
     """
     if isinstance(exc, Timeout):
         return "timeout"
@@ -237,12 +233,9 @@ def _emit_llm_latency_baseline(
     ok: bool,
     error_type: str | None,
 ) -> None:
-    """Emit the cross-repo ``llm.request.latency_seconds`` distribution.
+    """Emit the ``llm.request.latency_seconds`` distribution for trajectory LLM calls.
 
-    Same metric + tag schema as the server-side emit, so one DD dashboard
-    covers the server + these runners; here it captures trajectory traffic that
-    never flows through the server's ``call_llm``. ``priority``/``path`` are resolved for
-    BOTH gateway and litellm routes (the value is computed even though
+    ``priority``/``path`` are resolved for BOTH gateway and litellm routes (the value is computed even though
     X-Priority only goes on the wire for the gateway). ``env``/``service`` are
     supplied by ``metrics.BASE_TAGS`` (do not duplicate them). Fire-and-forget
     and defensive: instrumentation must never break a real LLM call.
@@ -252,8 +245,8 @@ def _emit_llm_latency_baseline(
         path = "gateway" if settings.is_gateway_routed() else "litellm"
         # Emitted per attempt (the @with_retry wrapper re-invokes the call), so
         # each real round-trip is a sample. `is_retry` lets consumers recover
-        # per-logical-call views: count(is_retry:false) == logical calls (parity
-        # with the server's once-per-call emit), while the full set is per-request.
+        # per-logical-call views: count(is_retry:false) == logical calls, while
+        # the full set is per-request.
         is_retry = llm_attempt_ctx.get() > 1
         distribution(
             "llm.request.latency_seconds",
@@ -566,9 +559,7 @@ def _is_fireworks_model(model: str) -> bool:
     LiteLLM's ``fireworks_ai`` provider declares ``tool_choice`` unsupported and
     400s the whole request before it ever reaches Fireworks — for *any*
     ``tool_choice`` value, ``"auto"`` included. So we must strip the key here
-    rather than downgrade it. Deliberately does not touch Vercel-primary
-    aliases (``alibaba/*``, ``zai/*``) whose primary lane *does* accept
-    ``tool_choice`` and whose Fireworks fallback lane already drops it.
+    rather than downgrade it. Matches only the ``fireworks`` prefix.
     """
     return model.lower().startswith(_FIREWORKS_MODEL_PREFIX)
 
@@ -595,7 +586,7 @@ def is_gemini_model(model: str) -> bool:
     """Whether ``model`` routes to Google's Gemini API.
 
     Matched on the *provider segments* rather than a prefix: model strings
-    can carry an account/lane prefix (``<lane>/vertex_ai/gemini-3.5-flash``),
+    can carry a route prefix (``<route>/vertex_ai/gemini-3.5-flash``),
     so ``startswith("vertex_ai/")`` misses real routes.
     Same reasoning — and the same ``split("/")[:-1]`` shape — as
     ``resolve_remote_image_fetch_cap``.
@@ -746,9 +737,7 @@ def _with_cached_last_message(
     ``LitellmOutputMessage(role="tool", ...)`` — a pydantic
     ``litellm.types.utils.Message``, not a dict — so once a trajectory has
     made its first tool call, the last message is a ``Message`` instance
-    for the rest of the run. (Exceptions exist: e.g. ``afm_agent`` calls
-    ``msg.model_dump()`` on every message before storing it, so its history
-    is dicts throughout and it was already hitting the dict branch below.)
+    for the rest of the run.
     ``Message`` allows extra fields (``model_config = {"extra": "allow"}``)
     and every ``anthropic_messages_pt`` code path reads ``cache_control`` via
     ``.get()``, which ``Message`` supports identically to a dict, so
@@ -814,7 +803,7 @@ def mark_last_message_cacheable(
 
     ``generate_response`` always marks whatever is literally the last message
     in what it's given. If that's a transient suffix that's different on
-    every call (as with `web_research_agent`'s execution-status message), the
+    every call (e.g. a per-turn status message), the
     marker lands on content that never recurs, so the cache write is wasted
     and nothing before it is ever read back — the rolling breakpoint silently
     stops extending past that point for the rest of the trajectory, even
@@ -855,7 +844,7 @@ def transient_suffix_message(model: str, content: str) -> LitellmAnyMessage:
 
     GPT-5.6+ writes the cache at the latest eligible message and does not count a
     trailing developer message, so the ping goes as ``developer`` there; as ``user``
-    it got 0.2-5.5% cached against 83-96% elsewhere. Other models keep ``user``.
+    the cache rarely hits. Other models keep ``user``.
     """
     if _uses_latest_message_cache_breakpoint(model):
         message: LitellmAnyMessage = {"role": "developer", "content": content}
@@ -1369,7 +1358,7 @@ def _is_non_retriable_bad_request(e: Exception) -> bool:
         # Unterminated string starting at: line 1 column 9 (char 8)".
         "unterminated string starting at",
         "failed to parse tool call arguments",
-        # Lane can't accept the prompt's file block; the attachment replays on
+        # Route can't accept the prompt's file block; the attachment replays on
         # every retry so it never clears.
         "does not support file content blocks",
     ]
@@ -1386,11 +1375,6 @@ def _should_skip_retry(e: Exception) -> bool:
     )
 
 
-# Conservative default per-token rates, used only when litellm can't price the model.
-# Without this the estimate would be $0 and the guardrail would silently stop
-# enforcing; a premium-tier default over-estimates cheap models — the safe direction
-# for a spend cap. (Accurate per-model rates via the orchestrator rate card are a
-# follow-up.)
 # One-shot guard so a disabled meter is reported once per process, not per call.
 _meter_unavailable_logged = False
 
@@ -1402,7 +1386,7 @@ def _warn_once_if_meter_unavailable(budget_unit: str) -> None:
     call: `runner/utils/redis.py` leaves ``redis_client`` as None unless all four of
     REDIS_HOST/PORT/USER/PASSWORD are set, and the import here swallows
     ImportError/ValueError. Failing open is deliberate for tests and offline runs, but
-    in a metered prod container it means the guardrail does not exist for this
+    in a metered run it means the guardrail does not exist for this
     trajectory and nothing anywhere says so. Behaviour is unchanged — this only makes
     it visible.
     """
@@ -1416,6 +1400,11 @@ def _warn_once_if_meter_unavailable(budget_unit: str) -> None:
     )
 
 
+# Conservative default per-token rates, used only when litellm can't price the model.
+# Without this the estimate would be $0 and the guardrail would silently stop
+# enforcing; a premium-tier default over-estimates cheap models — the safe direction
+# for a spend cap. (Accurate per-model rates via the orchestrator rate card are a
+# follow-up.)
 _DEFAULT_INPUT_RATE = 1e-5
 _DEFAULT_OUTPUT_RATE = 3e-5
 
@@ -1425,7 +1414,7 @@ def _model_rates(
 ) -> tuple[float, float, int]:
     """(input_$/tok, output_$/tok, default_max_output_tokens) for `model`.
 
-    The server-threaded rate card (model_rates_ctx) wins — exact even when this
+    The rate card in model_rates_ctx wins — exact even when this
     image's litellm doesn't know the model; the container's litellm table is the
     fallback; a conservative non-zero default is last so the guardrail keeps
     enforcing. `rate_overrides` (caller-supplied, e.g. a per-run config value)
@@ -1589,7 +1578,7 @@ async def _budget_gate(
         )
         # Redis lost this unit's keys, so the gate below would read "no cap" as
         # "unenforced" and admit everything. Ask the server to rebuild from the durable
-        # mirror — lock-deduped across the fan-out, so hundreds of workers produce one
+        # mirror — lock-deduped across the fan-out, so many workers produce one
         # request. Never blocks and never raises: THIS call proceeds ungated (the pre-call
         # gate's inherent one-call exposure) and the NEXT one is gated again.
         await budget_meter.hydrate_if_stale(
@@ -1719,9 +1708,8 @@ def cas_spend_headers_for_tool(
 
     A CLI harness bills through the gateway on its own connection, so its spend
     is attributed by what the app puts on the wire, not by this process's
-    ledger. None means this build cannot be tagged: a platform version pins a
-    service commit that never ages out, and a pre-``extra_headers`` pin with
-    ``extra="forbid"`` 400s the whole trajectory on an unknown key.
+    ledger. None means this build cannot accept extra headers; sending them
+    would fail the request.
     """
     if not tool_accepts_extra_headers(tool):
         return None
@@ -1866,7 +1854,7 @@ async def generate_response(
     #      AFTER the strip runs (litellm_logging.py:5249-5272). This is what
     #      actually makes tags flow today.
     # Docs: https://docs.litellm.ai/docs/proxy/cost_tracking
-    # Route via the LLM Gateway (DEV only) or LiteLLM proxy + ship
+    # Route via the LLM Gateway (when enabled) or LiteLLM proxy + ship
     # spend-attribution tags through extra_headers. Tags via headers bypass
     # litellm 1.83.10's default-deny strip via the proxy's
     # `extra_spend_tag_headers` allowlist; the gateway forwards them.
@@ -2111,7 +2099,7 @@ async def call_responses_api(
     _merge_extra_body(kwargs, extra_body)
 
     # --- batch-spend guardrail: same reserve→reconcile as generate_response, so
-    # Responses-API spend (web_research etc.) is metered too. ---
+    # Responses-API spend is metered too. ---
     budget_unit, budget_call_id, budget_est = await _budget_gate(
         model, messages, kwargs
     )

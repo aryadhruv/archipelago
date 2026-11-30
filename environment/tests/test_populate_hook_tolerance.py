@@ -242,7 +242,7 @@ class TestIdentityClassification:
         """The sandbox's carrier is not what any hook ran as.
 
         The sandbox is handed the persona under `PLATFORM_ENV__…` and
-        `start.sh` copies it onto the app-facing name only inside each SERVICE
+        the image entrypoint copies it onto the app-facing name only inside each SERVICE
         subshell — never for a hook. So a hook that did not get the app-facing
         name ran as nobody, and reading the carrier here would attribute the
         rejection to a person this hook never acted as.

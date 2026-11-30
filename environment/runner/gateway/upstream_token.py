@@ -1,4 +1,4 @@
-"""Per-boot secret start.sh mints and the gateway sends to each upstream MCP app.
+"""Per-boot secret the image entrypoint mints and the gateway sends to each upstream MCP app.
 
 It keeps a non-root model on the app's loopback off tools the gateway withholds. Never log it.
 """

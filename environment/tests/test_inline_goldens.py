@@ -1,6 +1,4 @@
 """Inline goldens contract, env runner half. Every golden-reading eval depends on it.
-
-Read `.agents/rules/inline-grading-goldens.md` before changing or deleting a test here.
 """
 
 from __future__ import annotations

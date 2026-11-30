@@ -4,8 +4,8 @@ A task snapshot overlays its world snapshot, and the overlay is additive: it can
 add a file or replace one by name, never remove one. Subtraction closes that with
 marker files carried inside the task snapshot:
 
-    filesystem/reports/q3.pdf.rls_removed   removes filesystem/reports/q3.pdf
-    filesystem/reports/.rls_removed         removes filesystem/reports/ entirely
+    filesystem/reports/q3.pdf.removed   removes filesystem/reports/q3.pdf
+    filesystem/reports/.removed         removes filesystem/reports/ entirely
 
 Overlaying leaves the marker AND its target both on disk, because their names
 differ. Resolving that pair is what this module does, and it runs as a STEP OF
@@ -63,11 +63,9 @@ nowhere, and the removal reads as the agent's. It stays open because it is not
 reachable by authoring: the task file editor writes markers into a task snapshot
 alone, and no surface puts one into a world.
 
-The route usually raised against that — a playground promoted back to a world —
-DOES NOT EXIST. A playground's only promote target is its own task
-(the platform's snapshot-promotion step), and ``apply-to-world`` belongs to pipeline runs,
-copying a run's snapshot rather than a playground's. Nothing writes a ``worlds/``
-prefix from a ``playgrounds/`` one.
+The route usually raised against that — a sandbox promoted back to a world —
+DOES NOT EXIST: a sandbox snapshot is only ever promoted to its own task, so
+nothing writes a ``worlds/`` prefix from a sandbox snapshot.
 
 ONE REAL ROUTE DOES EXIST, and it is a remix rather than an upload:
 ``task_spawn_world`` copies ``tasks/{task_data_id}/`` straight into a new world
@@ -93,8 +91,8 @@ from typing import NamedTuple
 from loguru import logger
 
 #: Suffix marking a sibling path for removal. Also the whole filename of a
-#: directory marker, so ``<dir>/.rls_removed`` removes ``<dir>``.
-SUBTRACTION_MARKER = ".rls_removed"
+#: directory marker, so ``<dir>/.removed`` removes ``<dir>``.
+SUBTRACTION_MARKER = ".removed"
 
 #: Characters that disqualify a marker. A control character is legal in a
 #: filename, so the server-side parser refuses these to keep its exclusion set
@@ -125,12 +123,12 @@ def marker_target(marker: Path, root: Path) -> Path | None:
         return None
 
     if marker.name == SUBTRACTION_MARKER:
-        # `<dir>/.rls_removed` — the marker names its own parent directory.
+        # `<dir>/.removed` — the marker names its own parent directory.
         target = marker.parent
     else:
-        # `<file>.rls_removed` — the marker names its sibling. Vet the stripped
-        # NAME before building a path from it: `foo/..rls_removed` strips to `.`
-        # and `foo/...rls_removed` to `..`, and `Path.with_name` raises on those
+        # `<file>.removed` — the marker names its sibling. Vet the stripped
+        # NAME before building a path from it: `foo/..removed` strips to `.`
+        # and `foo/...removed` to `..`, and `Path.with_name` raises on those
         # rather than producing something to reject downstream.
         stripped = marker.name[: -len(SUBTRACTION_MARKER)]
         if stripped in ("", ".", ".."):
@@ -142,7 +140,7 @@ def marker_target(marker: Path, root: Path) -> Path | None:
     # Environments toggle is for and far too blunt to trigger from a filename.
     if target == root or root not in target.parents:
         return None
-    # Refuses `foo/..rls_removed` (target `foo/.`) and `foo/...rls_removed`
+    # Refuses `foo/..removed` (target `foo/.`) and `foo/...removed`
     # (target `foo/..`), both of which name something other than a sibling.
     if target.name in (".", ".."):
         return None

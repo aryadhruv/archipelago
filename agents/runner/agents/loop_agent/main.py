@@ -910,7 +910,7 @@ class LoopAgent(NoToolCallsTurnMixin):
                 "calls": self._idle_credit_calls,
             }
         # A budget-limited attempt is graded (COMPLETED) but did not finish, so
-        # carry the markers (same names as the Stirrup agent and Harbor path).
+        # carry the markers (same names as the Stirrup agent).
         output = (
             {
                 "finish_reason": None,

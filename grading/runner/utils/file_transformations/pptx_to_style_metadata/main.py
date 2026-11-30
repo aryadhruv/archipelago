@@ -470,8 +470,7 @@ def pptx_to_style_metadata(
         file_bytes: Raw .pptx bytes.
         file_name: Filename, included in the output for context.
         include_grouped_shapes: Descend into group shapes. Defaults off because
-            two pre-existing evals (pptx_style_verifier and
-            pptx_style_verifier) json.dumps this dict wholesale, and
+            pptx_style_verifier json.dumps this dict wholesale, and
             adding a slide's group children plus the group shapes themselves
             changes any criterion that counts shapes — a 3-shape slide becomes
             5. Only the generic multi-representation judge opts in, where the
@@ -558,8 +557,8 @@ def pptx_to_style_metadata(
 # The dict above is consumed directly by pptx_style_verifier, which json.dumps
 # it wholesale. That verifier grades one deck per call, so size doesn't matter
 # there. The generic judge is different: its style metadata shares a capped
-# token budget with everything else in the prompt, and on a spreadsheet an
-# unbounded dump cost 45MB and lost 7 of 8 sheets to truncation. So this emits
+# token budget with everything else in the prompt, and an unbounded dump
+# can lose most of a workbook to truncation. So this emits
 # a compact per-slide style summary instead — runs collapsed by identical
 # style, which is what font/size/colour criteria actually need.
 

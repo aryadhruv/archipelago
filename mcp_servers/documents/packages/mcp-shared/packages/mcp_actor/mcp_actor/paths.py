@@ -158,7 +158,7 @@ def _dealias_root_prefix(raw_path: str, root_path: Path) -> str:
     """Rewrite an absolute path that ALIASES the root into its virtual form.
 
     The prefix loop below strips the root, but only recognizes two spellings of
-    it: the root string and its ``.resolve()``. Delivered worlds expose the same
+    it: the root string and its ``.resolve()``. Some worlds expose the same
     directory under a THIRD name -- ``/app/files`` is a symlink to
     ``/filesystem`` (the ``APP_FS_ROOT``) -- and the task prompt names that
     alias, so an agent following the prompt sends ``/app/files/report.docx``.

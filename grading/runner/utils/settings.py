@@ -9,8 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Backend-resolved LLM Gateway routing decision for this grading run's
 # judge-model + workload tuple. Set at the worker entrypoint from the
-# grading-config response. Read by `Settings.is_gateway_routed` so the
-# worker doesn't need PostHog connectivity. Defaults to None which the
+# grading-config response. Read by `Settings.is_gateway_routed`. Defaults to None which the
 # gate treats as False (fail-closed) — keeps traffic on LiteLLM when an
 # older server omits the field. Lives in this module (not decorators.py)
 # because decorators imports from metrics which imports from settings —
@@ -19,9 +18,7 @@ gateway_routing_enabled_ctx: ContextVar[bool | None] = ContextVar(
     "gateway_routing_enabled", default=None
 )
 
-# Our read timeout must outwait the gateway's own clocks (edge deadline T+45,
-# plus queue wait) or we never receive its error. Duplicated from the platform
-# server: separate Modal image, cannot import it.
+# Read timeout must outwait the gateway's own deadline plus queue wait.
 GATEWAY_CLIENT_RESPONSE_BUFFER_S = 60
 
 # Smaller on the direct path: no gateway queue wait to absorb, just a hop.
@@ -31,8 +28,7 @@ DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S = 30
 # entrypoint from `GradingConfig.resolved_priority` (or the validation-config
 # response). Read by `Settings.priority_for_workload` / `apply_llm_target`.
 # Single source of truth for the workload dict lives on the backend (consumed by
-# `resolve_priority`, which also folds in the LLM_GATEWAY_PRIORITY_OVERRIDE
-# PostHog emergency-lane check). Defaults to None, which the resolver treats
+# `resolve_priority`, which also applies any server-side override). Defaults to None, which the resolver treats
 # as P3 (middle) — matches the previous "unknown workload" behavior when an
 # older server omits the field.
 priority_ctx: ContextVar[int | None] = ContextVar(
@@ -40,11 +36,8 @@ priority_ctx: ContextVar[int | None] = ContextVar(
     default=None,
 )
 
-# Backend-threaded per-unit-of-work id for the LLM Gateway queue monitor.
-# Set once per grading run from the trajectory batch id (`batch_…`),
-# else `{campaign_id}~{world_id}`, and emitted as X-Work-Unit so the gateway's
-# per-unit Redis counters — and the queue-monitor hover card — attribute this
-# run's calls. Defined here (not in `decorators`) to match `priority_ctx`.
+# Backend-threaded per-unit-of-work id, emitted as an observability-only
+# header for per-batch gateway metrics. Defined here (not in `decorators`) to match `priority_ctx`.
 # None → header omitted.
 work_unit_ctx: ContextVar[str | None] = ContextVar(
     "llm_work_unit",
@@ -137,8 +130,8 @@ class Settings(BaseSettings):
 
     # Upstream LLM gateway (priority queue + backend abstraction in front of
     # the LiteLLM proxy). Active in DEV and PROD when secrets are present —
-    # see is_gateway_routed. The backend resolves the per-(model, workload)
-    # PostHog rule and threads the decision via gateway_routing_enabled_ctx.
+    # see is_gateway_routed. The backend resolves routing per (model, workload)
+    # and threads the decision via gateway_routing_enabled_ctx.
     LLM_GATEWAY_API_BASE: str | None = None
     LLM_GATEWAY_API_KEY: str | None = None
 
@@ -153,13 +146,12 @@ class Settings(BaseSettings):
              deployment can route. LOCAL short-circuits to False.
           2. ``LLM_GATEWAY_API_BASE`` and ``LLM_GATEWAY_API_KEY`` are set.
           3. ``LLM_GATEWAY_API_BASE`` starts with ``https://`` — rejects
-             plaintext + placeholder shapes seen in telemetry.
+             plaintext and placeholder values.
           4. ``gateway_routing_enabled_ctx.get() is True`` — backend-resolved
-             PostHog decision for this grading run's
+             decision for this grading run's
              (judge_model, workload) tuple. ``None`` (older server) or
              ``False`` (kill switch on) both fall through to LiteLLM.
 
-        Mirrors the platform backend's gateway gate — keep both in lockstep.
         """
         if self.ENV not in (Environment.DEV, Environment.PROD):
             return False
@@ -172,7 +164,7 @@ class Settings(BaseSettings):
     def priority_for_workload(self, workload: str | None) -> int:
         """Resolve the X-Priority bucket (0..5) applied to gateway-bound calls.
 
-        The backend runs the full resolution (PostHog override → workload
+        The backend runs the full resolution (server-side override → workload
         dict → default P3) once per dispatch and threads the int here via
         `priority_ctx`. `workload` is retained in the signature for call-site
         parity with the metric tags but is not used for lookup — the dict
@@ -206,12 +198,12 @@ class Settings(BaseSettings):
 
         X-Priority resolution order:
           1. Explicit `priority` kwarg (0..5) — caller override wins locally
-          2. Backend-threaded `priority_ctx` value (already includes PostHog
-             LLM_GATEWAY_PRIORITY_OVERRIDE emergency-lane resolution)
+          2. Backend-threaded `priority_ctx` value (already includes any
+             server-side priority override)
           3. Default P3 (middle — older server / unset ctx)
 
         `workload` is forwarded as the observability-only `X-Workload` header so
-        the queue monitor can break gateway traffic down by workload class; it
+        gateway metrics can be broken down by workload class; it
         is NOT used for priority resolution — the server did that at dispatch
         time (threaded via `priority_ctx`).
         """
@@ -232,29 +224,26 @@ class Settings(BaseSettings):
             hdrs.setdefault("X-Priority", f"P{resolved}")
             if campaign_id:
                 # Composite so a fan-out in one workload cannot starve another
-                # inside the same campaign. Mirrors the backend's _fairness_key.
+                # inside the same campaign.
                 hdrs.setdefault(
                     "X-Fairness-Key",
                     f"{workload}_{campaign_id}" if workload else campaign_id,
                 )
-            # Queue-monitor breakdown: X-Workload lets the monitor
+            # X-Workload lets gateway metrics
             # group traffic by workload class; without it Modal-worker calls
             # (trajectory / grading, batch + single) render as "unknown".
             # Observability-only — scheduling is driven solely by X-Priority,
             # which already encodes the workload.
             if workload:
                 hdrs.setdefault("X-Workload", workload)
-            # Queue-monitor per-unit breakdown: X-Work-Unit keys the
+            # Per-unit breakdown: X-Work-Unit keys the
             # gateway's per-unit Redis counters by the grading run's batch id (or
             # campaign~world). Observability-only — the gateway drops a
             # malformed/oversized value — so forward as-is.
             work_unit = work_unit_ctx.get()
             if work_unit:
                 hdrs.setdefault("X-Work-Unit", work_unit)
-            # Diagnostics: single-task runs are reaching the gateway
-            # with no X-Work-Unit. Log the resolved value (None means the ctx
-            # was never set at the worker entrypoint) to pinpoint the gap.
-            logger.debug(f"queue_monitor X-Work-Unit resolved={work_unit}")
+            logger.debug(f"gateway X-Work-Unit resolved={work_unit}")
             # Send the caller's timeout T before widening our own deadline; the header stays at T.
             call_timeout = kwargs.get("timeout")
             if isinstance(call_timeout, (int, float)) and call_timeout > 0:

@@ -78,10 +78,7 @@ from runner.utils.settings import get_settings, work_unit_ctx
 # Redis client for the batch-spend guardrail meter. Defensive: some contexts don't
 # configure Redis — fall back to None so the meter no-ops.
 try:
-    # noqa on a pre-existing line: the guarded import must stay inside the try (that
-    # IS the fallback), and the alias mirrors the module-private client it wraps.
-    # Flagged only because this file is now in the changed-files lint scope.
-    from runner.utils.redis import redis_client as _budget_redis  # noqa: RLS001,RLS038
+    from runner.utils.redis import redis_client as _budget_redis
 except (ImportError, ValueError):
     _budget_redis = None
 
@@ -251,7 +248,7 @@ def _user_prefix_cache_ttl() -> str:
     Read per call rather than captured at import so the setting can be flipped
     on a running deployment. ``1h`` is the one to reach for on the criterion
     fan-out: the write costs 2x instead of 1.25x, but it pays back after three
-    calls, and a 118-call fan-out at a concurrency of
+    calls, and a large criterion fan-out at a concurrency of
     ``LLM_CONCURRENCY_LIMIT`` can outlast the 5-minute window — in which case
     5m silently degrades to paying the write premium repeatedly.
 
@@ -1440,7 +1437,7 @@ async def call_llm(
             send: dict[str, Any] = (
                 {**kwargs, "model": flex_model} if flex_model else kwargs
             )
-            response = await litellm.acompletion(**send)  # noqa: RLS014
+            response = await litellm.acompletion(**send)
             validated = ModelResponse.model_validate(response)
             response_obj = validated
             ok = True

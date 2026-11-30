@@ -8,7 +8,7 @@ Replicates the Stirrup framework's behavior:
   (context_compaction_cutoff; default 70%)
 - finish tool with (reason, paths) schema
 - all MCP tools loaded directly from the gateway
-- built-in tools: fetch_web_page, view_image
+- built-in tool: fetch_web_page
 """
 
 import asyncio
@@ -114,12 +114,8 @@ DEFAULT_MAX_TURNS = 100  # AA GDPval uses 100 turns
 DEFAULT_TURNS_WARNING_THRESHOLD = 80  # AA GDPval warns starting at turn 80
 # AA GDPval-AA v2 allows up to 250 turns; a run that actually uses them does not
 # fit in the old 3h budget, so the wall-clock default moves with the ceiling.
-# Well inside the runner's own asyncio.timeout(AGENT_TIMEOUT_SECONDS) of 22h30m
-# (runner/main.py) and the Modal sandbox lifetime derived from it: the batch
-# sandbox lives for min(AGENT_TIMEOUT_SECONDS + 3600, 24h) (modal_helpers.py:387
-# create_environment_sandbox), one hour past the runner ceiling — so a
-# credited backstop clamped under AGENT_TIMEOUT_SECONDS (see
-# _hard_backstop_timeout) is always inside the sandbox lifetime.
+# Well inside the runner's asyncio.timeout(AGENT_TIMEOUT_SECONDS) of 22h30m
+# (runner/main.py); see _hard_backstop_timeout.
 DEFAULT_TIMEOUT_SECONDS = 27000  # 7.5 hours
 # One timeout is usually a slow command; several in a row, a wedged sandbox.
 MAX_CONSECUTIVE_MCP_TOOL_TIMEOUTS = 3
@@ -132,15 +128,13 @@ TOOL_ARGUMENT_PARSE_RECOVERY_PROMPT = (
 )
 
 # A turn that returns neither content nor tool calls is a provider-side miss,
-# not a signal that the task is done: reasoning models (observed on Kimi K3 via
-# the Fireworks MTP router) can spend a whole turn in `reasoning_content` and
-# emit an empty completion. Telling that model to "use the finish tool" reads as
-# an order to stop, and it obeys mid-task with the deliverable unwritten. Nudge it to continue instead; every other agent in the runner
-# already does ("...Please continue completing the task.").
-# These three nudges are injected as user turns, so they also have to be stripped
-# from delivered transcripts: the server's transcript export matches each on its
-# OPENING sentence. Reword an opening and update those patterns in the same change,
-# or the nudge ships in the delivered transcript.
+# not a signal that the task is done: reasoning models can spend a whole turn in
+# `reasoning_content` and emit an empty completion. Telling that model to "use
+# the finish tool" reads as an order to stop, and it obeys mid-task with the
+# deliverable unwritten. Nudge it to continue instead; every other agent in the
+# runner already does ("...Please continue completing the task.").
+# These nudges are injected as user turns; a transcript filter should match each
+# on its opening sentence.
 EMPTY_TURN_RECOVERY_PROMPT = (
     "Your last turn returned no content and no tool calls. That was an empty "
     "response, not a completed task. Continue working by calling a tool."
@@ -358,7 +352,7 @@ class StirrupAgent:
         self.max_turns: int = custom.get(
             "max_turns", config.get("max_steps", DEFAULT_MAX_TURNS)
         )
-        # custom_args can override for HITL golden-gen: 0 disables the
+        # custom_args can override for HITL branch segments: 0 disables the
         # last-turn "call the finish tool now" command for branch segments.
         self.turns_warning_threshold: int = custom.get(
             "turns_remaining_warning_threshold",
@@ -369,21 +363,12 @@ class StirrupAgent:
         self.tool_call_timeout: int = config.get("tool_call_timeout_sec", 300)
         self._consecutive_mcp_tool_timeouts = 0
         self.llm_response_timeout: int = config.get("llm_call_timeout_sec", 600)
-        # Stream model responses so bytes flow continuously over the
-        # runner -> ALB -> LiteLLM connection. A non-streaming generation
-        # holds the connection idle (no bytes) for its entire duration; once
-        # that idle gap reaches the ALB's 1800s (30-min) ``idle_timeout`` the
-        # ALB tears the connection down. Depending on which deadline trips
-        # first this surfaces as a ``litellm.Timeout`` (httpx read deadline,
-        # also 1800s) or a 502/504 ``BadGatewayError`` (ALB teardown) — the two
-        # race, which is exactly why a turn's retry failure reasons come back
-        # "mixed together". ``@with_retry`` then re-issues the same call into
-        # the same 30-min wall (a >30-min generation can NEVER complete
-        # non-streaming, since ``llm_response_timeout`` is capped at the ALB's
-        # idle_timeout) until the cumulative wall time blows the 3h
-        # ``asyncio.timeout`` cap and fails the whole run. Streaming resets the
-        # idle timer on every chunk, so neither deadline fires and
-        # ``llm_response_timeout`` behaves as a per-chunk idle timeout rather
+        # Stream model responses so bytes flow continuously. A non-streaming
+        # call holds the connection idle for its whole generation, and an
+        # idle-timeout proxy or load balancer can drop it (a Timeout or a
+        # 502/504); ``@with_retry`` then re-issues the same call into the same
+        # wall until the run's wall-clock budget is exhausted. Streaming resets
+        # the idle timer on every chunk, so ``llm_response_timeout`` behaves as a per-chunk idle timeout rather
         # than a total-generation cap. Default on; configurable for an escape
         # hatch. ``generate_response`` rebuilds the chunks into an identical
         # ``ModelResponse`` (tool_calls + thinking signatures preserved by
@@ -470,10 +455,7 @@ class StirrupAgent:
         disabled = config.get("disabled_tools") or []
         if isinstance(disabled, str):
             disabled = disabled.split(",")
-        # ``str()`` rather than ``.strip()`` directly: main's ``list(...)`` never
-        # inspected the elements, so a config carrying a non-string (already a
-        # bug, but a silent one) kept running. Raising AttributeError here would
-        # turn that into a dead trajectory at init.
+        # ``str()`` rather than ``.strip()``: a non-string element must not raise at init.
         self.disabled_tools: list[str] = [
             str(name).strip() for name in disabled if name and str(name).strip()
         ]
@@ -587,9 +569,8 @@ class StirrupAgent:
         self._raw_start_time: float | None = None
         # Set when a harness-imposed stop is graded under
         # complete_on_budget_exhausted; attempt_outcome names which stop
-        # (wall_budget / max_turns / wall_budget_hard). Reused verbatim by the
-        # Loop mirror and the Harbor budget path so downstream counting is
-        # uniform.
+        # (wall_budget / max_turns / wall_budget_hard). Same names as the Loop
+        # agent so downstream counting is uniform.
         self._budget_limited_attempt: bool = False
         self._attempt_outcome: str | None = None
         # TTFT idle-credit accounting. The accumulator is installed in
@@ -636,8 +617,8 @@ class StirrupAgent:
         """max_turns == 0 as the *uncapped* autonomous mode: the wall clock is
         the only harness-imposed stop.
 
-        max_turns == 0 is overloaded. A zero-turn bootstrap segment (headless /
-        golden-gen roots) also sets max_turns == 0 but pairs it with
+        max_turns == 0 is overloaded. A zero-turn bootstrap segment (HITL
+        bootstrap roots) also sets max_turns == 0 but pairs it with
         complete_on_max_turns via custom_args to request zero model turns and
         complete, not an unbounded run. That case is NOT uncapped: it keeps the
         historical range(0) semantics, so a zero-turn root still completes
@@ -1174,7 +1155,7 @@ class StirrupAgent:
         """Handle the provider errors the loop can continue past; True when handled.
 
         litellm classifies only Anthropic's and OpenAI's overflow as
-        ``ContextWindowExceededError``; Gemini and gateway lanes return it as a
+        ``ContextWindowExceededError``; Gemini and some gateway routes return it as a
         plain ``BadRequestError``, which used to end the run here.
         """
         if _is_context_window_error(e):
@@ -1368,11 +1349,8 @@ class StirrupAgent:
             # immutable once set: a second finish carrying a different reason or
             # different paths must not replace what the first one banked, or
             # "first terminal call wins" would hold across tools but not within
-            # one. The repeat still gets an echo of the ACCEPTED reason, which is
-            # what the export's duplicate-finish dedupe looks for — adjacent
-            # call+response pairs with identical content — and echoing the
-            # accepted answer makes that pair identical even when the two calls
-            # were not.
+            # one. The repeat still gets an echo of the ACCEPTED reason, so the
+            # duplicate pair is identical to the first even when the calls were not.
             #
             # It covers NON-terminal tools as well, which is the point: a
             # `run_shell` sitting after `finish`/`abandon_task` in the same
@@ -1594,7 +1572,7 @@ class StirrupAgent:
         return ReferenceFiles(paths=paths, omitted=omitted)
 
     async def _execute_builtin_tool(self, client: Any, tool_call: Any) -> None:
-        """Execute a built-in tool (fetch_web_page, view_image)."""
+        """Execute a built-in tool (fetch_web_page)."""
         name = tool_call.function.name
         args = parse_builtin_tool_args(tool_call.function.arguments)
 
@@ -1921,9 +1899,8 @@ class StirrupAgent:
         Default mode: the raw wall budget, unchanged (expiry is ERROR, as today).
         complete_on_budget_exhausted: move the hard cancel out past the graceful
         in-loop stop by (idle credit cap + one worst-case in-flight turn), so the
-        graceful COMPLETED stop lands first. Mirrors the Harbor adapter's
-        credited agent timeout: clamp under the
-        runner ceiling (runner/main.py wraps every agent in
+        graceful COMPLETED stop lands first, clamped under the runner ceiling
+        (runner/main.py wraps every agent in
         asyncio.timeout(AGENT_TIMEOUT_SECONDS)); a backstop at/above it would
         race the runner and could turn a graded partial into an uncaught ERROR.
         """
@@ -1946,8 +1923,8 @@ class StirrupAgent:
 
         Drains the accumulator the LLM helpers accrued into, credits
         min(idle, remaining) up to the cumulative cap, and advances start_time
-        (the budget clock) by the credited amount — the WaitCreditingAgent.query
-        contract. Raw wall (time_elapsed) is unaffected: it reads _raw_start_time.
+        (the budget clock) by the credited amount. Raw wall (time_elapsed) is
+        unaffected: it reads _raw_start_time.
         """
         if self.llm_idle_credit_sec <= 0:
             return
@@ -1992,7 +1969,7 @@ class StirrupAgent:
         # A budget-limited attempt did not call finish, so it is not _finalized,
         # but it IS graded (COMPLETED). Carry the markers so downstream can tell
         # a budget-limited graded row from a clean finish (same names as the Loop
-        # mirror and the Harbor budget path).
+        # agent).
         output: dict[str, Any] | None
         if self._finalized:
             output = {

@@ -271,7 +271,7 @@ class FileExtractionService:
             )
 
         # Fallback: try plain text decoding for text files
-        # import-check-ignore
+      
         from runner.helpers.snapshot_diff.constants import (
             TEXT_EXTENSIONS,
         )
@@ -312,7 +312,7 @@ class FileExtractionService:
         Returns:
             True if text content can be extracted from this file
         """
-        # import-check-ignore
+      
         from runner.helpers.snapshot_diff.constants import (
             TEXT_EXTENSIONS,
         )

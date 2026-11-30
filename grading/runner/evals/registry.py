@@ -118,11 +118,10 @@ class EvalDefn(BaseModel):
     max_concurrency: int | None = None  # None = no limit (uses global limit only)
     required_modules: list[
         str
-    ] = []  # Frontend module_type ids that must be enabled on the world's task page layout
+    ] = []  # Module ids a consuming UI must enable for this eval
     # Task custom_field keys this eval reads at grade time (via
-    # trajectory.task_custom_fields). The server forwards ONLY these keys in the
-    # grading-config payload instead of the whole (potentially tens-of-KB)
-    # custom_fields blob. Use ["*"] to request the full custom_fields dict.
+    # trajectory.task_custom_fields). Only these keys are forwarded to the
+    # grader. Use ["*"] to request the full custom_fields dict.
     # Empty (default) means the eval needs no task fields.
     task_field_dependencies: list[str] = []
     # Keys of this eval's ``eval_config_values`` whose value names one more task
@@ -130,10 +129,8 @@ class EvalDefn(BaseModel):
     task_field_dependency_config_fields: list[str] = []
     # Whether the eval reads golden snapshots; an inline grade drops them when no world eval does.
     reads_golden_snapshots: bool = False
-    # Subset of this eval's own ``verifier_config_fields`` field_ids that a
-    # delivery may OPTIONALLY include as rubric metadata in an exported world.
-    # Allowlist, not a hint: the export resolver intersects the operator's
-    # selection with this list, so a field absent here can never be exported.
+    # Subset of verifier_config_fields that may be exported as rubric metadata.
+    # Allowlist: a field absent here can never be exported.
     # ``verifier_values`` mixes presentation metadata with grading secrets
     # (``code``, ``expected_value``, ``expected_content``), and the export is
     # readable by the graded model, so declare ONLY fields that are safe for the
@@ -148,8 +145,7 @@ class EvalDefn(BaseModel):
     # match. None (default) means no custom view; the generic Verifiers
     # panel/grades table covers it. Keeps any per-eval view entirely opt-in
     # and pluggable: the shared grade-editor UI never special-cases any one
-    # eval_id, only "does this id exist in the registry" — same generic
-    # shape as remixes (RemixDefinition.id -> implementation_path).
+    # eval_id, only "does this id exist in the registry".
     custom_results_view_id: str | None = None
 
 # Pre-built eval_impl callables for the two pluggable_rubric variants.
@@ -3811,8 +3807,8 @@ This verifier checks Tableau database state - counts, existence, field values.
 
 HOW TO USE:
 • Count users by role → "User Count by Role → Site Role", Site Role: "Viewer", Expected: "3"
-• Check workbook exists → "Workbook Exists → Workbook Name", Workbook Name: "virtual_GP_report", Expected: "true"
-• Get user's role → "User Site Role → User Name", User Name: "Dr. Alice Diaz_...", Expected: "Viewer" """,
+• Check workbook exists → "Workbook Exists → Workbook Name", Workbook Name: "sales_report", Expected: "true"
+• Get user's role → "User Site Role → User Name", User Name: "Jane Doe", Expected: "Viewer" """,
                 required=False,
             ),
             TaskFieldSchema(
@@ -3905,7 +3901,7 @@ HOW TO USE:
                 field_type=TaskFieldType.TEXT,
                 label="Workbook Name",
                 description="Workbook name (case-sensitive)",
-                placeholder="virtual_GP_report",
+                placeholder="sales_report",
                 required=False,
             ),
             TaskFieldSchema(
@@ -3913,7 +3909,7 @@ HOW TO USE:
                 field_type=TaskFieldType.TEXT,
                 label="User Name",
                 description="User name (case-sensitive)",
-                placeholder="Dr. Alice Diaz_CareConnect Telehealth Hub",
+                placeholder="Jane Doe",
                 required=False,
             ),
             TaskFieldSchema(
@@ -3929,7 +3925,7 @@ HOW TO USE:
                 field_type=TaskFieldType.TEXT,
                 label="Name Pattern",
                 description="Regex pattern for name matching",
-                placeholder="Dr\\..*_.*",
+                placeholder="^Jane.*",
                 required=False,
             ),
             TaskFieldSchema(
@@ -8444,8 +8440,8 @@ Example: Check that job requisition count equals 10, or that application for can
     EvalIds.BASIC_LLM_JUDGE: EvalDefn(
         eval_id=EvalIds.BASIC_LLM_JUDGE,
         # Not in verifier_config_fields below (this eval declares only
-        # ``criteria``), but verifiers of this type carry the value in practice —
-        # on most real tasks. Declared here so the dominant
+        # ``criteria``), but most verifiers of this type carry
+        # criteria_explanation in practice. Declared here so this
         # LLM-judge type isn't silently excluded from rubric metadata export.
         verifier_export_fields=[
             "criteria_explanation",
@@ -8523,14 +8519,14 @@ Example: Check that job requisition count equals 10, or that application for can
                 field_id="solution_output_key",
                 field_type=TaskFieldType.TEXT,
                 label="Solution Output Key",
-                description="Optional. For agents that never touch a sandbox (e.g. a 'No Environment' platform), the trajectory has no snapshot for solution.py to already exist in. Set this to the key in the agent's trajectory.output holding the assembled solution text, and it's written to solution.py before the tests run. Leave blank for environment-backed agents that write solution.py themselves.",
+                description="Optional. For agents that never touch a sandbox, the trajectory has no snapshot for solution.py to already exist in. Set this to the key in the agent's trajectory.output holding the assembled solution text, and it's written to solution.py before the tests run. Leave blank for environment-backed agents that write solution.py themselves.",
                 required=False,
             ),
             TaskFieldSchema(
                 field_id="execution_timeout_seconds",
                 field_type=TaskFieldType.NUMBER,
                 label="Execution Timeout (seconds)",
-                description="Per-verifier execution budget. Defaults to 300. Named distinctly from the legacy, no-longer-declared `timeout_seconds` key so stale values still present on old verifiers stay inert. Raise it for benchmarks whose own harness allows longer (e.g. SciCode uses 1800s for simulation-heavy tests); the grading worker itself allows up to 16h, so this is a policy limit, not an infra ceiling.",
+                description="Per-verifier execution budget in seconds (default 300). Raise it for benchmarks whose own harness allows longer (e.g. SciCode uses 1800s for simulation-heavy tests).",
                 required=False,
                 default_value=300,
                 min_value=10,
@@ -8676,15 +8672,9 @@ Example: Check that job requisition count equals 10, or that application for can
                 ),
                 required=True,
             ),
-            # NOTE: timeout_s, code_version, generation_model, and generated_at
-            # are NOT exposed as form fields. They're either advanced sandbox
-            # knobs (timeout_s) or auto-stamped metadata (the others), and
-            # cluttering the expert's rubric editor with them is more noise
-            # than signal. The codegen endpoint writes the metadata directly
-            # into verifier_values (JSONB), and _resolve_timeout still reads
-            # verifier_values["timeout_s"] at grading time if it's set
-            # programmatically — schema removal does not affect runtime
-            # behavior, only the rubric-editor UI surface.
+            # timeout_s, code_version, generation_model and generated_at are set
+            # programmatically, not exposed as form fields; _resolve_timeout
+            # still honours verifier_values["timeout_s"].
         ],
         verifier_output_fields=[
             TaskFieldSchema(
@@ -8847,7 +8837,7 @@ Example: Check that job requisition count equals 10, or that application for can
                 field_type=TaskFieldType.TEXT,
                 label="Target Record ID",
                 description=(
-                    "The specific record identifier to look up in the target table "
+                    "The specific record identifier to look up in the target table. "
                     "For Guard checks, this can be a "
                     "comma-separated list of IDs that ARE allowed."
                 ),
@@ -9952,8 +9942,7 @@ Example: Check that job requisition count equals 10, or that application for can
     # evidence is the FINAL database state (SNAPSHOT_DBS) instead of a
     # baseline-vs-final diff (DB_DIFF) — so no baseline is produced, stored or
     # shipped. Swapping an eval config from db_diff_llm/db_diff_llm_tools to this
-    # id migrates every verifier under it at once: verifiers reference
-    # eval_config_id, and eval_defn_id lives on the config.
+    # id migrates every verifier under it at once.
     EvalIds.DB_STATE_LLM_TOOLS: EvalDefn(
         eval_id=EvalIds.DB_STATE_LLM_TOOLS,
         eval_impl=db_state_llm_tools_eval,
@@ -10013,8 +10002,8 @@ Example: Check that job requisition count equals 10, or that application for can
         "sees a before-state it cannot prove the agent CAUSED the state — author criteria "
         "that are false on the pristine seed.",
     ),
-    # DB Diff LLM Difficulty Weighted - the app-state analog of output_llm_difficulty_weighted
-    # ("Doc Eval"): a Low/Medium/High difficulty field paired with the difficulty_weighted_average
+    # DB Diff LLM Difficulty Weighted - the app-state analog of output_llm_difficulty_weighted:
+    # a Low/Medium/High difficulty field paired with the difficulty_weighted_average
     # scoring method. Uses the tool-augmented db_diff_llm_tools judge so it lazily explores the diff
     # instead of inlining it (avoids context-limit errors on large diffs) + DB_DIFF helper.
     EvalIds.DB_DIFF_LLM_DIFFICULTY_WEIGHTED: EvalDefn(
@@ -10092,14 +10081,13 @@ Example: Check that job requisition count equals 10, or that application for can
         "db_diff_llm_tools judge, which lazily explores the diff via tools instead of inlining the "
         "whole thing into the prompt (avoids context-limit errors on large diffs), and exposes a "
         "Low/Medium/High difficulty field for the difficulty_weighted_average scoring method. The "
-        'app-state analog of output_llm_difficulty_weighted ("Doc Eval").',
+        "app-state analog of output_llm_difficulty_weighted.",
     ),
     EvalIds.BROWSECOMP_JUDGE_2: EvalDefn(
         eval_id=EvalIds.BROWSECOMP_JUDGE_2,
         eval_impl=browsecomp_judge_2_eval,
         helper_dependencies=[],
-        # Only these task custom_fields are forwarded in the grading-config
-        # payload (the full BrowseComp custom_fields blob averages ~38 KB).
+        # Only these task custom_fields are forwarded in the grading-config payload.
         task_field_dependencies=["expected_answer"],
         task_field_dependency_config_fields=["variants_field_id"],
         eval_types=[EvalType.LLM_JUDGE],
@@ -10195,7 +10183,7 @@ Example: Check that job requisition count equals 10, or that application for can
         ],
         verifier_doc="Grades a BrowseComp response against the task's `expected_answer` "
         "custom field (read at grade time — no per-task verifier values) using the "
-        "delivery grader prompt/rules: name-equivalence tolerance and multi-part answer "
+        "standard grader prompt/rules: name-equivalence tolerance and multi-part answer "
         "sets (';'-joined, all parts required). Intended as a single WORLD-LEVEL verifier so every task in the "
         "world is graded with no per-task setup. Uses the LLM judge model selected for the grading run.",
     ),

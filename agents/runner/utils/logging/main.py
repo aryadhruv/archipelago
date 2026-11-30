@@ -38,7 +38,7 @@ def setup_logger() -> None:
 
     if settings.DATADOG_LOGGING:
         # Datadog logger
-        from .datadog_logger import datadog_sink  # import-check-ignore
+        from .datadog_logger import datadog_sink
 
         logger.debug("Adding Datadog logger")
         # The one metered sink, so the one that filters high-volume streams. Those
@@ -48,20 +48,20 @@ def setup_logger() -> None:
 
     if settings.REDIS_LOGGING:
         # Redis logger
-        from .redis_logger import redis_sink  # import-check-ignore
+        from .redis_logger import redis_sink
 
         logger.debug("Adding Redis logger")
         logger.add(redis_sink, level="INFO")
 
     if settings.FILE_LOGGING:
         # File logger
-        from .file_logger import file_sink  # import-check-ignore
+        from .file_logger import file_sink
 
         logger.debug("Adding File logger")
         logger.add(file_sink, level="DEBUG")
 
     if settings.API_LOGGING:
-        from .api_logger import api_sink  # import-check-ignore
+        from .api_logger import api_sink
 
         logger.debug("Adding API logger")
         # Skip records bound with ephemeral=True. Those are live telemetry an
@@ -82,7 +82,7 @@ def setup_logger() -> None:
         # working once PG logging is turned off. No-op unless the server also minted a
         # policy for the trajectory (s3_log_writer.is_enabled); register()/finalize() are
         # gated on the same S3_LOGGING toggle (deploy entrypoint) so no empty manifest is sealed.
-        from .s3_log_writer import s3_log_sink  # import-check-ignore
+        from .s3_log_writer import s3_log_sink
 
         logger.add(
             s3_log_sink,
@@ -94,7 +94,7 @@ def setup_logger() -> None:
     # the runner can denormalize it onto the trajectory row at completion.
     # In-memory and cheap; always on, and independent of the log
     # pipeline (the completion webhook, not a log sink, is what persists it).
-    from .final_answer import final_answer_sink  # import-check-ignore
+    from .final_answer import final_answer_sink
 
     logger.add(final_answer_sink, level="INFO")
 
@@ -124,7 +124,7 @@ def setup_logger() -> None:
         # ONLY that formatted exception, which the sink consumes. diagnose
         # stays off on purpose: it renders local variable values into
         # tracebacks, which here can include prompts and keys.
-        from .stdout_logger import truncated_stdout_sink  # import-check-ignore
+        from .stdout_logger import truncated_stdout_sink
 
         logger.add(
             truncated_stdout_sink,
@@ -179,11 +179,11 @@ async def teardown_logger(trajectory_id: str | None = None) -> None:
     await logger.complete()
 
     if trajectory_id:
-        from .s3_log_writer import finalize as finalize_s3_logs  # import-check-ignore
+        from .s3_log_writer import finalize as finalize_s3_logs
 
         await finalize_s3_logs(trajectory_id)
 
-        from .redis_logger import expire_trajectory_stream  # import-check-ignore
+        from .redis_logger import expire_trajectory_stream
 
         await expire_trajectory_stream(trajectory_id)
 
@@ -192,13 +192,13 @@ async def teardown_logger(trajectory_id: str | None = None) -> None:
         return
 
     if settings.API_LOGGING:
-        from .api_logger import teardown_api_logger  # import-check-ignore
+        from .api_logger import teardown_api_logger
 
         logger.debug("Tearing down API logger")
         await teardown_api_logger()
 
     if settings.FILE_LOGGING:
-        from .file_logger import teardown_file_logger  # import-check-ignore
+        from .file_logger import teardown_file_logger
 
         logger.debug("Tearing down File logger")
         await teardown_file_logger()

@@ -43,8 +43,8 @@ _STREAM_LIMIT = 1024 * 1024  # 1 MiB — well above any realistic log line
 _HOOK_TIMEOUT_SECONDS = float(os.environ.get("LIFECYCLE_HOOK_TIMEOUT_SECONDS", "3000"))
 # After the process exits, how long to let the drains flush before cancelling.
 _STREAM_DRAIN_GRACE_SECONDS = 5.0
-# Per-hook and combined caps on a failure message: the server stores it as the
-# playground's fault reason, which is what pipelines classify a refusal from.
+# Per-hook and combined caps on a failure message: the caller stores it as the
+# sandbox's failure reason.
 _HOOK_ERROR_MAX_CHARS = 1500
 _HOOK_FAILURES_MAX_CHARS = 6000
 _ELIDED = "[…]"
@@ -225,7 +225,7 @@ async def run_lifecycle_hook(
 
     Stdout/stderr are streamed to the logger line-by-line. Completion is gated
     on the process exiting, not pipe EOF: a hook that backgrounds a long-lived
-    daemon (e.g. Fineract's `nohup java …` server) leaves a child holding the
+    daemon (e.g. a `nohup java …` server) leaves a child holding the
     pipe open, which would otherwise hang the hook until the populate timeout.
 
     Args:
@@ -352,8 +352,7 @@ async def run_lifecycle_hook(
 #            message='No user found with email: persona@example.com')
 #
 # Matching on text is not lovely, and a distinct exit code from the apps would
-# be better — but that is ~20 self-contained repos with no shared library, and
-# the tolerance is worth having before that wave lands.
+# be better, but they share no library to carry one.
 #
 # DELIBERATELY NARROW, AND FAIL-CLOSED. A failure we cannot positively identify
 # as an identity rejection still fails the populate. TWO INDEPENDENT SIGNALS are
@@ -401,9 +400,8 @@ _MAX_REASON_CHARS = 500
 _ACTOR_EMAIL_ENV_VAR = "ACTOR_EMAIL"
 
 #: How the SANDBOX is handed that address: under a prefix no app declares, for
-#: the image's `start.sh` to copy onto the app-facing name inside each SERVICE
-#: subshell. A hook is not a service, so nothing copies it for a hook — that is
-#: `with_platform_env`'s job, server-side, into `hook.env`.
+#: the image's launcher to copy onto the app-facing name inside each SERVICE
+#: subshell. A hook is not a service, so the caller puts it in `hook.env`.
 #:
 #: READ ONLY TO MAKE A MISSING ACTOR LOUD, NEVER AS THE ACTOR. The carrier says
 #: what the sandbox was given; it does not say what any hook ran as. Classifying
@@ -416,8 +414,8 @@ def _sandbox_was_given_an_actor() -> bool:
     """Whether this SANDBOX was handed a persona, whatever its hooks received.
 
     The two can disagree, and the disagreement is worth shouting about: it means
-    `with_platform_env` did not reach the hooks, so every hook in this sandbox ran
-    as nobody. Used only for that log line — see `_ACTOR_EMAIL_CARRIER_VAR`.
+    the caller did not put the persona in `hook.env`, so every hook in this
+    sandbox ran as nobody. Used only for that log line — see `_ACTOR_EMAIL_CARRIER_VAR`.
     """
     return bool(os.environ.get(_ACTOR_EMAIL_CARRIER_VAR, "").strip())
 
@@ -430,13 +428,12 @@ def _pinned_actor_email(hook: LifecycleHook) -> str | None:
     reads. It mirrors that construction rather than guessing at it.
 
     WHICH HALF FIRES DEPENDS ON THE CALLER, and in an environment sandbox it is
-    always `hook.env`. The sandbox carries the persona CARRIER-prefixed and
-    `start.sh` copies it onto the app-facing name only inside each SERVICE
+    always `hook.env`. The sandbox carries the persona CARRIER-prefixed and the
+    image's launcher copies it onto the app-facing name only inside each SERVICE
     subshell, so this process — and any hook inheriting its env — never sees the
-    app-facing name from the container; the server puts it in `hook.env` instead
-    (`with_platform_env`). The container half is not dead code: Harbor sets the
-    app-facing name directly as a per-task `[environment].env`, and Harbor is the
-    caller queued to opt in next.
+    app-facing name from the container; the caller puts it in `hook.env`
+    instead. The container half is not dead code: Harbor sets the app-facing
+    name directly as a per-task `[environment].env`.
 
     The carrier is deliberately NOT consulted here. See
     `_ACTOR_EMAIL_CARRIER_VAR` for why reading it would break this function's
@@ -631,8 +628,8 @@ async def run_post_populate_hooks(
         for hook, error in failures:
             actor_email = _pinned_actor_email(hook)
             if actor_email is None and _sandbox_was_given_an_actor():
-                # If this fires, `with_platform_env` did not reach the hooks and
-                # EVERY one ran as nobody — logged because an unclassifiable
+                # If this fires, the persona never reached `hook.env` and
+                # EVERY hook ran as nobody — logged because an unclassifiable
                 # failure is otherwise indistinguishable from a real one.
                 logger.error(
                     f"Service '{hook.name}' failed while running as NO pinned "
@@ -653,9 +650,8 @@ async def run_post_populate_hooks(
             # it. `unavailable_apps` records which apps a run lost, but a record
             # nothing reads cannot be alerted on — and the cause is more often a
             # broken seed than an app the persona was never meant to reach (see
-            # `UnavailableApp`). One healthy world already carries 147 instant
-            # failures beside 25,286 completions, so what has to be supported is
-            # a RATE, not a total.
+            # `UnavailableApp`). Even a healthy world loses an app now and then,
+            # so alert on a RATE, not a total.
             #
             # A DISTRIBUTION, NOT A COUNT, and that is not a style choice.
             # `increment` submits one COUNT point stamped `int(time.time())`, so
@@ -684,8 +680,8 @@ async def _timed_marker_resolution(root: str, paths: list[Path]) -> None:
     """Resolve one root's subtraction markers, and record how long it took.
 
     The only populate phase with no timing at all: a tree walk with unlinks, run
-    off the event loop. Untimed it is indistinguishable from extraction inside
-    the ~405s of a ~492s populate that no metric accounts for.
+    off the event loop. Untimed, it is indistinguishable from extraction in the
+    populate's unaccounted time.
     """
     start = time.perf_counter()
     await asyncio.to_thread(resolve_markers, paths)
@@ -738,7 +734,7 @@ async def handle_populate(request: PopulateRequest) -> PopulateResult:
         #
         # ONLY when an authored `tasks/` layer is among the sources. A
         # continuation populates its PARENT TRAJECTORY's snapshot instead, which
-        # is agent output rather than authored intent — so a `.rls_removed` the
+        # is agent output rather than authored intent — so a `.removed` the
         # agent happened to create must not start deleting the world out from
         # under the next turn. The source URLs are the only place that
         # distinction survives into the sandbox, which is why it is read here
@@ -753,9 +749,7 @@ async def handle_populate(request: PopulateRequest) -> PopulateResult:
         # Resolution consumes a marker along with its target, so whichever pass
         # reaches a root first is the ONLY one that can ever act on it. Taking
         # both roots here would eat the `.apps_data` markers before the hooks
-        # below re-seed those paths, leaving step 4 nothing to rediscover — the
-        # server splice shipped exactly that bug and had to be split the same
-        # way.
+        # below re-seed those paths, leaving step 4 nothing to rediscover.
         #
         # `filesystem` belongs in this pass: nothing after the download stage
         # writes there, so an early pass is final, and a post-populate hook
@@ -813,13 +807,6 @@ async def handle_populate(request: PopulateRequest) -> PopulateResult:
         #
         # Runs even with no hooks attached: then it is simply the same tree a
         # single pass would have seen.
-        #
-        # This pass was inert while the server still attached
-        # `SUBTRACTION_HOOK_COMMAND`: that shell swept BOTH roots from inside the
-        # gather above, so the `.apps_data` markers were consumed before this ran
-        # and it found nothing. The hook is gone as of this change, so this is now
-        # the only thing that can subtract service state, and the ordering above
-        # is what makes it work rather than lose to a re-seeding hook.
         if resolve_subtraction:
             await _timed_marker_resolution(
                 "apps_data", [subsystem_paths[settings.APPS_DATA_SUBSYSTEM_NAME]]

@@ -122,7 +122,7 @@ TRAJECTORY_DEPENDENT_HELPERS: set[HelperIds] = {
 # Evals that grade ONLY the transcript/output and read NO filesystem signal, so
 # they are ungradeable on a no-transcript trajectory.
 #
-# Inclusion criterion (verified by reading each eval's main.py): the eval reads
+# Inclusion criterion: the eval reads
 # only ``trajectory.output`` / ``trajectory.messages`` (directly or via a
 # transcript-only helper) and never opens the snapshot filesystem. Candidates
 # that read golden/initial/final snapshot bytes are EXCLUDED (they may still
@@ -131,29 +131,11 @@ TRAJECTORY_DEPENDENT_HELPERS: set[HelperIds] = {
 # absent from ``EvalIds`` is dropped rather than raising ``AttributeError``.
 _TRANSCRIPT_ONLY_EVAL_IDS: frozenset[str] = frozenset(
     {
-        "cli_verifier",  # reads trajectory.output["cli_results"]; no fs
-        "mcq_exact_match",  # extracts final assistant response; no fs
         "grounded_recommendation_verifier",  # reads trajectory.output["grounding"]; no fs
         "response_tool_verifier",  # reads trajectory.output directly; no fs
-        "mlebench_result",  # reads trajectory.output["grade"]; no fs
-        "user_sim_judge",  # USER_SIM_JUDGE_RESULT helper reads trajectory.messages only
-        "hle_judge",  # extracts final assistant response; no fs
-        # Reads trajectory.messages only (renders the conversation for the
-        # judge); no helper, no fs. Without this it is not covered by ANY rule —
-        # the helper-dependency rule cannot reach it — so a no-transcript
-        # trajectory would grade every criterion as criteria_met=false and
-        # record a fabricated 0.0 for the task instead of skipping it.
-        "healthbench_criterion",
-        "mrcr_similarity",  # FINAL_ANSWER helper (transcript-only)
-        "citation_link_verifier",  # FINAL_ANSWER helper (transcript-only)
         "tool_call_check",  # reads trajectory.messages tool calls; no fs
         "tool_call_llm_check",  # reads trajectory.messages tool calls; no fs
         "posttraining_tool_call_check",  # reads trajectory.messages tool calls; no fs
-        "overthink",  # reads trajectory.messages tool calls; no fs
-        "interview_fraud_decision_match",  # extracts final assistant response; no fs
-        "time_fraud_decision_match",  # extracts final assistant response; no fs
-        # EXCLUDED: gdpval_judge (reads golden/initial snapshot filesystem),
-        #           vca_behavior_llm_check (VCA_CONTEXT helper reads final snapshot fs)
     }
 )
 _EVAL_ID_VALUES: frozenset[str] = frozenset(e.value for e in EvalIds)
@@ -165,11 +147,7 @@ TRANSCRIPT_ONLY_EVALS: set[EvalIds] = {
 
 # Filesystem-grading evals whose transcript helper is optional: never skip them on a
 # files-only import (main path only; validate() keeps skipping helper-dependent evals).
-_TRANSCRIPT_OPTIONAL_EVAL_IDS: frozenset[str] = frozenset(
-    {
-        "gdpval_judge",  # FINAL_ANSWER is a text-only fallback; deliverables are in snapshots
-    }
-)
+_TRANSCRIPT_OPTIONAL_EVAL_IDS: frozenset[str] = frozenset()
 TRANSCRIPT_OPTIONAL_EVALS: set[EvalIds] = {
     EvalIds(eval_id)
     for eval_id in _TRANSCRIPT_OPTIONAL_EVAL_IDS
@@ -177,14 +155,12 @@ TRANSCRIPT_OPTIONAL_EVALS: set[EvalIds] = {
 }
 
 # Evals reading ``trajectory.output`` KEYS, which a backfilled transcript never
-# fills. Message-reading siblings (tool_call_*, hle_judge, mcq_exact_match, …) are
-# deliberately absent — a transcript makes those gradeable. So is response_tool_verifier, which reads output but degrades to a
-# no-artifacts prompt instead of raising.
+# fills. Message-reading siblings (tool_call_*, …) are deliberately absent — a
+# transcript makes those gradeable. So is response_tool_verifier, which reads
+# output but degrades to a no-artifacts prompt instead of raising.
 _OUTPUT_DEPENDENT_EVAL_IDS: frozenset[str] = frozenset(
     {
-        "cli_verifier",  # trajectory.output["cli_results"]
         "grounded_recommendation_verifier",  # trajectory.output["grounding"]
-        "mlebench_result",  # trajectory.output["grade"]
     }
 )
 assert _OUTPUT_DEPENDENT_EVAL_IDS <= _TRANSCRIPT_ONLY_EVAL_IDS, (
@@ -208,7 +184,7 @@ LIVE_ENV_DEPENDENT_HELPERS: set[HelperIds] = {
     HelperIds.PLAYWRIGHT_TRACE_PARSER,
 }
 
-# Written into ``trajectory_output`` by the external-artifact import remix, and the
+# Written into ``trajectory_output`` by the external-artifact import, and the
 # only signal here that no agent ran (trajectory_type isn't in the grading payload).
 # Key on the marker alone, never on "output is empty": an ordinary run can finish
 # with no structured output, and treating that as an import would neutral-skip its
@@ -240,7 +216,7 @@ def should_skip_verifier_without_transcript(
 
     ``include_transcript_only_evals`` controls whether the ``TRANSCRIPT_ONLY_EVALS``
     set participates in the decision. main()'s no-transcript path passes True so
-    transcript-only evals (cli/mcq/hle/tool_call) are skipped on an external
+    transcript-only evals (e.g. tool_call_check) are skipped on an external
     artifact. validate() passes False to keep its original behavior of skipping
     ONLY helper-dependent verifiers, so misconfigured transcript-only verifiers
     are still surfaced during golden validation.
@@ -466,9 +442,7 @@ def partition_verifiers_by_ids(
     the runner but read by no eval in the registry, so ``verifier_dependencies``
     affects execution ORDER and transitive skipping only.
 
-    Dropping pass 2 does mean the caller takes on BOTH things it protected, and
-    both need handling -- an earlier version of this docstring named only the
-    first and called it "the one thing", which was wrong and shipped a crash:
+    Dropping pass 2 means the caller takes on BOTH things it protected:
 
     1. ``evaluate_verifier``'s ``verifier_results[dep_id]`` lookup. Covered here:
        out-of-scope verifiers still get placeholder rows, replaced by the parent's
@@ -523,10 +497,9 @@ def merge_carried_verifier_results(
     config, the scoring method averages over whatever is left, and nothing else
     notices. ``any_verifier_crashed`` does not, because a placeholder is
     ``status=OK`` and carries no crash marker. The run would land COMPLETED with
-    a final_score computed over part of the rubric, and
-    ``build_latest_grading_runs_cte`` (DISTINCT ON trajectory_id ORDER BY
-    created_at DESC, no status filter) would then hand that number to batch
-    analytics as the trajectory's current score.
+    a final_score computed over part of the rubric, and analytics that read the
+    latest grading run per trajectory would take that number as its current
+    score.
 
     Refusing mirrors ``any_verifier_crashed`` in ``runner.main``, which discards
     a score rather than publish one computed from the criteria that happened to
@@ -635,8 +608,8 @@ def exclude_skipped_from_scoring(
     scoring methods only exclude ``status == ERROR``, not "skipped", so feeding
     skipped rows into a scoring method would deflate the final score. Excluding
     them here keeps the score identical between the initial grading run
-    (``runner.main``) and a filtered recompute
-    (the deploy entrypoint's ``run_scoring``), and is a no-op for normal runs
+    (``runner.main``) and a filtered recompute (rescoring stored results), and
+    is a no-op for normal runs
     (which have no skipped rows).
 
     INTENTIONAL SEMANTIC re: gate / critical-value verifiers — a verifier is only
@@ -669,8 +642,8 @@ def exclude_agentic_from_scoring(
     ``LLM_JUDGE`` for exactly this kind of separation.
 
     Unlike ``exclude_skipped_from_scoring`` this runs only in the initial grading
-    run (``runner.main``): the filtered recompute
-    (the deploy entrypoint's ``run_scoring``) has no ``eval_configs`` to resolve the
+    run (``runner.main``): a filtered recompute (rescoring stored results) has
+    no ``eval_configs`` to resolve the
     eval type, so it still relies on the verifier's ``numerical_weight`` (agentic
     verifiers should carry ``numerical_weight = 0``) to stay out of the score.
 

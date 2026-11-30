@@ -456,11 +456,9 @@ FINAL_ANSWER_TOOL: ChatCompletionToolParam = {
     },
 }
 
-# User-sim rename of the terminate tool: in a multi-turn
-# user-sim conversation "final answer" is ambiguous about whether the
-# *conversation* is over, so react_toolbelt_simple_user_sim_agent advertises
-# this name instead. Same schema; legacy final_answer calls stay accepted
-# there. Non-user-sim harnesses keep FINAL_ANSWER_TOOL unchanged.
+# User-sim rename of the terminate tool: in a multi-turn conversation
+# "final answer" is ambiguous about whether the conversation is over.
+# Same schema as FINAL_ANSWER_TOOL.
 TASK_FINISHED_TOOL_NAME = "task_finished"
 TASK_FINISHED_TOOL: ChatCompletionToolParam = {
     "type": "function",

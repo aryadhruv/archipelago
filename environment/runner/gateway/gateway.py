@@ -510,9 +510,9 @@ def _resolve_tool_alias_map(
     return resolved
 
 
-# Alias configs are staged by the platform into the snapshot at
-# .apps_data/<app>/.config/tool_aliases*.json, so they reach delivered bundles
-# with no extra plumbing and grading reads the same files back.
+# Alias configs are staged into the snapshot at
+# .apps_data/<app>/.config/tool_aliases*.json, so grading reads the same files
+# back with no extra plumbing.
 #
 # TWO filenames, one per layer (world defaults, task overrides). They cannot
 # share a path: snapshot merging is key-level, so one path would mean a task
@@ -533,13 +533,12 @@ _TOOL_DESCRIPTION_FILENAMES = ("tool_descriptions.world.json", "tool_description
 # the file arrives from outside the container.
 _APP_DIR_NAME_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 
-# Per-tool withholding for exported worlds, as `app:tool` lines in the SAME
-# file and behind the SAME flag as the whole-app opt-out. Unlike the .config
-# files above this one ships (the export tar excludes .apps_data/ wholesale),
-# so it is the only place a recipient can see or change what a world withholds.
+# Per-tool withholding as `app:tool` lines in the SAME file and behind the SAME
+# flag as the whole-app opt-out; the image may provide it, and it is the
+# operator-editable list.
 #
-# Two readers, one file: start.sh consumes the bare `app` lines to skip launches
-# and ignores the `app:tool` ones; this module does the reverse.
+# Two readers, one file: the image's launcher may read the bare `app` lines to
+# skip launches; this module reads only the `app:tool` ones.
 _WITHHELD_TOOLS_FILE = "/app/tools/disabled_mcp_servers.txt"
 _DISABLE_OPTIONAL_MCP_ENV = "DISABLE_OPTIONAL_MCP"
 # `--serve_tools=<app:tool,...>`: the operator's per-run opt-out, which SUBTRACTS
@@ -556,9 +555,8 @@ _SERVE_ALL_OF_APP = "*"
 def _config_file_entries(raw: str) -> list[str]:
     """Meaningful lines of an `app:tool` list file.
 
-    Parsed exactly as start.sh parses disabled_mcp_servers.txt — strip CR, strip
-    ALL whitespace (``tr -d '[:space:]'``), drop blanks and ``#`` comments — so
-    the two readers cannot disagree about what a line says.
+    Strip ALL whitespace (as ``tr -d '[:space:]'`` would), drop blanks and ``#``
+    comments, so a shell reader of the same file cannot disagree about a line.
     """
     entries: list[str] = []
     for line in raw.splitlines():
@@ -624,9 +622,8 @@ def _parse_app_tool_entries(
 def _withheld_tools_from_file(path: str | None = None) -> dict[str, set[str]]:
     """The shipped withhold list, or ``{}`` when it is not armed.
 
-    Inert without ``DISABLE_OPTIONAL_MCP=1``, which start.sh exports only for
-    ``--disable_optional_mcp``. A world run with no flags therefore serves
-    every tool this file names, the same way it serves every app it names.
+    Inert without ``DISABLE_OPTIONAL_MCP=1`` in the environment, so a run
+    without it serves every tool this file names.
     """
     if os.getenv(_DISABLE_OPTIONAL_MCP_ENV) != "1":
         return {}
@@ -645,11 +642,9 @@ def _withheld_tools_from_file(path: str | None = None) -> dict[str, set[str]]:
             "being SERVED."
         )
         return {}
-    # Bare `app` lines are the whole-app opt-out and belong to start.sh, which
-    # has already skipped those launches — the app is not in mcp.json by the
-    # time this runs. Drop them silently rather than reporting each as a
-    # malformed `app:tool`, which is what makes one shared file readable by two
-    # consumers.
+    # Bare `app` lines are the whole-app opt-out, handled by whatever launches
+    # the apps. Drop them silently rather than report each as a malformed
+    # `app:tool`, so one file can serve both readers.
     tool_scoped = [e for e in _config_file_entries(raw) if ":" in e]
     return _parse_app_tool_entries(
         tool_scoped, source=str(file_path), allow_wildcard=False
@@ -981,9 +976,9 @@ def _specs_from_layers(
             #
             # The two halves fail in OPPOSITE directions, so they must not share
             # a fate. Dropping aliases is safe — the app serves canonical names.
-            # Dropping DISABLES is not: a tool the world's delivery contract
-            # withholds becomes listed and callable again, silently, behind a
-            # container-log warning nobody reads. So keep the disables and drop
+            # Dropping DISABLES is not: a tool the world withholds becomes
+            # listed and callable again, silently, behind a container-log
+            # warning nobody reads. So keep the disables and drop
             # only the renames.
             #
             # Only the aliases can make a union unroutable: each layer already
@@ -991,10 +986,8 @@ def _specs_from_layers(
             # charset-checked and deduped, never cross-checked. So this retry
             # cannot raise for anything the union introduced.
             #
-            # Not merely a hand-edited-file case: the world save path has no
-            # union check at all (only the task path calls _check_union_routable),
-            # so saving a task alias and LATER adding a colliding world alias
-            # reaches here through the platform alone.
+            # Not only a hand-edited-file case: layers saved at different
+            # times can collide.
             withheld = merged_disabled.get(app, [])
             logger.warning(
                 f"Skipping tool aliases for {app!r}: the world and task layers "
@@ -1114,14 +1107,13 @@ async def _install_tool_aliases(
 
     A config that matches no live tool is a WARNING, not a raise. The names
     are free-form text authored per task, so a tool renamed since authoring
-    is a routine slip — and this same code runs inside exported bundles,
-    where raising here would take the whole world down rather
-    than degrade one rollout to canonical names. Genuinely ambiguous routing
+    is a routine slip, and raising here would take the whole world down
+    rather than degrade one rollout to canonical names. Genuinely ambiguous routing
     still fails closed via _validate_resolved_alias_map.
 
     Withholding has two sources and is resolved from their union: the .config
-    layers here, and the shipped ``app:tool`` file the exported world arms with
-    ``--disable_optional_mcp`` (see ``_effective_withheld_by_app``). Aliases only ever
+    layers here, and the ``app:tool`` file armed by ``DISABLE_OPTIONAL_MCP=1``
+    (see ``_effective_withheld_by_app``). Aliases only ever
     come from the .config layers, so a world can arrive with a withhold set and
     no configs at all — which is why the early return below tests both.
     """
@@ -1291,8 +1283,7 @@ def _validate_resolved_alias_map(
         )
 
 
-# Mirrors the hosting service's enum stripping; kept separate because
-# this module is vendored into delivered worlds and can't import across packages.
+# Kept self-contained so this module has no cross-package imports.
 def _strip_nonstring_enums(node: Any) -> Any:
     """Return a copy of a JSON schema with every non-string ``enum`` dropped.
 
@@ -2256,7 +2247,7 @@ async def swap_mcp_app(config: MCPSchema, app: FastAPI) -> FastMCP:
             )
             if unprobed:
                 # A stdio allow_zero_tools server has no URL for an individual
-                # probe (the delivered-bundle shape). It is not unverified: it
+                # probe. It is not unverified: it
                 # is one of the backends the aggregated list_tools() below
                 # connects to, so a backend that cannot start still fails
                 # readiness. What is lost is per-server attribution — we cannot

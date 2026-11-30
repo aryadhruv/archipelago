@@ -1,7 +1,7 @@
 """Extract paragraph, font, numbering, and tracked-change metadata from a DOCX.
 
-The dict-returning extractor is a domain-specific utility used by the
-docx_style_verifier eval. docx_to_style_metadata_output wraps it as a
+The dict-returning extractor is a domain-specific utility.
+docx_to_style_metadata_output wraps it as a
 registered transformation for the generic multi-representation judge, emitting
 a bounded run/table/chart style summary rather than the full dict.
 
@@ -199,8 +199,8 @@ def _shading_state(shd: "Element") -> tuple[str | None, bool]:
     boilerplate, and treating boilerplate as an override would suppress a real
     dark table style and report readable black text on a navy cell -- the
     false positive this module exists to prevent. No file to hand settles
-    whether converters emit it, so the ambiguous spelling stays unresolved,
-    which is what main already does. The unambiguous one is honoured.
+    whether converters emit it, so the ambiguous spelling stays unresolved.
+    The unambiguous one is honoured.
     """
     val = (shd.get(qn("w:val")) or "clear").lower()
     if val == "nil":
@@ -368,19 +368,17 @@ def _deleted_inside_insert(r: Element, ins: Element) -> bool:
     then struck: it carries `w:delText` rather than `w:t`, and it is not part
     of the document as it now reads. Sweeping every descendant run of the
     `w:ins` reports that text as an INSERTION, which shows a judge wording
-    that is not in the file — on one turn-3 contract it mis-rendered 32
-    paragraphs, two of which exist ONLY as struck text and should have been
-    empty. Upstream's *inline* renderer reads only `w:t` inside a `w:ins` and
-    so emits nothing for these; dropping the runs here is what matches it.
+    that is not in the file, so a paragraph that exists only as struck text
+    renders non-empty. An inline renderer that reads only `w:t` inside a
+    `w:ins` emits nothing for these; dropping the runs here matches it.
 
     The strike itself is not discarded, only kept out of the inline body:
-    upstream lists it (and the pending insertion) in its tracked-change
-    appendix, and the document-level `revisions` list (`_enumerate_revisions`)
-    carries the same — both `w:ins` and its nested `w:del`, text read from
+    a tracked-change appendix lists it (and the pending insertion), and the
+    document-level `revisions` list (`_enumerate_revisions`) carries the same — both `w:ins` and its nested `w:del`, text read from
     `w:delText` — so the renderer's appendix attributes the rejection.
 
     Only `w:ins` is filtered. `<w:del><w:ins>...</w:ins></w:del>` keeps every
-    descendant run, because upstream's deletion reader takes `w:t` as well as
+    descendant run, because a deletion reader takes `w:t` as well as
     `w:delText` and so renders that text as a deletion.
     """
     node = r.getparent()
@@ -419,7 +417,7 @@ def _extract_paragraph(p: Element, comments_by_id: dict[str, str]) -> dict[str, 
             ilvl_el = numpr.find(qn("w:ilvl"))
             if numid_el is not None:
                 numbering_id = numid_el.get(qn("w:val"))
-            # Upstream keys list membership on `w:numPr` presence and reads
+            # List membership is keyed on `w:numPr` presence and reads
             # `w:ilvl` regardless of `w:numId` (which a paragraph often inherits
             # from its style rather than declaring inline), defaulting to level 0
             # when `w:ilvl` is absent. So `numbering_level` — not `numbering_id` —
@@ -509,7 +507,7 @@ def _extract_paragraph(p: Element, comments_by_id: dict[str, str]) -> dict[str, 
 
     return {
         "style_name": style_name,
-        # Upstream's own predicates, deliberately NOT derived from `segments`
+        # Element-presence predicates, deliberately NOT derived from `segments`
         # or `comment_ids`: a paragraph whose MARK was inserted or deleted
         # carries `w:ins` under `w:pPr/w:rPr` and produces no segment at all
         # (the document-level `revisions` list still carries it), and a point comment leaves a
@@ -619,8 +617,8 @@ def _load_comments(
     element and was previously discarded, which left a comment inherited from
     the counterparty indistinguishable from one the graded model wrote.
 
-    Parentage matters for the same reason authorship does, one step on: most
-    redline tasks are later turns, whose rubrics are about *responding to* an
+    Parentage matters for the same reason authorship does, one step on: in
+    multi-turn review tasks, later turns are about *responding to* an
     existing thread, and a flat list of bodies cannot say which comment answers
     which.
     """
@@ -673,9 +671,8 @@ def _approximate_page_index(
 def _enumerate_revisions(paragraphs_raw: list[Any]) -> list[dict[str, Any]]:
     """Every tracked change carrying an integer ``w:id``, once, in paragraph order.
 
-    The input to upstream's ``## Tracked-change appendix`` — this mirrors
-    the in-container gate's revision walk exactly: a revision with no ``w:id``
-    (or one that is not an integer) is skipped, an id is recorded once (at the
+    The input to a tracked-change appendix. The walk is fixed: a revision with
+    no ``w:id`` (or one that is not an integer) is skipped, an id is recorded once (at the
     first paragraph it appears in), within a paragraph the four element kinds
     are swept in the order ins, del, moveFrom, moveTo (not document order), text
     is ``w:t`` + ``w:delText`` (so a struck insertion `<w:ins><w:del>` is listed
@@ -783,8 +780,8 @@ def docx_to_style_metadata(
             "paragraphs": [
                 {
                     "index": int,
-                    # Position among the body's DIRECT w:p children, which is
-                    # upstream's p-NNN coordinate system; None for a paragraph
+                    # Position among the body's DIRECT w:p children (direct-child
+                    # paragraph numbering); None for a paragraph
                     # nested in a table or other container.
                     "top_level_index": int | None,
                     "style_display_name": str | None,
@@ -833,11 +830,9 @@ def docx_to_style_metadata(
     paragraphs_out: list[dict[str, Any]] = []
     counts = {"insertions": 0, "deletions": 0, "move_from": 0, "move_to": 0}
     # `body.iter(w:p)` reaches every paragraph including a table cell's, which
-    # is what we want to render; the in-container gate
-    # numbers only the body's DIRECT `w:p` children. Recording the direct-child
-    # position separately lets a consumer cite upstream's coordinate system --
-    # the one the redliner agent itself reads through -- without losing the
-    # nested text from the payload.
+    # is what we want to render; direct-child numbering counts only the body's
+    # DIRECT `w:p` children. Recording that position separately lets a consumer
+    # cite it without losing the nested text from the payload.
     top_level_position = 0
     for idx, p in enumerate(paragraphs_raw):
         meta = _extract_paragraph(p, comments)
@@ -898,7 +893,7 @@ def docx_to_style_metadata(
 
 # --- Registered transformation for the generic multi-representation judge ---
 #
-# The dict above is shaped for the docx_style_verifier eval. What
+# The dict above is the full extractor output. What
 # follows condenses the same document into a bounded XML block for the generic
 # judge, plus two things the dict does not carry: embedded chart fills and the
 # page background.
@@ -2336,10 +2331,9 @@ async def docx_to_style_metadata_output(
 
     The registry maps this to the whole DOCX family, so .doc (OLE2) and .odt
     (OpenDocument, a zip but not an OOXML package) reach it too — python-docx
-    reads neither. They answer with an
-    explanatory note rather than a bare BadZipFile, because the agentic judge
-    surfaces the transformation's error text to the model and "File is not a zip
-    file" invites a retry, while a stated limitation does not.
+    reads neither. They answer with an explanatory note rather than a bare
+    BadZipFile: a judge shown "File is not a zip file" tends to retry, while a
+    stated limitation does not.
     """
     if not is_ooxml_package(file_bytes):
         logger.info(

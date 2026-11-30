@@ -38,7 +38,7 @@ trajectory_batch_id_ctx: ContextVar[str | None] = ContextVar(
 campaign_id_ctx: ContextVar[str | None] = ContextVar("campaign_id", default=None)
 
 # account_id set at the grading worker entrypoint from the grading-config
-# response (campaigns.account_id, resolved server-side). Read inside
+# response (resolved server-side). Read inside
 # `runner.utils.llm` for CAS spend attribution. Default None means
 # "unknown account" (older server) — the runner omits it from CAS tags.
 account_id_ctx: ContextVar[str | None] = ContextVar("account_id", default=None)
@@ -54,7 +54,7 @@ budget_enabled_ctx: ContextVar[bool] = ContextVar("budget_enabled", default=Fals
 model_rates_ctx: ContextVar[dict[str, float] | None] = ContextVar(
     "model_rates", default=None
 )
-# Server-resolved (GRADING_VERTEX_PROMPT_CACHE) Vertex prefix-cache TTL and priming
+# Server-resolved Vertex prefix-cache TTL and priming
 # threshold for this run. None = off / use the env threshold.
 vertex_prompt_cache_ttl_ctx: ContextVar[str | None] = ContextVar(
     "vertex_prompt_cache_ttl", default=None
@@ -62,7 +62,7 @@ vertex_prompt_cache_ttl_ctx: ContextVar[str | None] = ContextVar(
 prompt_cache_prime_min_fanout_ctx: ContextVar[int | None] = ContextVar(
     "prompt_cache_prime_min_fanout", default=None
 )
-# Server-resolved (GRADING_VERTEX_FLEX): send this run's Vertex judge calls at Flex PayGo.
+# Server-resolved: send this run's Vertex judge calls at Flex PayGo.
 vertex_flex_ctx: ContextVar[bool] = ContextVar("vertex_flex", default=False)
 
 # Set by `runner.utils.llm` when a grading call is denied by the spend guardrail.
@@ -102,7 +102,7 @@ root_pipeline_run_id_ctx: ContextVar[str | None] = ContextVar(
 synth_spend_purpose_ctx: ContextVar[str | None] = ContextVar(
     "synth_spend_purpose", default=None
 )
-# QC audit id for spend attribution (unset in this repo).
+# Audit id for spend attribution; unset locally.
 qc_audit_id_ctx: ContextVar[str | None] = ContextVar("qc_audit_id", default=None)
 subject_kind_ctx: ContextVar[str | None] = ContextVar("subject_kind", default=None)
 
@@ -191,8 +191,7 @@ def _flow_tags_from_prefix(prefix: str) -> list[str]:
 
         "harness.trajectory"   → ["flow_type:trajectory"]
         "harness.grading"      → ["flow_type:grading"]
-        "harness.remix.sync"   → ["flow_type:remix", "mode:sync"]
-        "harness.remix.async"  → ["flow_type:remix", "mode:async"]
+        "harness.example.sync" → ["flow_type:example", "mode:sync"]
     """
     parts = prefix.split(".")
     if len(parts) < 2 or parts[0] != "harness":

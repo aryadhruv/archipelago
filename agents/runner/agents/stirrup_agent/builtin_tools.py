@@ -77,8 +77,8 @@ _ALLOWED_FETCH_SCHEMES = ("http://", "https://")
 
 # Identify ourselves honestly rather than impersonating a browser. The previous
 # value claimed "Chrome/124.0.0.0" but sent none of the Sec-Fetch-*/sec-ch-ua
-# client hints a real Chrome always sends, and WAFs reject that inconsistency:
-# cpsc.gov returned 403 to the spoofed UA, while an honest UA, a bare `curl` UA, and no UA at all all returned 200.
+# client hints a real Chrome always sends, and WAFs commonly reject that
+# inconsistency.
 # A declared agent string is also what public-sector robots policies expect.
 DEFAULT_WEBFETCH_HEADERS = {
     "User-Agent": "EvalHarness-ResearchAgent/1.0",
@@ -219,11 +219,6 @@ async def _resolve_public_addresses(host: str) -> tuple[list[str], str | None]:
     endpoint (``169.254.169.254``) or an internal service and the response body
     is stored in the trajectory for anyone with read access. Every resolved
     address is checked, and any hit blocks the fetch.
-
-    Residual risk: an attacker-controlled DNS server could return a public
-    address here and a private one at connect time (DNS rebinding). Closing that
-    needs connect-time pinning via a custom transport; the check below removes
-    the direct path, which is what the reported finding described.
     """
     # Resolved off the event loop: socket.getaddrinfo is synchronous, and under
     # @modal.concurrent a blocking resolve freezes the shared loop for every
@@ -489,7 +484,7 @@ async def execute_fetch_web_page(url: str) -> str:
 
         # Sniff the PDF magic whenever the label is missing *or* generic. S3/CDN
         # PDFs are routinely served as application/octet-stream, and treating
-        # those as unsupported would undercut the whole PDF fix. Mirrors
+        # those as unsupported would lose them. Mirrors
         # image_fetch's sniff-on-generic-MIME behavior.
         looks_like_pdf = raw[:5] == b"%PDF-"
         if content_type in _PDF_CONTENT_TYPES or (
