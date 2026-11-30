@@ -2236,7 +2236,7 @@ async def _run_persona_tool_call_capturing_shadow(
     Asserts the telemetry CONTRACT, not rendered log prose: ``violations`` are the
     ``record["extra"]`` dicts of ``message_type == "tool_authz_shadow_violation"`` logs,
     and ``metrics`` are (name, tags) captured from a monkeypatched ``increment`` — so a
-    renamed bound key or a changed metric tag fails a test (protecting PR 2's query).
+    renamed bound key or a changed metric tag fails a test.
 
     Production-shaped ``enabled=True`` config. ``raise_in_tool`` exercises the error
     path, ``origin`` stamps the coordinator-dispatch marker, ``actor_id`` overrides the

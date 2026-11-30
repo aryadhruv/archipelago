@@ -15,7 +15,7 @@ where sha256_hex is the lowercase hex SHA-256 digest of the raw request body
 
 Requests with a stale timestamp (>5 min) or an invalid signature are rejected
 with 403. Signing is completely optional; omitting API_SIGNING_PUBLIC_KEY leaves
-all existing behaviour unchanged (OSS / delivery compatibility).
+all existing behaviour unchanged (local / delivery compatibility).
 """
 
 import base64

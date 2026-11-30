@@ -167,7 +167,7 @@ def _shadow_check_persona_tool_authz(
     violations before ever enforcing them (the first "control" rung after the
     attribution work). ``outcome`` records whether the task
     allowlist admitted the call ("admitted") or it failed / was rejected ("error"),
-    so PR 2's baseline can weight them — a persona reaching for a tool that 401s or
+    so a later baseline can weight them — a persona reaching for a tool that 401s or
     is task-blocked is exactly a case worth capturing.
 
     Deliberately non-enforcing and fail-open: the whole body is wrapped so any error
