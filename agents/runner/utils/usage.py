@@ -136,7 +136,7 @@ class UsageTracker:
 
         litellm tags every response with ``_hidden_params.custom_llm_provider``
         (e.g. ``anthropic``, ``vertex_ai``, ``gemini``). That is a more reliable
-        family signal than the model name (aliases like ``ajax`` don't carry it).
+        family signal than the model name (aliases don't always carry it).
         Only set once and only if still unknown; fully defensive on shape.
         """
         if self._provider:
@@ -653,7 +653,7 @@ class UsageTracker:
         is_gemini = (
             not is_anthropic
             and not is_openai
-            and (provider == "gemini" or "gemini" in model or "ajax" in model)
+            and (provider == "gemini" or "gemini" in model)
         )
 
         if is_anthropic:

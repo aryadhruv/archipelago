@@ -600,9 +600,8 @@ def is_gemini_model(model: str) -> bool:
     Same reasoning — and the same ``split("/")[:-1]`` shape — as
     ``resolve_remote_image_fetch_cap``.
 
-    Covers internal codename checkpoints (``gemini/ajax-with-tool-retrieval``),
-    which carry no ``gemini`` substring in the model name itself, and excludes
-    the non-Google families Vertex also hosts. Fail-safe direction: a miss
+    Covers aliased checkpoints with no ``gemini`` substring in the model name,
+    and excludes the non-Google families Vertex also hosts. Fail-safe direction: a miss
     leaves the provider 400 visible, whereas a false positive would silently
     rewrite a valid Anthropic prefill.
     """
@@ -872,7 +871,7 @@ def normalize_assistant_tool_call_content(
 ) -> list[LitellmAnyMessage]:
     """Ensure assistant messages with tool_calls have non-whitespace content.
 
-    Some model endpoints (e.g. alabaster/100) return HTTP 500 when an assistant
+    Some model endpoints return HTTP 500 when an assistant
     message has null or empty string content alongside tool_calls. Replacing it
     with an explicit placeholder satisfies those APIs and Anthropic's
     non-whitespace text validation.
@@ -1796,13 +1795,8 @@ async def generate_response(
     """
     if max_attempts is not None and max_attempts < 1:
         raise ValueError("max_attempts must be at least 1")
-    # Alabaster is a single endpoint with no fallback — cap at 3 attempts to
-    # avoid amplifying outages. 0 = no override (use decorator default).
-    llm_max_retries_ctx.set(
-        max_attempts
-        if max_attempts is not None
-        else (3 if model.startswith("alabaster/") else 0)
-    )
+    # 0 = no override (use decorator default).
+    llm_max_retries_ctx.set(max_attempts if max_attempts is not None else 0)
     top_level_extra, extra_body = _split_extra_args(
         responses_args_to_completions(extra_args, model=model)
     )
@@ -2083,7 +2077,7 @@ async def call_responses_api(
     Returns:
         The OpenAI responses API response object
     """
-    llm_max_retries_ctx.set(3 if model.startswith("alabaster/") else 0)
+    llm_max_retries_ctx.set(0)
     top_level_extra, extra_body = _split_extra_args(extra_args)
     # Platform-internal flag, never a provider param.
     top_level_extra.pop("object_tool_call_arguments", None)
