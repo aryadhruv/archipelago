@@ -182,10 +182,8 @@ def is_system_error(exception: Exception) -> bool:
 
 # Substrings that mark an already-stringified provider/infra error as a system
 # (retryable) error. Mirrors the exception classes in `is_system_error` for
-# failures that arrive as text rather than as a raised exception — e.g. the
-# Antigravity app surfaces a swallowed 429 in the antigravity_run response's
-# `error` field instead of raising (the bundled SDK logs the 429 and ends the
-# stream without propagating an exception).
+# failures that arrive as text rather than as a raised exception — e.g. a CLI
+# agent harness that surfaces a swallowed 429 in its run response's `error` field.
 _SYSTEM_ERROR_MESSAGE_MARKERS = (
     "exceeded your current quota",
     "resource_exhausted",
@@ -206,9 +204,9 @@ _SYSTEM_ERROR_MESSAGE_MARKERS = (
 def is_system_error_message(message: str | None) -> bool:
     """String-based companion to `is_system_error` for provider/infra errors.
 
-    Some failures reach us as text rather than as a raised exception — notably
-    the Antigravity agent, whose bundled SDK swallows terminal provider errors
-    (e.g. a 429) and surfaces them in the run response's `error` field. This
+    Some failures reach us as text rather than as a raised exception — e.g. CLI
+    agent harnesses whose bundled SDK swallows terminal provider errors (e.g. a
+    429) and surfaces them in the run response's `error` field. This
     classifies such a string as a system (retryable, ERROR-status) error.
 
     Deliberately conservative: unknown text returns False, so a genuine
@@ -308,8 +306,8 @@ def fault_for_exception(exception: Exception) -> dict[str, Any] | None:
 
 # litellm's catch-all for errors its mapper did not recognise, whose
 # `status_code` is a hardcoded 500 reporting litellm's ignorance rather than
-# the provider's answer: 7,869 of 8,891 such rows over 7 days name a different
-# real code in their own text, 6,367 of them a 403.
+# the provider's answer: such errors often name a different real code in
+# their own text.
 _CODE_IS_NOT_EVIDENCE: tuple[type[Exception], ...] = (APIConnectionError,)
 
 

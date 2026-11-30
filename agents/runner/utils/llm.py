@@ -1332,8 +1332,7 @@ def _is_non_retriable_bad_request(e: Exception) -> bool:
         "image decode limit exceeded",
         "images, exceeding the maximum of",
         # Vertex refused to fetch an image_url past its server-side cap. The same
-        # url is refused on every attempt, so the retry loop only burned ~44
-        # minutes of a Modal slot per failure.
+        # url is refused on every attempt, so retrying only wastes time.
         "max_bytes_fetched",
         # Gemini rejects a request whose last turn is the model's own. The
         # identical payload is refused on every attempt. Deliberately NOT
@@ -1365,15 +1364,13 @@ def _is_non_retriable_bad_request(e: Exception) -> bool:
         # A tool_call whose `arguments` string was truncated mid-value is stored
         # verbatim in the message history, so every later request replays those
         # bytes and a strictly-parsing provider rejects the whole body. Retrying
-        # re-sends the identical fragment, so it can never clear: one batch burned
-        # all 10 attempts and ~15.7h of backoff per trajectory before failing
-        # anyway. Seen from Anthropic as "Failed to parse tool call arguments" and
+        # re-sends the identical fragment, so it can never clear. Seen from Anthropic as "Failed to parse tool call arguments" and
         # via OpenRouter->Tencent as "forward bad request, [HTTP 400] ...
         # Unterminated string starting at: line 1 column 9 (char 8)".
         "unterminated string starting at",
         "failed to parse tool call arguments",
         # Lane can't accept the prompt's file block; the attachment replays on
-        # every retry so it never clears. Burned 21 branches / 62 min once.
+        # every retry so it never clears.
         "does not support file content blocks",
     ]
 
@@ -1701,8 +1698,7 @@ def _build_cas_spend_headers(
     if root_pipeline_run_id := root_pipeline_run_id_ctx.get():
         hdrs["root_pipeline_run_id"] = root_pipeline_run_id
     # Rides the existing `purpose` tag, overwriting any value already
-    # there: for synth spend the delivery/R&D split is the slice that
-    # has to survive into billing.
+    # there: the purpose tag must survive into cost attribution.
     if (synth_spend_purpose := synth_spend_purpose_ctx.get()) and (
         hdrs["service"] == "synthetic" or triggered_by_ctx.get() == "synth"
     ):

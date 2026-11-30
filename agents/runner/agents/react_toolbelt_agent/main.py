@@ -155,7 +155,7 @@ class ReActAgent:
             else None
         )
         self._step_number: int = 0
-        # Off by default: 29% of completed Julius Gemini runs had 3+ cut-offs in a row.
+        # Off by default; some Gemini runs truncate repeatedly.
         self.max_consecutive_truncations: int = int(
             cast(int | float | str, config.get("max_consecutive_truncations") or 0)
         )

@@ -2155,7 +2155,7 @@ class StirrupAgent:
                 self.status = AgentStatus.FAILED
             elif self.complete_on_budget_exhausted:
                 # Turn cap reached without finish, in complete mode: grade the
-                # deliverable on disk (Crosby grades whatever exists at stop,
+                # deliverable on disk (the grader grades whatever exists at stop,
                 # whatever the reason).
                 logger.info(
                     f"Max turns ({self.max_turns}) reached; completing so the "

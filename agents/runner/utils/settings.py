@@ -245,7 +245,7 @@ class Settings(BaseSettings):
             # with no X-Work-Unit. Log the resolved value (None means the ctx
             # was never set at the worker entrypoint) to pinpoint the gap.
             logger.debug(f"queue_monitor X-Work-Unit resolved={work_unit}")
-            # rfc/2026-07-01-llm-gateway-caller-supplied-timeout.md. Read T
+            # Caller-supplied gateway timeout T. Read T
             # BEFORE widening our own deadline — the header must stay at T.
             call_timeout = kwargs.get("timeout")
             if isinstance(call_timeout, (int, float)) and call_timeout > 0:

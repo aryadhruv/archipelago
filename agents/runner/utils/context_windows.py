@@ -95,10 +95,6 @@ CONTEXT_WINDOW_TOKENS: dict[str, int] = {
     "gemini-3.6-flash": 1_048_576,
     "gemini-3.7-flash": 1_048_576,
     "gemini-3.8-flash": 1_048_576,
-    # Panther vendor checkpoint, served by the gateway as gemini/gemini-mb.
-    "gemini-mb": 1_048_576,
-    "gemini-mb-vendor-1": 1_048_576,
-    "gemini-mb-vendor-1-zdr": 1_048_576,
     # xAI
     "grok-3": 131_072,
     "grok-3-mini": 131_072,

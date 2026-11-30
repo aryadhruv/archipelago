@@ -1,8 +1,7 @@
 """Context-window budgeting for agent loops.
 
-Two independent problems, both surfaced by production runs (six runs
-killed by ``prompt is too long: 1124770 tokens > 1000000 maximum``, with
-``context_window_fallbacks=None`` so the 400 was unrecoverable):
+Two independent problems, which together let a run die on ``prompt is too
+long`` (unrecoverable with ``context_window_fallbacks=None``):
 
 1. **Nothing measures the prompt before it is sent.** ``trim_to_budget``
    drops the oldest assistant turns until the history is back under budget.
@@ -17,12 +16,11 @@ killed by ``prompt is too long: 1124770 tokens > 1000000 maximum``, with
 2. **The in-process token estimate is not the number the provider bills.**
    litellm ships no Anthropic tokenizer for claude-3+, so ``token_counter``
    silently falls back to the OpenAI one — ``anthropic/claude-*`` and
-   ``gpt-4o`` return the identical count. Measured on the payloads that
-   killed those runs: 3.35-3.72 estimated chars/token against **2.54
-   actually billed**, i.e. the estimate is 32-47% low, in the dangerous
-   direction. It is also blind to the tool schemas, which cost ~106k tokens
-   on the 333-tool gateway those runs used — 10.6% of the window consumed
-   before the first token of work. A budget built on the raw estimate
+   ``gpt-4o`` return the identical count. On dense tool payloads: 3.35-3.72
+   estimated chars/token against **2.54 actually billed**, i.e. the estimate
+   is 32-47% low, in the dangerous direction. It is also blind to the tool
+   schemas, which on a large tool gateway can cost ~100k tokens — a tenth of
+   the window consumed before the first token of work. A budget built on the raw estimate
    believes it has 850k of headroom while really having ~600k.
 
    ``PromptTokenProjector`` fixes both without a per-model constant: it
@@ -31,9 +29,8 @@ killed by ``prompt is too long: 1124770 tokens > 1000000 maximum``, with
    floor and any fixed per-request overhead ride along inside the anchor and
    only the marginal density has to be learned.
 
-Counting is not free — measured ~190 ms on a 1M-token history — but it is
-0.08% of an LLM call whose p100 in the failing batch was 241.8 s. Callers
-still count once per step and reuse the number.
+Counting is not free (~190 ms on a 1M-token history) but small next to an
+LLM call. Callers still count once per step and reuse the number.
 """
 
 import math
@@ -180,8 +177,7 @@ def resolve_compaction_cutoff(
 # Trim down to this fraction of the window rather than merely back under the
 # limit. Trimming to exactly the limit re-triggers on almost every following
 # step, and every trim invalidates the prompt cache from the first dropped
-# message on — 76% of the prompt tokens in the failing batch were cache
-# reads at ~0.1x rate, which a re-write bills at ~1.25x.
+# message on — cached prompt tokens bill at ~0.1x, a re-write at ~1.25x.
 DEFAULT_TRIM_FLOOR = 0.60
 
 # Ratio of provider-billed tokens to litellm-estimated tokens, used until the

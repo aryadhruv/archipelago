@@ -3,8 +3,8 @@
 Every CLI harness has the same gap: the CLI takes a prompt string, so anything
 an expert attached to the task — a PDF, a spreadsheet, an image — has to be
 written to disk by the app and named in the prompt. The apps
-(the opencode and claude agent harnesses) both take the same
-three-field attachment (``filename``/``format``/``file_data``) and both
+(the CLI agent harnesses) all take the same
+three-field attachment (``filename``/``format``/``file_data``) and
 materialize it the same way, so the harness-side extraction belongs in one
 place rather than once per agent.
 
@@ -185,7 +185,7 @@ async def extract_image_attachments(messages: list[Any]) -> list[dict[str, str]]
 
     For harnesses whose app has no separate image channel: the image becomes a
     file on disk like any other attachment, and the agent's read tool renders
-    it (opencode's Read handles image/* and PDF natively). Async because an
+    it (CLI read tools commonly handle image/* and PDF natively). Async because an
     `image_url` block may carry a remote https URL, unlike a file block.
 
     Raises ImageFetchError when a URL cannot be resolved or an image exceeds

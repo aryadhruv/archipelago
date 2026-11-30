@@ -1,7 +1,6 @@
 """Fetch remote image URLs and re-encode them as data: URLs.
 
-CLI-wrapping agent harnesses (codex_agent, claude_code_agent, gemini_cli_agent,
-cursor_agent, …) all share the same problem: the CLI's image-input flag takes a
+CLI-wrapping agent harnesses all share the same problem: the CLI's image-input flag takes a
 local file path, but task definitions in the platform commonly embed images as
 `image_url` blocks with remote URLs (presigned S3, https). Rather than each
 MCP server doing its own outbound HTTP — which would multiply SSRF surface,

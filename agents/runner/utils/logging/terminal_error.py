@@ -3,8 +3,7 @@
 Agents log their terminal exception and then build an ``AgentTrajectoryOutput``
 that does not carry it, so a failure reaches the platform with a status and no reason.
 Reading it back from ``trajectory_logs`` loses a race it cannot win — completion
-is a foreground POST, logging drains from a background queue (measured on dev:
-3 of 5 failures). This keeps the reason on the path that already has it.
+is a foreground POST, logging drains from a background queue. This keeps the reason on the path that already has it.
 
 Mirrors ``final_answer``: same capture-at-log, pop-at-save shape, one sink rather
 than editing ``_build_output`` in 48 agents and every agent added after. Keyed by
