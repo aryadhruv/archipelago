@@ -1,7 +1,7 @@
 """MCQ Exact Match eval for multiple-choice benchmarks (e.g. MMLU-Pro).
 
 Extracts the model's answer letter (A–J) from its final response using the
-same two-pass extraction logic as the MMLU-Pro OSS harness (compute_accuracy.py):
+same two-pass extraction logic as the MMLU-Pro reference harness (compute_accuracy.py):
   1. Regex: "answer is (X)" or "answer is (X)"
   2. Fallback: "Answer: X"
   3. Final fallback: last standalone A–J letter in the response
@@ -21,7 +21,7 @@ CHOICE_LETTERS = set("ABCDEFGHIJ")
 
 
 def _extract_answer(text: str) -> str | None:
-    """Mirror MMLU-Pro OSS extract_answer (level 'l2') from compute_accuracy.py."""
+    """Mirror MMLU-Pro reference extract_answer (level 'l2') from compute_accuracy.py."""
     match = re.search(r"answer is \(?([A-J])\)?", text)
     if match:
         return match.group(1)
@@ -29,7 +29,7 @@ def _extract_answer(text: str) -> str | None:
 
 
 def _extract_again(text: str) -> str | None:
-    """Mirror MMLU-Pro OSS extract_again from compute_accuracy.py."""
+    """Mirror MMLU-Pro reference extract_again from compute_accuracy.py."""
     match = re.search(r".*[aA]nswer:\s*([A-J])", text)
     if match:
         return match.group(1)
@@ -37,7 +37,7 @@ def _extract_again(text: str) -> str | None:
 
 
 def _extract_final(text: str) -> str | None:
-    """Mirror MMLU-Pro OSS extract_final from compute_accuracy.py.
+    """Mirror MMLU-Pro reference extract_final from compute_accuracy.py.
 
     Returns the last standalone A–J letter in the response.
     """

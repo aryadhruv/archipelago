@@ -30,7 +30,7 @@ def final_answer_sink(message: loguru.Message) -> None:
     # records are live-stream telemetry the durable trajectory_logs deliberately
     # drops and re-emits later. Skipping them here keeps the captured value
     # byte-identical to what the log-based reader returns, which is the invariant
-    # the S3 read cutover (PR5) parity-checks against.
+    # the S3 reader parity-checks against.
     if record["extra"].get("ephemeral"):
         return
     trajectory_id = record["extra"].get("trajectory_id")

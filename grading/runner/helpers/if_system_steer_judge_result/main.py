@@ -1,7 +1,7 @@
 """Batch system-steer judge helper implementing AdvancedIF SystemSteerIFRubricsJudge.
 
 Makes a single LLM call with ALL criteria for a task batched as rubrics,
-matching the OSS evaluation approach. Returns a per-criterion result dict
+matching the reference evaluation approach. Returns a per-criterion result dict
 keyed by criteria text.
 """
 

@@ -765,8 +765,7 @@ _REQUIRED_ENV_ON_MODAL = ("MODAL_IDENTITY_TOKEN", "MODAL_OIDC_ROLE_ARN")
 #
 # Requiring the pair when ANY is present means the check only goes quiet if all
 # three are absent. None exists off Modal, so the k8s/Docker fallback is
-# untouched. Raised by review on #21672, in three passes: the signal set, then
-# the trimming, then which variables may be trimmed at all.
+# untouched.
 # MODAL_IS_REMOTE is tested UNTRIMMED, exactly as `_get_s3_session` tests it
 # (`modal_helpers.py:173`). That is deliberate and it is the whole point: this
 # preflight must never be LOOSER than the thing it protects. Trimming it made
@@ -849,7 +848,7 @@ async def _main() -> None:
         # exception can reach a sandbox.
         cancelled_exceptions=(),
         # NOT `budget_stop_ctx`: a denial raised inside a verifier task cannot
-        # reach a read out here. Devin caught this on #21672.
+        # reach a read out here.
         read_budget_stop=budget_stop,
     )
 

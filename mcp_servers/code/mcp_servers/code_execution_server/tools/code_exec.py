@@ -220,8 +220,8 @@ def code_exec(
 ) -> CodeExecResponse:
     """Execute a shell command in a sandboxed environment. The 'code' parameter is a shell command string (e.g., 'ls -la', 'pip install pandas'). To run Python, use 'python -c \"your_code\"' or write a script file and execute it. Returns stdout, stderr, and exit code. Do NOT pass raw Python code directly. /proc and /sys are unavailable, so process tools such as ps, top and pgrep do not work."""
     # The command arrives either flat (``code``, as the description and README
-    # document it) or inside the ``request`` wrapper this tool has advertised
-    # since #10. Both are accepted; a flat ``code`` wins when both are sent.
+    # document it) or inside the ``request`` wrapper this tool has advertised.
+    # Both are accepted; a flat ``code`` wins when both are sent.
     if code is None and request is not None:
         code = request.code
 

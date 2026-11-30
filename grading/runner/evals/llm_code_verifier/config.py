@@ -90,7 +90,6 @@ MAX_CODE_LENGTH_CHARS: int = 10_000
 # enables it for grading AND test-run in one edit.
 CTX_ALLOWED_SUBDIRS: tuple[str, ...] = ("filesystem", ".apps_data")
 
-# LiteLLM-format model identifier. PR 2 (codegen endpoint) consumes this; PR 1
-# only stores it on the EvalConfig so the form renders correctly.
+# LiteLLM-format model identifier for the codegen endpoint.
 DEFAULT_CODEGEN_MODEL: str = "anthropic/claude-opus-4-7"
 DEFAULT_CODEGEN_TEMPERATURE: float = 0.2

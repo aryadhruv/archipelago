@@ -1,4 +1,4 @@
-"""HLE Judge eval — grades model responses using the exact OSS judge prompt.
+"""HLE Judge eval — grades model responses using the reference judge prompt.
 
 The judge extracts the model's final answer and determines correctness,
 handling equivalent numerical/algebraic formats. Works identically for both
@@ -24,9 +24,9 @@ from runner.utils.trajectory import extract_final_assistant_response
 # Default timeout for the judge LLM call (3 minutes)
 LLM_JUDGE_TIMEOUT = 180
 
-# Verbatim judge prompt from the OSS harness.
+# Verbatim judge prompt from the reference harness.
 # Source: https://github.com/centerforaisafety/hle/blob/main/hle_eval/run_judge_results.py
-# The OSS harness sends a single user message with no system prompt.
+# The reference harness sends a single user message with no system prompt.
 JUDGE_PROMPT_TEMPLATE = """\
 Judge whether the following [response] to [question] is correct or not based on the precise and unambiguous [correct_answer] below.
 
@@ -56,7 +56,7 @@ class HLEJudgeResponse(BaseModel):
 
 
 async def hle_judge_eval(input: EvalImplInput) -> VerifierResult:
-    """Grade an HLE question using the OSS-faithful LLM judge."""
+    """Grade an HLE question using the reference LLM judge."""
     verifier_values = input.verifier.verifier_values or {}
     task_id = input.verifier.task_id or "unknown"
 
@@ -98,7 +98,7 @@ async def hle_judge_eval(input: EvalImplInput) -> VerifierResult:
     extra_args = input.grading_settings.llm_judge_extra_args or {}
 
     try:
-        # Single user message — no system prompt, matching the OSS harness.
+        # Single user message — no system prompt, matching the reference harness.
         messages = [{"role": "user", "content": judge_prompt}]
         response = await call_llm(
             model=model,

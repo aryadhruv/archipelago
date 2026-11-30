@@ -1873,7 +1873,7 @@ async def generate_response(
     # Route via the LLM Gateway (DEV only) or LiteLLM proxy + ship
     # spend-attribution tags through extra_headers. Tags via headers bypass
     # litellm 1.83.10's default-deny strip via the proxy's
-    # `extra_spend_tag_headers` allowlist; gateway PR #32 forwards them.
+    # `extra_spend_tag_headers` allowlist; the gateway forwards them.
     workload = (
         "trajectory_batch" if trajectory_batch_id_ctx.get() else "trajectory_single"
     )
@@ -2002,8 +2002,8 @@ async def generate_response(
         cas_latency_ms = int((time.perf_counter() - start) * 1000)
         cas_call_id, cas_attempt = correlation_from_spend_headers(spend_headers)
         # `kwargs["api_key"]` is the shared proxy/gateway credential
-        # `apply_llm_target` authenticated with; #19315 dropped it and
-        # trajectory went 100% -> 0% because this file bypasses CasBridge and
+        # `apply_llm_target` authenticated with; dropping it once took
+        # trajectory attribution from 100% to 0%, because this file bypasses CasBridge and
         # so has no response-header fallback. See `shared_credential_fields`.
         #
         # Gateway/proxy keys are CAS-denylisted, so they are not derived.
@@ -2186,8 +2186,8 @@ async def call_responses_api(
         cas_latency_ms = int((time.perf_counter() - start) * 1000)
         cas_call_id, cas_attempt = correlation_from_spend_headers(spend_headers)
         # `kwargs["api_key"]` is the shared proxy/gateway credential
-        # `apply_llm_target` authenticated with; #19315 dropped it and
-        # trajectory went 100% -> 0% because this file bypasses CasBridge and
+        # `apply_llm_target` authenticated with; dropping it once took
+        # trajectory attribution from 100% to 0%, because this file bypasses CasBridge and
         # so has no response-header fallback. See `shared_credential_fields`.
         #
         # Gateway/proxy keys are CAS-denylisted, so they are not derived.
