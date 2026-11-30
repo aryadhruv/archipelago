@@ -482,7 +482,7 @@ class LoopTruncatedToolsAgent(NoToolCallsTurnMixin):
             self.model if self._litellm_routes_responses else self._api_model
         )
 
-        # ── Context-window management (BELLA-616) ───────────────────────
+        # ── Context-window management ───────────────────────
         # Fraction of the model's input window above which the oldest turns
         # are dropped before the request is dispatched. 0.0 (the default)
         # disables the whole mechanism — including the
@@ -522,7 +522,7 @@ class LoopTruncatedToolsAgent(NoToolCallsTurnMixin):
         self.spill_oversized_results: bool = _coerce_bool(
             config.get("spill_oversized_results"), default=False
         )
-        # Comma-separated string (the Studio text field) or list (API configs);
+        # Comma-separated string (the platform's text field) or list (API configs);
         # list("a,b") would yield ['a', ',', 'b'], so the string must be split.
         disabled = config.get("disabled_tools") or []
         if isinstance(disabled, str):
@@ -728,8 +728,7 @@ class LoopTruncatedToolsAgent(NoToolCallsTurnMixin):
         means the anchored messages plus the newest turn are themselves over
         the limit, so the retry would carry the byte-identical prompt the
         provider just refused — the caller must re-raise rather than spend
-        the remaining `max_steps` collecting the same 400 over and over
-        (BELLA-615's resend bug, in a new place).
+        the remaining `max_steps` collecting the same 400 over and over.
         """
         estimate = self._pending_prompt_estimate
         self._pending_prompt_estimate = None

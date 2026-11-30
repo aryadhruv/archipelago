@@ -26,7 +26,7 @@ dependencies = [
     "litellm==1.84.0",
     "loguru>=0.7.3",
     # modal-1.6.1 required for:
-    # plain Sandbox.create defaulting to sandbox v2 (STPL-206)
+    # plain Sandbox.create defaulting to sandbox v2
     # Sandbox._experimental_set_outbound_network_policy (harbor 0.18.0)
     "modal==1.6.1",
     "openpyxl>=3.1.0",
@@ -41,12 +41,8 @@ dependencies = [
 ]
 
 [tool.setuptools]
-# Declare the shipped package explicitly. Without this, setuptools' flat-layout
-# auto-discovery sees BOTH top-level dirs (runner/ and the CI-only linting/) and
-# refuses to build: "Multiple top-level packages discovered in a flat-layout".
-# That breaks every consumer doing `uv pip install -e agents` — which
-# is how the Foundry app repos' Smoke Test workflows install this package, so
-# their CI has been red across the fleet since linting/ landed.
+# Declare the shipped package explicitly so setuptools' flat-layout
+# auto-discovery doesn't pick up other top-level dirs and refuse to build.
 packages = ["runner"]
 
 [dependency-groups]

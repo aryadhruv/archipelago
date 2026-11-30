@@ -5,9 +5,8 @@ server-minted presigned POST policy — it holds **no AWS credentials** and make
 no per-batch server call. This module is the pure HTTP + gzip primitive; the log
 sink in ``api_logger.py`` calls it to persist log parts to S3.
 
-Wire format is the shared contract with the server reader in
-``rl-studio/server/packages/trajectory_logs/s3_store.py`` — keep the part/manifest
-naming and the gzip-NDJSON encoding in lockstep with that module.
+Wire format is the shared contract with the server's log reader — keep the
+part/manifest naming and the gzip-NDJSON encoding in lockstep with it.
 
 Durability & the raise-on-exhaustion contract
 ----------------------------------------------

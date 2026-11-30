@@ -135,17 +135,15 @@ TOOL_ARGUMENT_PARSE_RECOVERY_PROMPT = (
 # not a signal that the task is done: reasoning models (observed on Kimi K3 via
 # the Fireworks MTP router) can spend a whole turn in `reasoning_content` and
 # emit an empty completion. Telling that model to "use the finish tool" reads as
-# an order to stop, and it obeys mid-task — one Project Balboa trajectory
+# an order to stop, and it obeys mid-task — one trajectory
 # finished at step 19/100 with the deliverable unwritten and scored 0, its final
 # answer opening "I was directed to finish before I could write the output file
 # to disk." Nudge it to continue instead; every other agent in the runner
 # already does ("...Please continue completing the task.").
 # These three nudges are injected as user turns, so they also have to be stripped
-# from delivered transcripts: rl-studio's `HARNESS_TURN_PATTERNS`
-# (packages/islands/implementations/gdm/utils/trajectory_export.py) matches each
-# on its OPENING sentence. Reword an opening and update that list in the same
-# change, or the nudge ships to the customer -- which is what the last rewording
-# of these prompts did, silently, until DEP-1019.
+# from delivered transcripts: the server's transcript export matches each on its
+# OPENING sentence. Reword an opening and update those patterns in the same change,
+# or the nudge ships in the delivered transcript.
 EMPTY_TURN_RECOVERY_PROMPT = (
     "Your last turn returned no content and no tool calls. That was an empty "
     "response, not a completed task. Continue working by calling a tool."
@@ -310,7 +308,7 @@ def _coerce_bool(value: Any, *, default: bool) -> bool:
     """Coercion for a config value that is meant to be a boolean.
 
     Sibling of `_coerce_choice`, and for the same reason: `agent_config_values`
-    is a passthrough dict with no server-side validation, so the Studio checkbox
+    is a passthrough dict with no server-side validation, so the platform's checkbox
     sends a real bool but an API- or import-set config can carry the STRING
     "false". Bare `bool()` reads that as True — activating the mechanism its
     author switched off. Strings are read for their meaning; anything else falls
@@ -466,7 +464,7 @@ class StirrupAgent:
 
         # Optional MCP tools to hide from the model (e.g.
         # "stirrup_code_execution_read_image_file"). Accepts a comma-separated
-        # string — what the Studio text field submits — or a list, which is what
+        # string — what the platform's text field submits — or a list, which is what
         # API-set configs have always passed. Empty = expose every platform tool
         # (the default, so existing configs behave exactly as before).
         #
@@ -1927,8 +1925,8 @@ class StirrupAgent:
         Default mode: the raw wall budget, unchanged (expiry is ERROR, as today).
         complete_on_budget_exhausted: move the hard cancel out past the graceful
         in-loop stop by (idle credit cap + one worst-case in-flight turn), so the
-        graceful COMPLETED stop lands first. Mirrors lighthouse
-        harnesses/harbor/adapter.py::_credited_agent_timeout: clamp under the
+        graceful COMPLETED stop lands first. Mirrors the Harbor adapter's
+        credited agent timeout: clamp under the
         runner ceiling (runner/main.py wraps every agent in
         asyncio.timeout(AGENT_TIMEOUT_SECONDS)); a backstop at/above it would
         race the runner and could turn a graded partial into an uncaught ERROR.

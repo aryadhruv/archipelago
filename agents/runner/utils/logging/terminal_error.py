@@ -1,7 +1,7 @@
 """Capture the last ERROR/CRITICAL log emission per trajectory.
 
 Agents log their terminal exception and then build an ``AgentTrajectoryOutput``
-that does not carry it, so a failure reaches Studio with a status and no reason.
+that does not carry it, so a failure reaches the platform with a status and no reason.
 Reading it back from ``trajectory_logs`` loses a race it cannot win — completion
 is a foreground POST, logging drains from a background queue (measured on dev:
 3 of 5 failures). This keeps the reason on the path that already has it.
@@ -19,14 +19,14 @@ from typing import Any
 
 import loguru
 
-# Matches Studio's `_MAX_FAULT_REASON_CHARS` — more bytes just get trimmed on
+# Matches the platform's `_MAX_FAULT_REASON_CHARS` — more bytes just get trimmed on
 # arrival.
 _MAX_ERROR_CHARS = 4096
 
 _last_terminal_error: dict[str, str] = {}
 _last_terminal_fault: dict[str, dict[str, object]] = {}
 
-# The bind key an agent states its cause under, so Studio classifies from that
+# The bind key an agent states its cause under, so the platform classifies from that
 # rather than pattern-matching the prose — which it has misread in both
 # directions. Build the value with `budget_exhausted()` below, never by hand.
 FAULT_BIND_KEY = "fault"
@@ -50,7 +50,7 @@ def terminal_error_sink(message: loguru.Message) -> None:
     _last_terminal_error[trajectory_id] = text[:_MAX_ERROR_CHARS]
     # Set together, from THIS record. Writing the fault only when one is bound
     # would leave a later unbound error pairing its prose with an older
-    # descriptor — and Studio prefers the descriptor, so the stale one wins.
+    # descriptor — and the platform prefers the descriptor, so the stale one wins.
     fault = record["extra"].get(FAULT_BIND_KEY)
     if isinstance(fault, dict) and fault.get("kind"):
         _last_terminal_fault[trajectory_id] = dict(fault)
@@ -84,13 +84,13 @@ def pop_terminal_fault(trajectory_id: str) -> dict[str, object] | None:
 
 
 class FaultKind(StrEnum):
-    """What went wrong, as the agent knows it. Studio dispatches on this."""
+    """What went wrong, as the agent knows it. The platform dispatches on this."""
 
     BUDGET_EXHAUSTED = "budget_exhausted"
     EMPTY_RESPONSE = "empty_response"
     CONTEXT_EXCEEDED = "context_exceeded"
     # Carries the HTTP status instead of naming a class: the code decides, and
-    # several codes map to more than one class. Studio dispatches on
+    # several codes map to more than one class. The platform dispatches on
     # `status_code`, the way `budget_exhausted` dispatches on `budget`.
     LLM_HTTP_STATUS = "llm_http_status"
     TOOL_TIMEOUT = "tool_timeout"
@@ -157,7 +157,7 @@ def model_timeout(timeout_sec: float) -> dict[str, Any]:
 
 
 def harness(name: str, last_status: str | None = None) -> dict[str, Any]:
-    """Descriptor for a remote harness, such as Taiga, that did not deliver a run.
+    """Descriptor for a remote harness that did not deliver a run.
 
     `last_status` is the run's status when we gave up; None means unreachable.
     """

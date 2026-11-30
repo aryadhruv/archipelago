@@ -11,15 +11,15 @@ from runner.utils.logging.terminal_error import pop_terminal_error, pop_terminal
 from .webhook import report_trajectory_result
 
 # `cancelled` is excluded deliberately: it is normally an intended action, and
-# Studio's fault columns scope it out for the same reason.
+# The platform's fault columns scope it out for the same reason.
 _FAILING_STATUSES = frozenset({AgentStatus.ERROR, AgentStatus.FAILED})
 
 
 def snapshot_id_from_output(output: AgentTrajectoryOutput, key: str) -> str | None:
     """A snapshot id an AGENT built itself, when the runner captured none.
 
-    An agent that produces its own tree -- aide_code_agent's submission,
-    lighthouse_code_agent's reconstructed diff pair -- uploads to S3 and reports
+    An agent that produces its own tree -- e.g. aide_code_agent's submission --
+    uploads to S3 and reports
     the id on its output, so the runner forwards it over the ordinary webhook
     fields rather than each agent inventing a channel.
 
@@ -41,7 +41,7 @@ async def save_results(
     datadir_images: list[dict[str, str]] | None = None,
 ):
     """
-    Save trajectory results by reporting to RL Studio.
+    Save trajectory results by reporting to the platform.
 
     In the new architecture, S3 snapshot upload is handled by the environment
     sandbox. This function just reports results via webhook.
@@ -66,12 +66,12 @@ async def save_results(
             nothing downloads it, and it registers without an S3 listing.
     """
     # Denormalize the captured final answer onto the output so it rides the
-    # completion webhook into `trajectories.final_answer` (RLS-9433). Prefer an
+    # completion webhook into `trajectories.final_answer`. Prefer an
     # explicitly-set value; otherwise take the last sink-captured emission.
     if output.final_answer is None:
         output.final_answer = pop_final_answer(trajectory_id)
 
-    # Same denormalization for the failure reason (RLS-10735). Popped either way
+    # Same denormalization for the failure reason. Popped either way
     # so the store never retains an entry for a run that ended clean.
     captured_error = pop_terminal_error(trajectory_id)
     captured_fault = pop_terminal_fault(trajectory_id)

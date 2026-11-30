@@ -55,7 +55,7 @@ MAX_STATE_CHARS = 60000
 
 @dataclass(frozen=True)
 class JevConfig:
-    """Jev knobs the agent variants read from their Studio agent config."""
+    """Jev knobs the agent variants read from their platform agent config."""
 
     candidate_samples: int = 2
     finish_gate: bool = True
@@ -138,7 +138,7 @@ def _as_bool(raw: Any, default: bool) -> bool:
         return default
     if isinstance(raw, bool):
         return raw
-    # Studio config values arrive as strings from some form paths, where
+    # The platform config values arrive as strings from some form paths, where
     # bool("false") would be True.
     if isinstance(raw, str):
         return raw.strip().lower() in {"1", "true", "yes", "on"}

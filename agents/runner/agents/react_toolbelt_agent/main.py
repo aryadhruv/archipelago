@@ -96,7 +96,7 @@ TRUNCATED_REPLY_MESSAGE = (
 
 
 def _coerce_bool(value: Any, *, default: bool) -> bool:
-    """bool, or "true"/"false"/"0"/0 from Studio form paths; anything else is ``default``."""
+    """bool, or "true"/"false"/"0"/0 from platform form paths; anything else is ``default``."""
     if isinstance(value, bool):
         return value
     if isinstance(value, str):

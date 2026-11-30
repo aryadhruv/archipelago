@@ -63,12 +63,12 @@ async def _post_log_batch(batch: list[dict[str, Any]]) -> None:
 
 
 async def _api_log_worker() -> None:
-    """Drain the queue in batches and ship logs to the RL Studio API."""
+    """Drain the queue in batches and ship logs to the platform API."""
     if _log_queue is None:
         print("[Trajectory Log API] Queue not initialized")
         return
 
-    print("[Trajectory Log API] Shipping logs via RL Studio API")
+    print("[Trajectory Log API] Shipping logs via the platform API")
     try:
         while True:
             try:
@@ -124,7 +124,7 @@ async def _ensure_worker_started() -> None:
 
 
 async def api_sink(message: loguru.Message) -> None:
-    """Queue a log message to be persisted via the RL Studio internal API."""
+    """Queue a log message to be persisted via the platform's internal API."""
     global _stopping
 
     record = getattr(message, "record", None)
@@ -150,7 +150,7 @@ async def api_sink(message: loguru.Message) -> None:
 
         log_data = {
             # Minted once at capture by the patcher so the S3 sink writes the SAME id
-            # for this line (RLS-9809); a local mint is counted, not silent.
+            # for this line; a local mint is counted, not silent.
             "trajectory_log_id": resolve_trajectory_log_id(record),
             "trajectory_id": trajectory_id,
             "log_timestamp": record["time"],

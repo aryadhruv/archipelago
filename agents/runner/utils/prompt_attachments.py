@@ -14,7 +14,7 @@ different harnesses. An attachment one harness forwards and the other silently
 drops would make the pair incomparable for reasons that have nothing to do
 with the skill under test.
 
-Two block shapes arrive from Studio's message conversion
+Two block shapes arrive from the platform's message conversion
 (``models/msg_representations.py``):
 
 * ``{"type": "file", "file": {...}}`` — every non-image attachment. Carries its
@@ -120,8 +120,7 @@ def extract_file_attachments(messages: list[Any]) -> list[dict[str, str]]:
 
     A document an expert attaches via "Upload to context" reaches the agent as
     a litellm file block, which the text-only `extract_task` drops on the floor
-    because it is not text — so the attachment silently never reached the model
-    (OBI-85).
+    because it is not text — so the attachment silently never reached the model.
 
     Synchronous: file blocks always carry their bytes inline (the server has
     already resolved S3 to base64), so there is no remote URL to fetch. A block
@@ -152,7 +151,7 @@ def extract_file_attachments(messages: list[Any]) -> list[dict[str, str]]:
 def extract_image_blocks(messages: list[Any]) -> list[dict[str, Any]]:
     """Every ``image_url`` content block, unresolved, in order.
 
-    Handles both shapes seen in Studio multimodal tasks::
+    Handles both shapes seen in platform multimodal tasks::
 
         {type: "image_url", image_url: {url: "data:...", detail?: "high"}}
         {type: "image_url", image_url: "https://..."}

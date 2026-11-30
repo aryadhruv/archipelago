@@ -1,9 +1,9 @@
 """Upload a tar.gz into a running sandbox's filesystem via /data/populate.
 
 Extracted from ``scripted_turns_agent.file_staging`` so agents outside that
-package can reuse it. The OSS-published agent set (``INCLUDED_AGENT_FOLDERS``)
+package can reuse it. The published agent set (``INCLUDED_AGENT_FOLDERS``)
 does not include ``scripted_turns_agent``, so importing it from
-``loop_truncated_tools_agent`` pulled an unpublished agent into the OSS import
+``loop_truncated_tools_agent`` pulled an unpublished agent into the published import
 closure — this is the shared home that avoids that, rather than a second copy
 of a signing flow it would be easy to get subtly wrong.
 
@@ -23,7 +23,7 @@ from runner.utils.signing import sign_env_runner_request
 
 # The env-runner subsystem that /data/populate extracts into, and the mount
 # Code Execution sees. Defined here rather than imported from
-# scripted_turns_agent.constants: that package is outside the OSS-published
+# scripted_turns_agent.constants: that package is outside the published
 # agent set, and importing it here would put it back in the import closure.
 #
 # Deliberately NOT a parameter. /data/populate will just as happily extract

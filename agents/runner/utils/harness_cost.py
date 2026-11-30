@@ -1,4 +1,4 @@
-"""Cost accounting for harnesses whose model calls happen outside Studio.
+"""Cost tracking for harnesses whose model calls happen outside the platform.
 
 A CLI harness runs a vendor CLI that opens its own connection to the gateway, so
 the in-process gate/accrue hooks in ``runner.utils.llm`` never see a call and the
@@ -132,7 +132,7 @@ def price_usage_metrics(
 ) -> float | None:
     """Cost (USD) of one harness run's aggregated token counts, cache-aware.
 
-    Mirrors the server-side ``packages/budget/estimate.py:price_usage``. Returns
+    Mirrors the server-side usage pricing. Returns
     None when there is nothing to price, and — with ``default_rates=False`` —
     when the model has no rate card.
     """

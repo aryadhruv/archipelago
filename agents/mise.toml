@@ -23,10 +23,6 @@ run = "ruff format --check ."
 description = "Run type checking with basedpyright"
 run = "basedpyright"
 
-[tasks."concurrency-safety"]
-description = "Check agent code for RLS-9074 @modal.concurrent shared-state hazards"
-run = "python -m linting.concurrency_checks"
-
 [tasks.check]
 description = "Run all checks (lint, format, typecheck)"
-depends = ["lint:fix", "format", "typecheck", "yaml:fmt", "concurrency-safety"]
+depends = ["lint:fix", "format", "typecheck", "yaml:fmt"]

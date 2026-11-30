@@ -3,7 +3,7 @@
 Agents across the runner emit their final answer as a structured log line
 (``logger.bind(message_type="final_answer").info(<answer>)``). This sink
 snapshots the most recent such emission per trajectory into an in-memory store
-so the runner can denormalize it onto the trajectory row at completion (RLS-9433)
+so the runner can denormalize it onto the trajectory row at completion
 — without a consumer re-scanning the full transcript or (post-offload) fetching
 it from S3.
 

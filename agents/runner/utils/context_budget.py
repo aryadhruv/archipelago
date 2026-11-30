@@ -1,6 +1,6 @@
 """Context-window budgeting for agent loops.
 
-Two independent problems, both surfaced by BELLA-616 (six production runs
+Two independent problems, both surfaced by production runs (six runs
 killed by ``prompt is too long: 1124770 tokens > 1000000 maximum``, with
 ``context_window_fallbacks=None`` so the 400 was unrecoverable):
 
@@ -132,7 +132,7 @@ def compaction_timeout_from_config(config: Mapping[str, object]) -> int | None:
 def _as_number(raw: object) -> float | None:
     """``raw`` as a finite float, or None. Bools and non-numeric strings are not
     numbers; numeric strings are, because config values arrive through the API
-    and CLI as well as the typed Studio form."""
+    and CLI as well as the platform's typed form."""
     if isinstance(raw, bool):
         return None
     if isinstance(raw, (int, float)):

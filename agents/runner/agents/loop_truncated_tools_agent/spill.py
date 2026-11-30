@@ -7,7 +7,7 @@ whole object out, no range parameter — because there is no tighter query to
 make. The observed case is Google Workspace's ``drive_file_download``, which
 returns file bytes base64-encoded; base64 measures ~2.1 tokens/char, so a
 100k-char export bills ~210k tokens against a 150k budget and is discarded
-whole, leaving the task unanswerable (BELLA-675 / BELLA-634).
+whole, leaving the task unanswerable.
 
 Spilling writes those bytes to the environment's ``/filesystem/`` instead and
 hands the model a path. That subsystem is shared with the Code Execution tool —

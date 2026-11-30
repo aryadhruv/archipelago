@@ -20,7 +20,7 @@ from uuid import uuid4
 # Where the patcher parks this line's durable row id, for every sink to read.
 TRAJECTORY_LOG_ID_KEY = "trajectory_log_id"
 
-# Set by very high-volume streams (Lighthouse's live feed is the first). Datadog bills
+# Set by very high-volume streams. Datadog bills
 # per ingested log; these lines carry a trajectory_id, so the durable sinks serve them.
 HIGH_VOLUME_EXTRA_KEY = "high_volume"
 
@@ -88,7 +88,7 @@ def resolve_trajectory_log_id(record: Any) -> str:
 
 
 def stamp_trajectory_log_id(record: Any) -> None:
-    """Loguru patcher: mint this line's `trajectory_log_id` ONCE, at capture (RLS-9809).
+    """Loguru patcher: mint this line's `trajectory_log_id` ONCE, at capture.
 
     The Postgres sink and the S3 sink are independent loguru sinks that share no state,
     so each used to mint its own id for the same captured line. That made the two stores

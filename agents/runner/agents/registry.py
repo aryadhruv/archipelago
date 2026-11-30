@@ -56,12 +56,7 @@ _CONTEXT_BUDGET_CONFIG_FIELDS = [
     _CONTEXT_COMPACTION_CUTOFF_FIELD,
 ]
 
-# Stirrup's Studio-facing knobs, hoisted so `indago_stirrup_agent` can share them
-# rather than carry a copy that drifts. Defined here, INSIDE the agent-registry
-# sync markers, so `sync_agent_definitions.sh` carries it to the server registry
-# along with the entries that use it. (The marker tokens are deliberately not
-# spelled out above: the OSS codegen asserts no marker text survives into
-# generated output, and prose quoting one trips it.)
+# Stirrup's platform-facing knobs.
 _STIRRUP_CONFIG_FIELDS = [
     TaskFieldSchema(
         field_id="timeout",
@@ -142,7 +137,7 @@ _STIRRUP_CONFIG_FIELDS = [
         label="LLM Idle Credit (seconds)",
         description=(
             "Cumulative cap on provider time-to-first-token idle (queue + "
-            "prefill) credited back against the wall-clock Timeout, so Studio-side "
+            "prefill) credited back against the wall-clock Timeout, so platform-side "
             "provider queueing does not eat a run's budget. A credit, not an "
             "exemption: measured per call as the wait before the first streamed "
             "output token and capped in total at this value. Includes reasoning "
@@ -691,24 +686,6 @@ _PROFOUND_REACT_CONFIG_FIELDS = [
         min_value=0,
         conditional_render_filter=[_eq_filter("accounting_mode", "cost_accounting")],
     ),
-]
-
-# Stirrup's fields, with ONE widened bound. A scanning tool is a single tool call
-# that runs for as long as the scan does -- observed up to 1h55m on the SECPRJ-1900
-# set -- while stirrup's `tool_call_timeout` is authored for ordinary tools and caps
-# the form at 600s. The cap is UI metadata (nothing server-side or in the runner
-# enforces it, which is why those scans completed), so this changes no behaviour;
-# it makes the agent's config able to EXPRESS the timeout its own docstring says it
-# needs, instead of an operator having to go around the form.
-#
-# Derived from the stirrup list rather than copied, so a field added to stirrup
-# still appears here. Only the named field is replaced.
-_INDAGO_STIRRUP_TOOL_TIMEOUT_MAX = 7200  # 2h, over the 1h55m observed worst case
-_INDAGO_STIRRUP_CONFIG_FIELDS = [
-    field.model_copy(update={"max_value": _INDAGO_STIRRUP_TOOL_TIMEOUT_MAX})
-    if field.field_id == "tool_call_timeout"
-    else field
-    for field in _STIRRUP_CONFIG_FIELDS
 ]
 
 AGENT_REGISTRY: dict[AgentConfigIds, AgentDefn] = {

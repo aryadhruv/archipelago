@@ -19,8 +19,8 @@ gateway_routing_enabled_ctx: ContextVar[bool | None] = ContextVar(
 )
 
 # Our read timeout must outwait the gateway's own clocks (edge deadline T+45,
-# plus queue wait) or we never receive its error. Duplicated from
-# rl-studio/server/utils/llm/main.py: separate Modal image, cannot import it.
+# plus queue wait) or we never receive its error. Duplicated from the server's
+# LLM client: separate Modal image, cannot import it.
 GATEWAY_CLIENT_RESPONSE_BUFFER_S = 60
 
 # Smaller on the direct path: no gateway queue wait to absorb, just a hop.
@@ -29,9 +29,8 @@ DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S = 30
 # Backend-resolved X-Priority (0..5) for this trajectory. Set at the worker
 # entrypoint from `AgentConfigResponse.resolved_priority`. Read by
 # `Settings.resolve_priority` so the worker doesn't need to mirror the
-# server-side workload → priority dict (single source of truth:
-# rl-studio/server/utils/llm/main.py:_SERVICE_TO_PRIORITY, consumed via
-# rl-studio/server/utils/llm/main.py:resolve_priority). Server also runs
+# server-side workload → priority dict (the server is the single source of
+# truth). Server also runs
 # the LLM_GATEWAY_PRIORITY_OVERRIDE PostHog emergency-lane check, so the int
 # threaded here already reflects any active override. Defaults to None,
 # which the resolver treats as P3 (middle) — matches the previous
@@ -41,8 +40,8 @@ priority_ctx: ContextVar[int | None] = ContextVar(
     default=None,
 )
 
-# Backend-threaded per-unit-of-work id for the LLM Gateway queue monitor
-# (RLS-7655). Set once per run from the trajectory batch id (`batch_…`) and
+# Backend-threaded per-unit-of-work id for the LLM Gateway queue monitor.
+# Set once per run from the trajectory batch id (`batch_…`) and
 # emitted as X-Work-Unit so the gateway's per-unit Redis counters — and the
 # queue-monitor hover card — attribute this run's calls to its batch. Defined
 # here (not in `decorators`) to match `priority_ctx` and avoid the
@@ -77,7 +76,7 @@ class Settings(BaseSettings):
     # Retry a timed-out read-only tool call once when the gateway still answers /health.
     MCP_TOOL_TIMEOUT_RETRY_ENABLED: bool = True
 
-    # Harnesses read canonical descriptor keys ahead of old saved keys (DEPINF-777).
+    # Harnesses read canonical descriptor keys ahead of old saved keys.
     DESCRIPTOR_CANONICAL_KEYS_ENABLED: bool = False
 
     # A run that breaks its harness's declared facts fails instead of warning.
@@ -86,7 +85,7 @@ class Settings(BaseSettings):
     # Save each compaction's injected summary message into trajectory messages and output.compactions.
     COMPACTION_TRANSCRIPT_ENABLED: bool = False
 
-    # RL Studio API
+    # Platform API
     PLATFORM_API: str | None = None
     PLATFORM_API_KEY: str | None = None
 
@@ -94,11 +93,11 @@ class Settings(BaseSettings):
     SAVE_WEBHOOK_URL: str | None = None
     SAVE_WEBHOOK_API_KEY: str | None = None
 
-    # Persist trajectory logs via RL Studio internal API (requires
+    # Persist trajectory logs via the platform's internal API (requires
     # PLATFORM_API + PLATFORM_API_KEY when enabled).
     API_LOGGING: bool = False
 
-    # Dual-write trajectory logs to S3 (RLS-9434); peer of API_LOGGING. Gates BOTH the
+    # Dual-write trajectory logs to S3; peer of API_LOGGING. Gates BOTH the
     # s3_log_sink registration (logging/main.py) AND the register()/finalize() wiring
     # (modal_labs), so the two can't diverge — no empty manifest is ever sealed when off.
     # Independent of the server-side TRAJECTORY_LOGS_S3_WRITE PostHog flag, which controls
@@ -126,19 +125,6 @@ class Settings(BaseSettings):
     # If set, all LLM requests will be routed through the proxy
     LITELLM_PROXY_API_BASE: str | None = None
     LITELLM_PROXY_API_KEY: str | None = None
-    # Default per-attempt LLM timeout for the in-process Lighthouse eval lane.
-    # Harbor's litellm calls pass no timeout, so litellm maps its own 6000s
-    # sentinel down to 600s for chat completions — too small for large
-    # non-streaming generations (CODE-1080: deterministic timeout-retry burns).
-    # Applied as litellm.request_timeout in lighthouse_client, so only calls
-    # WITHOUT an explicit timeout are affected, and only in THIS process: the
-    # deployed lighthouse workers keep litellm's 600s and are raised per-run via
-    # the agent's llm_request_timeout_sec.
-    LIGHTHOUSE_LLM_REQUEST_TIMEOUT_SEC: float = 3600
-    LIGHTHOUSE_LIVE_LOGGING: bool = True
-    LIGHTHOUSE_LIVE_LOG_LEVEL: str = "off"
-    LIGHTHOUSE_MODAL_APP_NAME: str | None = None
-
     # Upstream LLM gateway (priority queue + backend abstraction in front of
     # the LiteLLM proxy). Active in DEV and PROD when secrets are present —
     # see is_gateway_routed. The backend resolves the per-(model, workload)
@@ -157,15 +143,13 @@ class Settings(BaseSettings):
              deployment can route. LOCAL short-circuits to False.
           2. ``LLM_GATEWAY_API_BASE`` and ``LLM_GATEWAY_API_KEY`` are set.
           3. ``LLM_GATEWAY_API_BASE`` starts with ``https://`` — rejects
-             plaintext + placeholder shapes seen in INC-293 telemetry.
+             plaintext + placeholder shapes seen in telemetry.
           4. ``gateway_routing_enabled_ctx.get() is True`` — backend-resolved
              PostHog decision for this trajectory's
              (orchestrator_model, workload) tuple. ``None`` (older server)
              or ``False`` (kill switch on) both fall through to LiteLLM.
 
-        Mirrors the rl-studio backend gate at
-        rl-studio/server/utils/llm/main.py:should_route_via_llm_gateway —
-        keep both in lockstep.
+        Mirrors the server's gateway-routing gate; keep both in lockstep.
         """
         if self.ENV not in (Environment.DEV, Environment.PROD):
             return False
@@ -243,21 +227,21 @@ class Settings(BaseSettings):
                     "X-Fairness-Key",
                     f"{workload}_{campaign_id}" if workload else campaign_id,
                 )
-            # Queue-monitor breakdown (RLS-7655): X-Workload lets the monitor
+            # Queue-monitor breakdown: X-Workload lets the monitor
             # group traffic by workload class; without it Modal-worker calls
             # (trajectory / grading, batch + single) render as "unknown".
             # Observability-only — scheduling is driven solely by X-Priority,
             # which already encodes the workload.
             if workload:
                 hdrs.setdefault("X-Workload", workload)
-            # Queue-monitor per-unit breakdown (RLS-7655): X-Work-Unit keys the
+            # Queue-monitor per-unit breakdown: X-Work-Unit keys the
             # gateway's per-unit Redis counters by the trajectory batch id, which
             # the queue-monitor BE resolves to the batch name. Observability-only
             # — the gateway drops a malformed/oversized value — so forward as-is.
             work_unit = work_unit_ctx.get()
             if work_unit:
                 hdrs.setdefault("X-Work-Unit", work_unit)
-            # RLS-7655 diagnostics: single-task runs are reaching the gateway
+            # Diagnostics: single-task runs are reaching the gateway
             # with no X-Work-Unit. Log the resolved value (None means the ctx
             # was never set at the worker entrypoint) to pinpoint the gap.
             logger.debug(f"queue_monitor X-Work-Unit resolved={work_unit}")

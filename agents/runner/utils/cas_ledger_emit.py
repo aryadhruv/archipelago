@@ -27,7 +27,7 @@ except ImportError:  # island deliveries skip the private package
 BackendLiteral = Literal["litellm", "direct"]
 StatusLiteral = Literal["success", "partial"]
 
-# Studio CAS schema v3 keys that agent spend headers already carry. Keep
+# Platform CAS schema v3 keys that agent spend headers already carry. Keep
 # call_id / attempt out — they are correlation headers, not ledger tags.
 _TAG_KEYS = frozenset(
     {

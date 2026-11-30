@@ -68,7 +68,7 @@ def _spend_tags() -> dict[str, str]:
         tags["task_id"] = task_id
     # Same trajectory/world/batch slice the proxy path tags (runner/utils/llm.py).
     # Without them this agent's spend is unattributable per trajectory, which is
-    # what Studio's batch estimate reads.
+    # what the platform's batch estimate reads.
     if trajectory_id := trajectory_id_ctx.get():
         tags["trajectory_id"] = trajectory_id
     if world_id := world_id_ctx.get():

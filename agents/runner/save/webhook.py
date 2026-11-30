@@ -1,5 +1,5 @@
 """
-Webhook service for reporting trajectory results to RL Studio.
+Webhook service for reporting trajectory results to the platform.
 
 Payload schema:
 - trajectory_id: The trajectory ID
@@ -44,7 +44,7 @@ async def report_trajectory_result(
     datadir_images: list[dict[str, str]] | None = None,
 ):
     """
-    Report trajectory results to RL Studio via webhook.
+    Report trajectory results to the platform via webhook.
 
     Args:
         trajectory_id: The trajectory ID

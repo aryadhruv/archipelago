@@ -87,7 +87,7 @@ synth_spend_purpose_ctx: ContextVar[str | None] = ContextVar(
     "synth_spend_purpose", default=None
 )
 
-# budget_enabled set at the worker entrypoint when the Studio side registered a spend
+# budget_enabled set at the worker entrypoint when the platform side registered a spend
 # budget for this batch (the batch-spend guardrail). Read inside `runner.utils.llm` to
 # decide whether to reserve/reconcile against the budget meter. Default False means the
 # guardrail is inert — no metering, no overhead, no behaviour change — unless a budgeted
@@ -124,41 +124,9 @@ orchestrator_version_ctx: ContextVar[int | None] = ContextVar(
     "orchestrator_version", default=None
 )
 
-# Acting user's email, set at the worker entrypoint from the agent-config
-# response. Read by the outbound external-platform clients (e.g.
-# `sparta_shared.taiga_logging`) to attribute each call to the acting user —
-# the platform rate-limits per attributed user, so this keeps one workload
-# from exhausting the shared unattributed bucket. Default None means "no
-# actor" (system-created run / older server) and attribution is omitted.
-actor_email_ctx: ContextVar[str | None] = ContextVar("actor_email", default=None)
-
-# Acting user's id — companion to actor_email_ctx; CAS spend attribution
-# needs the id, not just the email. Same default/gating as actor_email_ctx.
+# Acting user's id, set at the worker entrypoint for CAS spend attribution.
+# Default None (CLI / older server) omits attribution.
 actor_user_id_ctx: ContextVar[str | None] = ContextVar("actor_user_id", default=None)
-
-# Acting user's originating IP, set at the worker entrypoint from
-# the agent-config's ``actor_ip`` (captured at HTTP submission time).
-# Read by ``sparta_shared.taiga_logging`` to attach ``x-biome-impersonate-user-ip``
-# so Anthropic's VPN/proxy enforcement applies to the expert's IP. Default None
-# (no IP / older server) → header omitted.
-actor_ip_ctx: ContextVar[str | None] = ContextVar("actor_ip", default=None)
-
-# Whether outbound Sparta/Taiga calls attach ``x-biome-impersonate-user``.
-# Set at the worker entrypoint from the agent-config's
-# ``taiga_impersonation_enabled`` (backend-resolved ``SPARTA_TAIGA_IMPERSONATION``
-# PostHog flag — the worker can't call PostHog). Read by
-# ``sparta_shared.taiga_logging._ensure_impersonate_header``. Default False =
-# service-account calls (pre-#13344); gates ONLY the header, not actor logging.
-impersonation_enabled_ctx: ContextVar[bool] = ContextVar(
-    "impersonation_enabled", default=False
-)
-
-# Whether Taiga REST calls go through the Sparta Gateway (and stream opens are
-# accounted there). Set at worker entry from the config's ``sparta_gateway_enabled``
-# (backend-resolved ``SPARTA_GATEWAY_ROUTING``, per campaign). Default False = direct.
-sparta_gateway_enabled_ctx: ContextVar[bool] = ContextVar(
-    "sparta_gateway_enabled", default=False
-)
 
 # Flow-scoped "time to first successful LLM" SLI — shared infra used by trajectory,
 # remix-sync, and remix-async flows. Each flow's entrypoint sets these three ctxvars,

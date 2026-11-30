@@ -1,4 +1,4 @@
-"""Shared retry helpers for RL Studio internal API calls from the agents runner."""
+"""Shared retry helpers for platform internal API calls from the agents runner."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ async def platform_get_json(
     *,
     timeout: httpx.Timeout | float = 300.0,
 ) -> Any:
-    """GET JSON from RL Studio, retrying transient failures."""
+    """GET JSON from the platform, retrying transient failures."""
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
         response = await client.get(url, params=params, headers=headers)
         response.raise_for_status()
@@ -64,7 +64,7 @@ async def platform_post_json(
     timeout: httpx.Timeout | float = 300.0,
     treat_404_as_success: bool = False,
 ) -> httpx.Response:
-    """POST JSON to RL Studio, retrying transient failures."""
+    """POST JSON to the platform, retrying transient failures."""
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(url, json=payload, headers=headers)
         if treat_404_as_success and response.status_code == 404:

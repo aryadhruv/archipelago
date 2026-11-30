@@ -79,12 +79,11 @@ IDENTITY_FAILURE_MARKERS = (
 ACTOR_BOUNDARY_BEFORE = r"(?<![A-Za-z0-9._%+-])"
 ACTOR_BOUNDARY_AFTER = r"(?![A-Za-z0-9-]|\.[A-Za-z0-9])"
 
-#: The address Studio pins per task; every app in the sandbox reads this name.
+#: The address the platform pins per task; every app in the sandbox reads this name.
 ACTOR_EMAIL_VAR = "ACTOR_EMAIL"
 
 #: How the sandbox is HANDED that address, globally and per service. Mirrors
-#: ``PLATFORM_ENV_CARRIER_PREFIX`` / ``service_carrier_name`` in the server's
-#: ``packages/islands/shared/platform_env.py``.
+#: ``PLATFORM_ENV_CARRIER_PREFIX`` / ``service_carrier_name`` on the server.
 _CARRIER_PREFIX = "PLATFORM_ENV__"
 _CARRIER_SERVICE_SEP = "__"
 

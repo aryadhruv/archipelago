@@ -68,7 +68,7 @@ from runner.utils.sandbox_files import (
 )
 
 # Twin of scripted_turns_agent.constants.FILESYSTEM_ROOT; that package is outside
-# the OSS-published agent set, so it cannot be imported here.
+# the published agent set, so it cannot be imported here.
 FILESYSTEM_ROOT = "/filesystem"
 
 _BYTES_PER_MB = 1024 * 1024
@@ -312,7 +312,7 @@ async def upload_turn_archive(
     """Upload one turn's archive into the sandbox filesystem; return files added.
 
     Thin wrapper over the shared ``upload_archive_to_filesystem``. The body
-    moved to ``runner/utils`` so the OSS-published agents can reuse it without
+    moved to ``runner/utils`` so the published agents can reuse it without
     importing this package; the translation back to ``TurnFileStagingError``
     keeps this agent's failure handling (`main.py`'s `except`) unchanged.
     """

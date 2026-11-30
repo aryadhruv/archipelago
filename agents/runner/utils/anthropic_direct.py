@@ -134,7 +134,7 @@ def _get_client(
     proxy is configured, which is the local-dev path.
 
     `api_key` wins over all of it: that is the per-call credential run_harness supplies,
-    where no proxy and no environment key exist (DEPINF-746).
+    where no proxy and no environment key exist.
     """
     settings = get_settings()
 

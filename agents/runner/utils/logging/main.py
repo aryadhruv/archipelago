@@ -30,7 +30,7 @@ def setup_logger() -> None:
     logger.remove()
 
     # Mint each line's trajectory_log_id once, at capture, so the Postgres sink and the
-    # S3 sink write the SAME id for the same line (RLS-9809). Installed before any sink
+    # S3 sink write the SAME id for the same line. Installed before any sink
     # is added, and process-wide: the core patcher runs ahead of any per-logger
     # logger.patch(), so the agents that patch `time` compose with this rather than
     # replacing it.
@@ -77,7 +77,7 @@ def setup_logger() -> None:
         )
 
     if settings.S3_LOGGING:
-        # S3 dual-write (RLS-9434): a first-class durable sink, peer of api_sink, with the
+        # S3 dual-write: a first-class durable sink, peer of api_sink, with the
         # same ephemeral filter. Gated on its OWN toggle (not API_LOGGING) so S3 keeps
         # working once PG logging is turned off. No-op unless the server also minted a
         # policy for the trajectory (s3_log_writer.is_enabled); register()/finalize() are
@@ -91,16 +91,16 @@ def setup_logger() -> None:
         )
 
     # Capture the last `message_type='final_answer'` emission per trajectory so
-    # the runner can denormalize it onto the trajectory row at completion
-    # (RLS-9433). In-memory and cheap; always on, and independent of the log
+    # the runner can denormalize it onto the trajectory row at completion.
+    # In-memory and cheap; always on, and independent of the log
     # pipeline (the completion webhook, not a log sink, is what persists it).
     from .final_answer import final_answer_sink  # import-check-ignore
 
     logger.add(final_answer_sink, level="INFO")
 
     # Same shape, for the terminal error: the reason has to ride the completion
-    # webhook, because Studio reading it back out of trajectory_logs races the
-    # log queue's background drain and usually loses (RLS-10735).
+    # webhook, because the platform reading it back out of trajectory_logs races the
+    # log queue's background drain and usually loses.
     logger.add(terminal_error_sink, level="ERROR")
 
     if settings.ENV == Environment.LOCAL:
@@ -153,7 +153,7 @@ async def teardown_logger(trajectory_id: str | None = None) -> None:
             *every* call — before the shared ref-count teardown — not once per
             container, and ``logger.complete()`` above guarantees this
             trajectory's records have already reached the sinks:
-            - S3 log parts (RLS-9434): flush the remaining buffer + seal the
+            - S3 log parts: flush the remaining buffer + seal the
               manifest (records reached api_sink → the S3 writer's buffer).
               No-op when S3 writing wasn't enabled (no policy minted).
             - Redis live-tail: collapse that trajectory's stream to a short TTL

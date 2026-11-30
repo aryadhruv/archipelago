@@ -169,18 +169,18 @@ class AgentTrajectoryOutput(BaseModel):
     status: AgentStatus
     time_elapsed: float
     usage: dict[str, Any] | None = None
-    # Denormalized last `message_type='final_answer'` emission (RLS-9433),
+    # Denormalized last `message_type='final_answer'` emission,
     # captured by the logging sink and persisted to `trajectories.final_answer` so
     # task-QA reads don't depend on the (S3-bound) log transcript. None when the
     # agent emitted no final answer.
     final_answer: str | None = None
     # Denormalized terminal error, captured by the logging sink the same way
-    # `final_answer` is (RLS-10735). Carries the reason on the completion
-    # webhook so Studio does not have to read it back out of `trajectory_logs`,
+    # `final_answer` is. Carries the reason on the completion
+    # webhook so the platform does not have to read it back out of `trajectory_logs`,
     # which races that queue's background drain. None on a clean run.
     error: str | None = None
     # The same failure stated structurally, e.g. {"kind": "budget_exhausted",
-    # "budget": "steps"}. Studio prefers it over the prose above.
+    # "budget": "steps"}. The platform prefers it over the prose above.
     fault: dict[str, Any] | None = None
 
     @field_validator("messages", mode="before")
@@ -245,7 +245,7 @@ class AgentDefn(BaseModel):
     run_custom_args_schema: list[TaskFieldSchema] = []  # Per-run custom args schema
     agent_config_fields: list[TaskFieldSchema]  # Configurable fields for this agent
     # False -> run_agent skips the env sandbox even if the world has a
-    # built platform image (agent delegates execution elsewhere, e.g. lighthouse).
+    # built platform image (agent delegates execution elsewhere).
     requires_environment_sandbox: bool = True
 
     class Config:

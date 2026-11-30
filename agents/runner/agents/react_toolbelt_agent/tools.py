@@ -456,7 +456,7 @@ FINAL_ANSWER_TOOL: ChatCompletionToolParam = {
     },
 }
 
-# User-sim rename of the terminate tool (GDM WorkBench ask): in a multi-turn
+# User-sim rename of the terminate tool: in a multi-turn
 # user-sim conversation "final answer" is ambiguous about whether the
 # *conversation* is over, so react_toolbelt_simple_user_sim_agent advertises
 # this name instead. Same schema; legacy final_answer calls stay accepted

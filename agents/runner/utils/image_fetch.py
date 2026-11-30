@@ -2,7 +2,7 @@
 
 CLI-wrapping agent harnesses (codex_agent, claude_code_agent, gemini_cli_agent,
 cursor_agent, …) all share the same problem: the CLI's image-input flag takes a
-local file path, but task definitions in Studio commonly embed images as
+local file path, but task definitions in the platform commonly embed images as
 `image_url` blocks with remote URLs (presigned S3, https). Rather than each
 MCP server doing its own outbound HTTP — which would multiply SSRF surface,
 egress policy, streaming/timeout handling, and per-protocol error handling —
@@ -49,7 +49,7 @@ MIN_ANTHROPIC_IMAGES_FOR_DOWNSCALE = 20
 MAX_NON_ANTHROPIC_IMAGE_B64_BYTES = 1_900_000
 # Base64 caps keyed by the hosting-provider *segment* of the model string. The
 # per-asset cap is a property of the serving host, not the model, so it's keyed
-# by host and matched against any "/"-delimited segment — Studio assembles model
+# by host and matched against any "/"-delimited segment — the platform assembles model
 # names as "{provider}/{model}" where the model part is itself slash-delimited,
 # so the same Tinker deployment appears as "tml/Inkling" (provider=tml) but also
 # "openai/tml/Inkling" when an OpenAI-compatible transport fronts it. A prefix
@@ -65,7 +65,7 @@ NON_ANTHROPIC_IMAGE_B64_CAPS: dict[str, int] = {
 # A separate class of limit from the caps above: those bound what WE may inline,
 # this bounds what the PROVIDER will fetch on our behalf. Vertex resolves an
 # `image_url` server-side and 400s past 15 MiB on bytes, never pixels. Keyed by
-# provider segment like the map above (RLS-10563).
+# provider segment like the map above.
 VERTEX_REMOTE_FETCH_CAP_BYTES = 15_728_640
 REMOTE_IMAGE_FETCH_CAPS: dict[str, int] = {
     "vertex_ai": VERTEX_REMOTE_FETCH_CAP_BYTES,
@@ -125,11 +125,10 @@ def _sniff_image_mime(data: bytes) -> str | None:
 
     Used as a fallback when the upstream response advertises a generic
     content-type (e.g. S3 stores objects as `binary/octet-stream` when no
-    ContentType was set on upload — see
-    rl-studio/server/packages/custom_field_files/service.py upload_files()).
+    ContentType was set on upload).
     Without this, every downstream MCP server's `_extension_for_mime` maps
     the wrong MIME to `.bin`, and the resulting file is rejected by Gemini
-    CLI's `@path` resolver (extension-based via mime/lite) and by Studio's
+    CLI's `@path` resolver (extension-based via mime/lite) and by the platform's
     `mcp__gateway__filesystem_read_image_file` (extension allowlist).
     """
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -410,7 +409,7 @@ def _is_data_uri_image(url: str) -> bool:
 def _is_remote_https_image(url: str) -> bool:
     """Select every remote https image, deliberately wider than the failing set.
 
-    Narrowing this to litellm's path-extension set would be wrong: Studio's server
+    Narrowing this to litellm's path-extension set would be wrong: the platform's server
     always sets `format` on the block, so litellm takes the `file_uri` branch —
     the one where the cap bites — for ANY https url it builds, extension or not.
     """
@@ -715,10 +714,10 @@ async def apply_remote_image_fetch_policy(
 ) -> list[LitellmAnyMessage]:
     """Inline a re-encoded copy of any remote image the provider cannot fetch.
 
-    Studio sends task prompt images as presigned https urls and lets the provider
+    The platform sends task prompt images as presigned https urls and lets the provider
     resolve them. Vertex caps that server-side fetch at 15 MiB and 400s above it,
     which no retry can clear, so an oversized screenshot is ungradeable by Gemini
-    while every other provider runs it fine (RLS-10563). Both sibling policies above
+    while every other provider runs it fine. Both sibling policies above
     skip these blocks because they only rewrite inline data URIs.
 
     Only an image measured to be OVER the cap is rewritten, so an in-budget request

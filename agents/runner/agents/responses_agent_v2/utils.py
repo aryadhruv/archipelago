@@ -295,7 +295,7 @@ def normalize_to_responses_format(
     """
     Normalize Chat Completions-style message content to Responses API input format.
 
-    The RL Studio server converts task inputs into Chat Completions format
+    The platform server converts task inputs into Chat Completions format
     (text, image_url, file), but the Responses API expects its own input types
     (input_text, input_image, input_file). This function bridges the two.
 
@@ -384,7 +384,7 @@ def denormalize_from_responses_format(
 
     Inverse of :func:`normalize_to_responses_format`. Agents normalize user-message
     content to Responses-API input parts (input_text/input_image/input_file) for the
-    API call, but the RL Studio trajectory store and viewer expect Chat Completions
+    API call, but the platform trajectory store and viewer expect Chat Completions
     blocks (text/image_url/file) — persisting the Responses-API shape makes the
     save webhook's serializer reject the content and 500. Run this on the final
     message list before persisting so saved trajectories serialize and render.

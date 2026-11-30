@@ -1,4 +1,4 @@
-"""Per-trajectory S3 log-part writer (RLS-9434 — trajectory-logs dual-write).
+"""Per-trajectory S3 log-part writer (trajectory-logs dual-write).
 
 The durable log sink (``api_logger.api_sink``) tees every non-ephemeral record
 in here alongside its Postgres write. Records are buffered per ``trajectory_id``;
@@ -25,7 +25,7 @@ Design notes
 - **Reactive re-mint.** The presign can expire mid-run (its ~6h lifetime is bounded
   by the server's rotating task-role creds), so on an upload/seal *failure* the
   worker re-mints a fresh policy via an injected callback (``register(refresh_fn=…)``,
-  so this OSS module never imports internal platform code) and retries once, then
+  so this module never imports internal platform code) and retries once, then
   sheds to the Redis backstop. No proactive expiry tracking.
 """
 
@@ -45,7 +45,7 @@ from runner.utils.metrics import increment
 from .extra_filter import durable_log_extra, resolve_trajectory_log_id
 from .s3_log_parts import UploadPolicy, seal_manifest, upload_log_part
 
-# The platform's re-mint callback, injected via register() so this OSS module never
+# The platform's re-mint callback, injected via register() so this module never
 # imports internal modal_helpers. Returns a fresh policy, or None when the server
 # declines to mint (flag off).
 _RefreshFn = Callable[[str], Awaitable[UploadPolicy | None]]
@@ -136,7 +136,7 @@ def register(
     (S3-write flag off, or an older server that didn't mint one) — the agent then
     silently skips the S3 write.
 
-    ``refresh_fn`` is the platform's re-mint callback, injected here so this OSS
+    ``refresh_fn`` is the platform's re-mint callback, injected here so this
     module never imports internal ``modal_helpers``. The writer calls it *reactively*
     when an upload/seal fails on a (likely expired) policy; when None, a failed write
     just sheds to the Redis backstop."""
@@ -192,7 +192,7 @@ def _durable_log_record(trajectory_id: str, record: Any) -> dict[str, Any]:
     api_logger's HTTP payload).
 
     ``trajectory_log_id`` is read off the record, where the patcher minted it once at
-    capture, so this row and the Postgres row for the same line share an id (RLS-9809).
+    capture, so this row and the Postgres row for the same line share an id.
     Minting per sink was previously waved off on the grounds that the reader picks one
     source per trajectory — it picks one per *read*, so ids from one store get handed
     back against the other. Local mint only if the patcher didn't run."""

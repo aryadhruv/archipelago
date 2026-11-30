@@ -117,7 +117,7 @@ each harness's overrides and legacy-key conversions. `DescriptorValue` holds one
 configuration's value and source key.
 
 `runner.agents.harness_descriptor_registry` populates the core catalog and projects
-saved Studio `agent_config_values` into separate descriptor values. Descriptor ids
+saved platform `agent_config_values` into separate descriptor values. Descriptor ids
 are the canonical harness-contract keys (`max_steps`, `wall_clock_timeout_sec`,
 `llm_call_timeout_sec`, `disabled_tools`, `enabled_tools`, `input_files`, ...);
 saved keys keep their existing ids and project through `legacy_keys`. For example,
@@ -133,10 +133,6 @@ The default-off `harness_descriptors` flag enables two campaign-member read path
 configuration. Both return 404 when disabled. The existing definitions endpoint,
 forms, persistence, and agent execution remain unchanged in either flag state.
 Schema and runtime defaults are metadata; applying them to runs is deferred.
-
-`scripts/sync_agent_definitions.sh` copies the models into Studio's server.
-`tests/test_descriptors.py` checks validation, value isolation, and unchanged
-active agent definitions after import.
 
 ## Local Development
 
@@ -218,7 +214,7 @@ uv run python -m runner.main \
 
 ### Generating Config from Task JSON
 
-If you have an APEX-style task.json, you can extract the config:
+If you have a dataset-style task.json, you can extract the config:
 
 ```python
 import json

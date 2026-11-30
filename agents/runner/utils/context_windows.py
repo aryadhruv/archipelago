@@ -1,4 +1,4 @@
-"""Checked-in context windows for the models Studio runs.
+"""Checked-in context windows for the models the platform runs.
 Why a table: ``resolve_context_window`` used to trust two litellm maps, the
 server's and the container's. litellm builds ``model_cost`` at import from an
 HTTP GET of upstream ``model_prices_and_context_window.json`` (5s timeout, no
@@ -10,10 +10,7 @@ hand the runner a *smaller* window than the container knew. A ceiling that
 decides when a benchmark run is summarized has to be a fact checked into the
 repo, not a network outcome.
 
-This module is stdlib-only and is copied verbatim to
-``rl-studio/server/agent_definitions/context_windows.py`` by
-``scripts/sync_agent_definitions.sh`` (CI fails on drift), so the server rate
-card and the runner cannot disagree.
+This module is stdlib-only so the server rate card can share it verbatim.
 
 Values were taken from litellm's upstream JSON on 2026-09-21. When a value here
 is wrong the fix is a one-line edit and a test, not a litellm bump. Keys are
@@ -129,14 +126,14 @@ CONTEXT_WINDOW_TOKENS: dict[str, int] = {
     "openrouter/reflection/beam-1.0-501b-a23b": 917_504,
 }
 
-# Studio routes OpenAI Responses-API models as ``openai/responses/<model>``; the
+# The platform routes OpenAI Responses-API models as ``openai/responses/<model>``; the
 # segment is a routing convention, not part of any model id.
 _ROUTING_SEGMENTS = frozenset({"responses"})
 # ``litellm_proxy/<alias>`` sends a call through a LiteLLM proxy. The prefix is
 # dropped only before a known lane (``litellm_proxy/anthropic/...``): a bare
 # alias such as ``litellm_proxy/gpt-5-pro`` may be served from any lane.
 _PROXY_PREFIX = "litellm_proxy"
-# Leading ``lane/`` segments are dropped only for lanes Studio is known to
+# Leading ``lane/`` segments are dropped only for lanes the platform is known to
 # route through and whose windows this table has been checked against. An
 # unknown lane (``azure/gpt-5-pro`` serves 272k where OpenAI direct serves
 # 400k; ``github_copilot/gpt-5`` 128k vs 272k) must NOT inherit the home-API
@@ -152,9 +149,6 @@ _KNOWN_LANES = frozenset(
         "xai",
         "bedrock",
         "gateway",
-        "gdm_zdr",
-        # Billing-project swap onto gemini/vertex_ai (infra/litellm/config.yaml).
-        "code_data_benchmark",
     }
 )
 # ``claude-opus-4-1-20250805``, ``claude-opus-4-5@20251101``, ``gpt-5.6-2026-01-01``,

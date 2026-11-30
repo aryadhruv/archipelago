@@ -81,10 +81,7 @@ from runner.utils.settings import get_settings, work_unit_ctx
 # Redis client for the batch-spend guardrail meter. Defensive: some contexts (tests,
 # standalone runs) don't configure Redis — fall back to None so the meter no-ops.
 try:
-    # noqa on a pre-existing line: the guarded import must stay inside the try (that
-    # IS the fallback), and the alias mirrors the module-private client it wraps.
-    # Flagged only because this file is now in the changed-files lint scope.
-    from runner.utils.redis import redis_client as _budget_redis  # noqa: RLS001,RLS038
+    from runner.utils.redis import redis_client as _budget_redis
 except (ImportError, ValueError):
     _budget_redis = None
 
@@ -135,10 +132,7 @@ llm_idle_credit_ctx: ContextVar[LLMIdleCreditAccumulator | None] = ContextVar(
 def _chat_delta_has_output(chunk: Any) -> bool:
     """True when a streamed chat-completion chunk carries real output.
 
-    Copied (not imported — the runner cannot depend on the vendored Lighthouse
-    package) from the mini-swe-agent TTFT credit reference,
-    ``rl-studio/server/packages/code_data_evals/lighthouse/harnesses/harbor/
-    in_container_wait_credit_model.py::_delta_has_output``. Keep the two rules in
+    Copied from the mini-swe-agent TTFT credit reference; keep the two rules in
     sync. litellm emits a role-only opener chunk that carries no output; latching
     TTFT on it would put idle at ~0 and charge real queue+prefill to the wall.
     """
@@ -217,7 +211,7 @@ def _classify_llm_error(exc: BaseException) -> str:
     ``APIConnectionError`` with a synthetic 500 and ``Timeout`` with 408, and
     ``ContentPolicyViolationError`` subclasses ``BadRequestError`` (400); a
     status-first lookup would misclassify all three. Everything else keys off
-    the real HTTP status code. Mirrors the studio-side classifier so studio and
+    the real HTTP status code. Mirrors the server-side classifier so the server and
     these runners share one taxonomy.
     """
     if isinstance(exc, Timeout):
@@ -245,10 +239,9 @@ def _emit_llm_latency_baseline(
 ) -> None:
     """Emit the cross-repo ``llm.request.latency_seconds`` distribution.
 
-    Same metric + tag schema as the studio-side emit
-    (``rl-studio/server/utils/llm/main.py``), so one DD dashboard (RLS-7657)
-    covers studio + these runners; here it captures trajectory traffic that never
-    flows through studio ``call_llm``. ``priority``/``path`` are resolved for
+    Same metric + tag schema as the server-side emit, so one DD dashboard
+    covers the server + these runners; here it captures trajectory traffic that
+    never flows through the server's ``call_llm``. ``priority``/``path`` are resolved for
     BOTH gateway and litellm routes (the value is computed even though
     X-Priority only goes on the wire for the gateway). ``env``/``service`` are
     supplied by ``metrics.BASE_TAGS`` (do not duplicate them). Fire-and-forget
@@ -260,7 +253,7 @@ def _emit_llm_latency_baseline(
         # Emitted per attempt (the @with_retry wrapper re-invokes the call), so
         # each real round-trip is a sample. `is_retry` lets consumers recover
         # per-logical-call views: count(is_retry:false) == logical calls (parity
-        # with studio's once-per-call emit), while the full set is per-request.
+        # with the server's once-per-call emit), while the full set is per-request.
         is_retry = llm_attempt_ctx.get() > 1
         distribution(
             "llm.request.latency_seconds",
@@ -509,7 +502,7 @@ def _split_extra_args(
 
 
 def _merge_extra_body(kwargs: dict[str, Any], extra_body: dict[str, Any]) -> None:
-    """Merge, so apply_llm_target's forwarded `timeout` survives (RLS-10538)."""
+    """Merge, so apply_llm_target's forwarded `timeout` survives."""
     if not extra_body:
         return
     merged = dict(kwargs.get("extra_body") or {})
@@ -521,7 +514,7 @@ class CacheControlAllowlist(StrEnum):
     """Targets where we explicitly attach Anthropic-style ``cache_control``.
 
     Anthropic-family models *require* an explicit ``cache_control`` field to
-    enable prompt caching. Every other major provider Studio routes to
+    enable prompt caching. Every other major provider the platform routes to
     (OpenAI, Gemini direct, Vertex Gemini, OpenRouter) caches input prompts
     automatically — adding ``cache_control`` for those paths would be
     noise without benefit, so we don't bother.
@@ -552,21 +545,15 @@ def _is_cache_control_allowed(model: str) -> bool:
     """Whether ``model`` accepts Anthropic-style ``cache_control`` markers.
 
     Matches when the first path segment is allowlisted (``anthropic/foo``,
-    ``bedrock/foo`` — unchanged) OR when the alias namespace is ``code_data/``
-    and a later segment is allowlisted (``code_data/anthropic/foo``). This
-    deliberately does *not* scan every segment — ``openrouter/anthropic/foo``
-    must keep skipping cache markers.
+    ``bedrock/foo``). This deliberately does *not* scan every segment —
+    ``openrouter/anthropic/foo`` must keep skipping cache markers.
     """
     if model in _CACHE_CONTROL_ALLOWLIST:
         return True
     segments = model.split("/")
     if not segments:
         return False
-    if segments[0] in _CACHE_CONTROL_ALLOWLIST:
-        return True
-    if segments[0] == "code_data":
-        return any(seg in _CACHE_CONTROL_ALLOWLIST for seg in segments[1:])
-    return False
+    return segments[0] in _CACHE_CONTROL_ALLOWLIST
 
 
 # Covers ``fireworks_ai/*`` and the vanity ``fireworks-*/`` deployment aliases.
@@ -607,9 +594,9 @@ _VERTEX_NON_GEMINI_MARKERS = (
 def is_gemini_model(model: str) -> bool:
     """Whether ``model`` routes to Google's Gemini API.
 
-    Matched on the *provider segments* rather than a prefix: Studio assembles
-    model strings with an account/lane prefix (``code_data/vertex_ai/
-    gemini-3.5-flash``), so ``startswith("vertex_ai/")`` misses real routes.
+    Matched on the *provider segments* rather than a prefix: model strings
+    can carry an account/lane prefix (``<lane>/vertex_ai/gemini-3.5-flash``),
+    so ``startswith("vertex_ai/")`` misses real routes.
     Same reasoning — and the same ``split("/")[:-1]`` shape — as
     ``resolve_remote_image_fetch_cap``.
 
@@ -993,7 +980,7 @@ def _drop_trailing_empty_assistant(
 
 
 # Harmony (gpt-oss format) header and control tokens a model can leak into
-# its reasoning. Reflection 500s when they are echoed back upstream (DEP-1493).
+# its reasoning. Reflection 500s when they are echoed back upstream.
 _HARMONY_HEADER_RE = re.compile(
     r"(?:<\|(?:start|channel|constrain)\|>[^<\n]*\n?)+<\|message\|>"
 )
@@ -1347,7 +1334,7 @@ def _is_non_retriable_bad_request(e: Exception) -> bool:
         "images, exceeding the maximum of",
         # Vertex refused to fetch an image_url past its server-side cap. The same
         # url is refused on every attempt, so the retry loop only burned ~44
-        # minutes of a Modal slot per failure. RLS-10563.
+        # minutes of a Modal slot per failure.
         "max_bytes_fetched",
         # Gemini rejects a request whose last turn is the model's own. The
         # identical payload is refused on every attempt. Deliberately NOT
@@ -1810,7 +1797,7 @@ async def generate_response(
     if max_attempts is not None and max_attempts < 1:
         raise ValueError("max_attempts must be at least 1")
     # Alabaster is a single endpoint with no fallback — cap at 3 attempts to
-    # avoid amplifying outages (RLS-10048). 0 = no override (use decorator default).
+    # avoid amplifying outages. 0 = no override (use decorator default).
     llm_max_retries_ctx.set(
         max_attempts
         if max_attempts is not None
@@ -1847,7 +1834,7 @@ async def generate_response(
         messages = _strip_harmony_from_reasoning(messages)
         # Vertex fetches an `image_url` server-side and 400s past 15 MiB, which
         # the policy above cannot see because it only rewrites inline data URIs.
-        # Inline a re-encoded copy of an over-cap remote image (RLS-10563).
+        # Inline a re-encoded copy of an over-cap remote image.
         messages = await apply_remote_image_fetch_policy(messages, model=model)
         # Gemini 400s on any request whose last turn is the model's own.
         # Nothing upstream guarantees the tail is a user/tool turn, so normalize
@@ -2025,7 +2012,7 @@ async def generate_response(
         # trajectory went 100% -> 0% because this file bypasses CasBridge and
         # so has no response-header fallback. See `shared_credential_fields`.
         #
-        # Gateway/proxy keys are CAS-denylisted, so they are not derived (INFR-3314).
+        # Gateway/proxy keys are CAS-denylisted, so they are not derived.
         cas_api_key = kwargs.get("api_key")
         cas_credential = (
             {}
@@ -2098,7 +2085,7 @@ async def call_responses_api(
     """
     llm_max_retries_ctx.set(3 if model.startswith("alabaster/") else 0)
     top_level_extra, extra_body = _split_extra_args(extra_args)
-    # Studio-internal flag, never a provider param.
+    # Platform-internal flag, never a provider param.
     top_level_extra.pop("object_tool_call_arguments", None)
     kwargs: dict[str, Any] = {
         "model": model,
@@ -2209,7 +2196,7 @@ async def call_responses_api(
         # trajectory went 100% -> 0% because this file bypasses CasBridge and
         # so has no response-header fallback. See `shared_credential_fields`.
         #
-        # Gateway/proxy keys are CAS-denylisted, so they are not derived (INFR-3314).
+        # Gateway/proxy keys are CAS-denylisted, so they are not derived.
         cas_api_key = kwargs.get("api_key")
         cas_credential = (
             {}

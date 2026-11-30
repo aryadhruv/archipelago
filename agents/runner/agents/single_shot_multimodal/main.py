@@ -227,7 +227,7 @@ class SingleShotMultimodalAgent:
         # have intended the Responses API.
         #
         # Meta models are the exception: they are served by the `meta_native`
-        # custom provider (infra/litellm/meta_provider.py), which speaks Chat
+        # custom provider on the LiteLLM proxy, which speaks Chat
         # Completions and translates hosted tools to /responses itself. So
         # `meta/...` always stays on the chat path even with a hosted tool.
         if self.model.startswith(RESPONSES_API_MODEL_PREFIX):
@@ -515,7 +515,7 @@ class SingleShotMultimodalAgent:
                 logger.info("Single-shot multimodal agent completed successfully")
         except Exception as e:
             timed_out = self.fail_on_llm_timeout and isinstance(e, Timeout)
-            # Stamped, or Studio reads the text as transient and saves ERROR.
+            # Stamped, or the platform reads the text as transient and saves ERROR.
             fault = model_timeout(self.llm_response_timeout) if timed_out else None
             logger.bind(fault=fault).error(
                 f"Error in single-shot multimodal agent: {repr(e)}"

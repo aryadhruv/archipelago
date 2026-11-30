@@ -1194,7 +1194,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
         "llm_idle_credit_sec": ParameterOverride(
             field_schema={
                 "description": "Cumulative cap on provider time-to-first-token idle (queue + prefill) "
-                "credited back against the wall-clock Timeout, so Studio-side provider "
+                "credited back against the wall-clock Timeout, so platform-side provider "
                 "queueing does not eat a run's budget. A credit, not an exemption: "
                 "measured per call as the wait before the first streamed output token "
                 "and capped in total at this value. Includes reasoning for providers "
@@ -1348,7 +1348,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
         "attachments_staged_to_sandbox": ParameterOverride(
             field_schema={
                 "description": "Forward non-image attachments on the task prompt (PDF, .docx, .xlsx — "
-                "Studio's 'Upload to context') to the agent. The app writes each to "
+                "the platform's 'Upload to context') to the agent. The app writes each to "
                 "the run workspace and names its absolute path and MIME type in the "
                 "prompt. Images are unaffected: they always travel, on their own "
                 "channel. Off by default because turning it on changes what an "
@@ -1405,7 +1405,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
             field_schema={
                 "description": "LiteLLM-style model id (e.g. anthropic/claude-sonnet-4-5, "
                 "fireworks_ai/accounts/fireworks/models/qwen3-coder-480b-a35b-instruct). "
-                "The OpenCode sandbox routes all calls through Studio's LiteLLM proxy, "
+                "The OpenCode sandbox routes all calls through the platform's LiteLLM proxy, "
                 "so any model the proxy serves is valid.",
                 "default_value": "anthropic/claude-sonnet-4-5",
             },
@@ -1515,7 +1515,7 @@ HARNESS_PARAMETERS: dict[str, dict[str, ParameterOverride]] = {
                 "description": "Route MCP through the `mcp_cli` subprocess shim on the "
                 "antigravity_server side instead of the SDK's native MCP wiring. "
                 "Default off = current behavior (LocalAgentConfig.mcp_servers points "
-                "at the Studio gateway, model sees N native MCP tools). On = "
+                "at the platform gateway, model sees N native MCP tools). On = "
                 "antigravity_server skips native wiring, sets MCP_CLI_SERVERS, loads "
                 "the mcp-cli skill, and the model invokes connectors via `run_command "
                 "mcp_cli --connector=gateway --method=...`."
@@ -1787,7 +1787,6 @@ RENAMED_DESCRIPTOR_IDS: dict[str, DescriptorId] = {
 
 HARNESS_PARENT_IDS = {
     "stirrup_agent_jev": "stirrup_agent",
-    "indago_stirrup_agent": "stirrup_agent",
 }
 
 
@@ -2222,28 +2221,6 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
             "tool_result",
         ],
     ),
-    "harbor_apex_agent": HarnessDeclaration(
-        usage_shape="usage_tracker",
-        requires_sandbox=True,
-        requires_mcp_gateway=True,
-        system_instructions_placement="append",
-        log_message_types=[
-            "configure",
-            "final_answer",
-            "reasoning",
-            "response",
-            "resum",
-            "resum_fallback",
-            "step",
-            "text_tool_calls",
-            "thinking",
-            "tool_alias",
-            "tool_arguments_alias",
-            "tool_call",
-            "tool_result",
-            "turn_warning",
-        ],
-    ),
     "harbor_native_agent": HarnessDeclaration(
         usage_shape="vendor",
         requires_sandbox=True,
@@ -2277,26 +2254,6 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
             "step",
             "tool_call",
             "tool_result",
-        ],
-    ),
-    "indago_stirrup_agent": HarnessDeclaration(
-        usage_shape="openai",
-        requires_sandbox=True,
-        requires_mcp_gateway=True,
-        system_instructions_placement="append",
-        log_message_types=[
-            "configure",
-            "context",
-            "final_answer",
-            "finish",
-            "reasoning",
-            "response",
-            "step",
-            "step_cost",
-            "thinking",
-            "tool_call",
-            "tool_result",
-            "turn_warning",
         ],
     ),
     "kidbench_child_actor_agent": HarnessDeclaration(
@@ -2352,32 +2309,6 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
             "tool_call",
             "tool_result",
         ],
-    ),
-    "lighthouse_code_agent": HarnessDeclaration(
-        usage_shape="vendor",
-        requires_sandbox=False,
-        requires_mcp_gateway=False,
-        system_instructions_placement="append",
-        log_message_types=[
-            "configure",
-            "final_answer",
-            "input",
-            "lighthouse_bundle",
-            "lighthouse_content_filter",
-            "lighthouse_heartbeat",
-            "lighthouse_log",
-            "lighthouse_modal_call",
-            "lighthouse_modal_result",
-            "lighthouse_patch_snapshot",
-            "lighthouse_result",
-            "lighthouse_worker_started",
-            "reasoning",
-            "response",
-            "tool_call",
-            "tool_result",
-            "turn",
-        ],
-        required_credentials=["MODAL_IDENTITY_TOKEN", "PLATFORM_API_KEY"],
     ),
     "long_context_agent": HarnessDeclaration(
         usage_shape="openai",
@@ -2468,20 +2399,6 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
             "turn_warning",
         ],
     ),
-    "monitorbench_retry_agent": HarnessDeclaration(
-        usage_shape="usage_tracker",
-        requires_sandbox=False,
-        requires_mcp_gateway=False,
-        system_instructions_placement="append",
-        log_message_types=["final_answer"],
-    ),
-    "monitorbench_shade_agent": HarnessDeclaration(
-        usage_shape="usage_tracker",
-        requires_sandbox=False,
-        requires_mcp_gateway=False,
-        system_instructions_placement="append",
-        log_message_types=["final_answer"],
-    ),
     "multiturn_multimodel_agent": HarnessDeclaration(
         usage_shape="usage_tracker",
         requires_sandbox=True,
@@ -2566,11 +2483,7 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
         requires_mcp_gateway=False,
         system_instructions_placement="replace",
         log_message_types=["configure", "final_answer"],
-        required_credentials=[
-            "MODAL_IDENTITY_TOKEN",
-            "PLATFORM_API_KEY",
-            "SPARTA_PROXY_TOKEN",
-        ],
+        required_credentials=["MODAL_IDENTITY_TOKEN", "PLATFORM_API_KEY"],
     ),
     "prometheus_stream_agent": HarnessDeclaration(
         usage_shape="openai",
@@ -2802,27 +2715,6 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
         system_instructions_placement="not_applicable",
         log_message_types=["configure", "final_answer"],
     ),
-    "research_apex_agent": HarnessDeclaration(
-        usage_shape="usage_tracker",
-        requires_sandbox=True,
-        requires_mcp_gateway=True,
-        system_instructions_placement="append",
-        log_message_types=[
-            "configure",
-            "final_answer",
-            "reasoning",
-            "response",
-            "resum",
-            "step",
-            "text_tool_calls",
-            "thinking",
-            "tool_alias",
-            "tool_arguments_alias",
-            "tool_call",
-            "tool_result",
-            "turn_warning",
-        ],
-    ),
     "responses_agent": HarnessDeclaration(
         usage_shape="usage_tracker",
         requires_sandbox=True,
@@ -2999,25 +2891,6 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
             "tool_call",
             "tool_result",
         ],
-    ),
-    "sparta_external_agent": HarnessDeclaration(
-        usage_shape="vendor",
-        requires_sandbox=True,
-        requires_mcp_gateway=False,
-        system_instructions_placement="not_applicable",
-        log_message_types=[
-            "configure",
-            "final_answer",
-            "grading_transcript_event",
-            "response",
-            "step",
-            "thinking",
-            "tool_call",
-            "tool_result",
-            "transcript_event",
-            "user_message",
-        ],
-        required_credentials=["MODAL_IDENTITY_TOKEN"],
     ),
     "stirrup_agent": HarnessDeclaration(
         usage_shape="usage_tracker",

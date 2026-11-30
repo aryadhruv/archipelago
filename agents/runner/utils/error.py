@@ -88,7 +88,7 @@ def is_system_error(exception: Exception) -> bool:
             return True  # System error
         # Vertex refused to fetch an oversized image_url. Deterministic, so it is
         # a model error. Checked ahead of the "context" test below, which matches
-        # this message only by accident (a C++ path in Vertex's error). RLS-10563.
+        # this message only by accident (a C++ path in Vertex's error).
         if "max_bytes_fetched" in error_str:
             return False  # Model error
         # If it's context/token/multimodal related, it's a model error
@@ -277,7 +277,7 @@ def is_gateway_connection_error(exception: BaseException) -> bool:
     )
 
 
-# Studio carries these five spellings of one fact. Matched here too, on the raw
+# The platform carries these five spellings of one fact. Matched here too, on the raw
 # exception rather than a log line that may be truncated or lost to the sink.
 _CONTEXT_EXCEEDED_MARKERS = (
     "context window",
@@ -293,7 +293,7 @@ def fault_for_exception(exception: Exception) -> dict[str, Any] | None:
 
     The companion to `is_system_error`, which decides the same question and
     collapses it to one bit. Returning None is the honest answer for anything
-    whose ownership the exception does not settle; Studio then infers, exactly
+    whose ownership the exception does not settle; the platform then infers, exactly
     as it does today.
     """
     if isinstance(exception, MCPToolTimeoutError):
@@ -317,7 +317,7 @@ def status_code_of(exception: Exception) -> int | None:
     """The HTTP status an LLM error carried, when it carried one.
 
     Most litellm exceptions set this on the instance from the response, so the
-    code is in hand at the catch site — Studio otherwise recovers it by
+    code is in hand at the catch site — the platform otherwise recovers it by
     matching `Error code:` in the stringified form, which collides with ids and
     URL paths that merely contain the digits. `None` for the types that invent
     one, so the text decides rather than a stamp asserting a status the

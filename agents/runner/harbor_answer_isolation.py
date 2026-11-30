@@ -122,7 +122,7 @@ async def assert_harbor_answers_isolated(
                 return
     raise RuntimeError(
         "Harbor answer material remains without matching world or parent filesystem evidence; "
-        "rerun from an isolated task or use the Lighthouse Harbor harness"
+        "rerun from an isolated task"
     )
 
 
