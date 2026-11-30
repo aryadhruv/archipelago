@@ -79,7 +79,7 @@ def _read_file_from_snapshot(
 class CodeDiffExtractor(BaseArtifactExtractor):
     """Reads the git diff (the agent's code change) captured during the run.
 
-    Stored at trajectory.output.solution by the lighthouse parser. Populated
+    Stored at trajectory.output.solution by the harness. Populated
     by the harbor adapter's VERIFICATION_START hook from the sandbox's
     `git diff --cached HEAD`.
     """

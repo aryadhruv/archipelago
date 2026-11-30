@@ -152,7 +152,7 @@ def _db_path_matches(db_path: str, name: str) -> bool:
     """Scoping match, identical to the diff judge's (``helpers/db_diff/main.py``).
 
     A name may be a bare filename ("mail.db"), a connector-qualified suffix
-    ("foundry_mail/mail.db"), or the full snapshot path. Case-insensitive, to
+    ("app_mail/mail.db"), or the full snapshot path. Case-insensitive, to
     stay consistent with the ``.db``-suffix detection that activates scoping.
     """
     db_path, name = db_path.lower(), name.lower()
@@ -406,7 +406,7 @@ async def db_state_llm_tools_eval(input: EvalImplInput) -> VerifierResult:
         # ``expected_output_files`` is resolved server-side from the verifier's
         # EXPECTED_OUTPUT_FILES custom field. Only .db entries activate scoping:
         # the field also carries non-database output artifacts (e.g. .docx
-        # dependencies on GDM worlds), which must not empty the scope. No .db
+        # dependencies on docker-world tasks), which must not empty the scope. No .db
         # entries keeps every database.
         raw_expected = verifier_values.get("expected_output_files")
         expected_db_names = [

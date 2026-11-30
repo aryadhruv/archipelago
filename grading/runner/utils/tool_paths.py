@@ -145,7 +145,7 @@ def running_from_a_mount() -> bool:
     the reference, so this is what tells the two apart.
 
     The marker cannot do it alone, because the image carrying it is the one a
-    STANDALONE container boots (RLS-10005): mountable is the build with a
+    STANDALONE container boots: mountable is the build with a
     recorded id, so a Sandbox created from it reads as mounted and treats a
     filesystem it fully owns as a world's.
 
@@ -194,7 +194,7 @@ MOUNTED_TOOLCHAIN: dict[str, tuple[tuple[str, ...], str]] = {
     # a mount that cannot run one is never reported.
     "claude": (("claude",), "--version"),
     "opencode": (("opencode",), "--version"),
-    # bua_verifier drives a live headless browser. Named here so the gate
+    # Browser-based verifiers drive a live headless browser. Named here so the gate
     # answers for it too: a mount whose closure is missing sends those grades
     # to the lane instead of failing one verifier at a time.
     "chromium": (("chrome",), "--version"),
@@ -330,7 +330,7 @@ def mounted_binaries(*names: str) -> Iterator[str]:
     reaches, the staged tree at ``/grading_tools`` is present, and the
     containment guard cannot reject anything because every path is under ``/``.
     A standalone grade would take the mount's answers while owning the whole
-    filesystem, which is the lane divergence RLS-10005 exists to remove.
+    filesystem, which is the lane divergence the standalone entrypoint exists to remove.
 
     An explicit ``GRADING_TOOLS_PREFIX`` is a separate claim and still
     resolves, wherever the tree sits. Suppressing it here while

@@ -1,6 +1,6 @@
-"""Service-defined SQL verifier that executes checks from ArCo config.
+"""Service-defined SQL verifier that executes checks from the app manifest.
 
-This verifier executes SQL queries defined in arco.toml [arco.verifiers] sections,
+This verifier executes SQL queries defined in the app manifest's verifier sections,
 using parameterized queries and comparing results based on the specified result_type.
 """
 

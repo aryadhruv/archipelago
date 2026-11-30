@@ -28,7 +28,7 @@ Per-verifier weights resolve exactly as in ``deep_research_weighted_average``:
 
 Custom field values are matched by *value* (not field id), so the same scoring
 config works across eval configs that label things consistently. Defaults
-target the Atlas world conventions (``"Expert Assessment"``,
+target the deep-research world conventions (``"Expert Assessment"``,
 ``"Gate: Missing Scope"``, ``"Gate: Ethical / Safety Violation"``,
 ``"Gate: Critical Value"``) but every threshold, cap, and multiplier is
 overridable per scoring config.

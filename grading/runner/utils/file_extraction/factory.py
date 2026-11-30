@@ -3,9 +3,6 @@ Factory for creating file extractors.
 """
 
 import os
-from collections.abc import Iterator
-from contextlib import contextmanager
-from contextvars import ContextVar
 from pathlib import Path
 
 from loguru import logger
@@ -17,24 +14,6 @@ from .methods import (
     ReductoExtractor,
 )
 from .types import ExtractedContent
-
-_REQUIRE_REMOTE_PARSE: ContextVar[bool] = ContextVar(
-    "require_remote_parse", default=False
-)
-
-
-class RemoteParseUnavailableError(RuntimeError):
-    """A remote parse was required but is unavailable."""
-
-
-@contextmanager
-def remote_parse_required() -> Iterator[None]:
-    """Raise `RemoteParseUnavailableError` where the lane would have parsed with Reducto."""
-    token = _REQUIRE_REMOTE_PARSE.set(True)
-    try:
-        yield
-    finally:
-        _REQUIRE_REMOTE_PARSE.reset(token)
 
 
 class FileExtractionService:

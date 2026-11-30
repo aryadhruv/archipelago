@@ -1,7 +1,7 @@
 """Code runner verifier - executes a user-authored def check(ctx) against the snapshot.
 
 This is the grading-time entrypoint. It does NOT call an LLM; the verifier code
-was generated and reviewed at authoring time (in rl-studio/server) and lives in
+was generated and reviewed at authoring time (on the platform) and lives in
 ``verifier_values["code"]``.
 
 SECURITY MODEL (see also: ast_gate.py docstring)

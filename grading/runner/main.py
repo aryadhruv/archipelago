@@ -408,7 +408,7 @@ async def main(
             logger.info(f"[GRADING][PREP][START] Preparing: verifiers={len(verifiers)}")
 
             # Checked before skip_trajectory_verifiers: the server still sends True
-            # for every import, so the flag would swallow this branch (RLS-10185).
+            # for every import, so the flag would swallow this branch.
             if is_external_artifact_import(trajectory):
                 if trajectory.messages:
                     runnable_verifiers, skipped_results = (
@@ -479,38 +479,17 @@ async def main(
             # Optional verifier-ID scope (grading_run_args.verifier_ids): grade only the
             # named verifiers. Absent / empty is a no-op, so grading is unchanged unless a
             # run opts in. Set by the server's repair loop to re-execute just the criteria
-            # that crashed instead of a whole rubric (RLS-10923). Applied here, alongside
+            # that crashed instead of a whole rubric. Applied here, alongside
             # the type filter, so scoped-out verifiers skip helper collection as well as
             # execution. Out-of-scope verifiers still get placeholder rows: the repair
             # merges the parent run's stored verdicts onto exactly those.
             scope_ids = parse_grading_run_scope_args(grading_run_args).verifier_ids
             scope_candidates = runnable_verifiers
-            expanded_scope_ids = scope_ids
-            scoped_ids = set(scope_ids or [])
-            eval_ids = {
-                config.eval_config_id: config.eval_defn_id for config in eval_configs
-            }
-            if scoped_ids and any(
-                verifier.verifier_id in scoped_ids
-                and eval_ids.get(verifier.eval_config_id) == "vera_mh"
-                for verifier in scope_candidates
-            ):
-                from runner.evals.vera_mh.repair_scope import expand_vera_repair_scope
-
-                expanded_scope_ids = expand_vera_repair_scope(
-                    scope_candidates, eval_configs, scope_ids
-                )
-            if set(expanded_scope_ids or []) != scoped_ids:
-                logger.info(
-                    f"[GRADING][SCOPE] VERA repair expands "
-                    f"{len(scope_ids or [])} requested verifiers to "
-                    f"{len(expanded_scope_ids or [])}"
-                )
             runnable_verifiers, scope_skipped = partition_verifiers_by_ids(
-                scope_candidates, expanded_scope_ids
+                scope_candidates, scope_ids
             )
             # A scope naming only verifiers outside this run would carry every parent
-            # verdict forward unexamined, with zero judge calls (RLS-11355).
+            # verdict forward unexamined, with zero judge calls.
             if scope_candidates and not runnable_verifiers:
                 logger.warning(
                     "[GRADING][SCOPE] verifier_ids matches no runnable verifier; "
@@ -567,7 +546,7 @@ async def main(
             # Group verifiers into dependency levels for parallel execution.
             # Ids already holding a result need no ordering. Only a repair scope
             # relies on that; the other rules skip dependents of whatever they skip,
-            # so nothing runnable references those ids anyway (RLS-10923).
+            # so nothing runnable references those ids anyway.
             levels = group_by_dependency_level(
                 runnable_verifiers, satisfied_dependency_ids=set(verifier_results)
             )
@@ -907,7 +886,7 @@ if __name__ == "__main__":
         _ = world_id_ctx.set(args.world_id)
     if args.pipeline_run_id:
         _ = pipeline_run_id_ctx.set(args.pipeline_run_id)
-    # Env, not a flag, so older Studio callers and newer images stay compatible.
+    # Env, not a flag, so older platform callers and newer images stay compatible.
     if root_pipeline_run_id := os.environ.get("ROOT_PIPELINE_RUN_ID", "").strip():
         _ = root_pipeline_run_id_ctx.set(root_pipeline_run_id)
     if args.triggered_by:

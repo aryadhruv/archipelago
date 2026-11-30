@@ -22,7 +22,7 @@ _TOOL_ALIAS_FILENAMES = (WORLD_TOOL_ALIASES_FILENAME, TOOL_ALIASES_FILENAME)
 
 # Mirrors TOOL_ALIAS_NAME_RE and ToolAliasSpec's field set in the gateway.
 # Re-declared, not imported: this package ships separately from the runner, the
-# same reason the gateway re-declares them from Studio's ToolAliasConfig.
+# same reason the gateway re-declares them from the platform's ToolAliasConfig.
 _ALIAS_NAME_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 _ALIAS_CONFIG_KEYS = frozenset({"aliases", "disabled_tools"})
 

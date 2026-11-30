@@ -10,7 +10,7 @@ settings = get_settings()
 # Guards real sink (re)configuration to once per container, and counts
 # in-flight trajectories so teardown only closes the shared API sink once the
 # last concurrent trajectory finishes. Under Modal's @modal.concurrent (the
-# `scoring` and `batch_code_data` lanes), several calls share one
+# `scoring` lane), several calls share one
 # container/process, so logger.remove() or an early sink close on any single
 # call would break sibling calls still in flight.
 _logger_configured = False

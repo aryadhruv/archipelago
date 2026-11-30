@@ -4,7 +4,7 @@ This verifier evaluates agent behavior by analyzing Playwright trace data:
 - Milestones: Verify that expected workflow steps occurred in order
 - Behaviors: Detect anti-patterns like retry loops or error cascades
 
-Configuration comes from [arco.verifiers.trace] in arco.toml.
+Configuration comes from the app manifest's trace verifier section.
 """
 
 from typing import Any

@@ -3,7 +3,6 @@
 #
 # A venv bakes absolute paths into bin/python and pyvenv.cfg, and the tree is
 # built at one path and read at another, so those baked paths name the second.
-# Recipe from hosted-envs/infra/deploy/grading_volume.py.
 #
 #   relocatable_venv.sh <build_dir> <runtime_dir>
 set -euo pipefail

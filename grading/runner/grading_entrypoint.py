@@ -1,10 +1,8 @@
-"""Run one grade as a standalone PROCESS, for a Modal Sandbox to boot (RLS-10005).
+"""Run one grade as a standalone PROCESS, for a Modal Sandbox to boot.
 
 `python -m runner.grading_entrypoint` takes `GRADING_RUN_ID` / `TRAJECTORY_ID`
 from the environment and grades, which is the shape a Sandbox can start and the
-shape `runner/k8s_worker.py` and Studio's Docker dispatch already use
-(`infra/k8s/gitops/apps/<grading-app>/`,
-`packages/islands/implementations/internal_platform/utils/docker_dispatch.py`).
+shape `runner/k8s_worker.py` and the platform's Docker dispatch already use.
 
 `run_grading` here is a DELIBERATE COPY of the body in `modal_labs.py`
 ----------------------------------------------------------------------
@@ -28,7 +26,7 @@ LLM-Gateway priority routing, budget metering and spend attribution with it.
 than a silent divergence. **If you change one body, change both, and let that
 test tell you what you missed.**
 
-TODO(RLS-10005): collapse the duplication -- **THIS FILE SURVIVES.** Delete the
+TODO: collapse the duplication -- **THIS FILE SURVIVES.** Delete the
 590-line body inside `modal_labs.py` and reduce its `run_grading` to a wrapper
 that delegates here (in-body import, never module scope). Do NOT delete this
 file: it is what a Sandbox boots, so removing it takes the sandbox path with it.
@@ -37,7 +35,7 @@ The TRIGGER is `GRADING_SANDBOX_DISPATCH` reaching
 all batch grading in prod, so pointing the remaining Function lanes at it is
 SAFER than leaving them on a body nothing else exercises. Doing it before then
 inverts that. `tests/test_grading_entrypoint_parity.py` goes in the same change,
-since one body cannot drift from itself. Grep this ticket id for the full set.
+since one body cannot drift from itself.
 
 WHY THE BODY CANNOT SIMPLY BE IMPORTED FROM `modal_labs.py`
 -----------------------------------------------------------
@@ -45,8 +43,7 @@ Importing that file builds an image definition and an App, and requires
 `modal` -- which a Sandbox has neither reason nor means to pay for. `modal
 deploy` also imports it LOCALLY on the deploy runner with only Modal tokens and
 no `.env`, which is why every grading import in it sits inside a function body
-behind `# import-check-ignore`, and why
-`rl-studio/server/linting/modal_deploy_import_checks.py` exists.
+behind `# import-check-ignore`.
 
 THIS MODULE MUST NOT IMPORT `modal`
 -----------------------------------
@@ -117,8 +114,7 @@ async def run_grading(
         whose grade succeeded but whose save failed still exits 0. That is the
         lane's behaviour too, faithfully copied; the dead-container sweep is
         what catches such a run, since it reaps any exited sandbox whose row is
-        still active. Fixing it means changing both bodies at once, which is
-        owed by RLS-10925 (where they become one).
+        still active. Fixing it means changing both bodies at once.
     """
     import asyncio  # import-check-ignore
     import time  # import-check-ignore
@@ -161,12 +157,9 @@ async def run_grading(
         flow_prefix_ctx,
         flow_started_at_ctx,
         flow_tags_ctx,
-        grading_conversations_ctx,
-        impersonation_enabled_ctx,
         model_rates_ctx,
         pipeline_run_id_ctx,
         root_pipeline_run_id_ctx,
-        sparta_gateway_enabled_ctx,
         synth_spend_purpose_ctx,
         task_id_ctx,
         trajectory_batch_id_ctx,
@@ -320,21 +313,8 @@ async def run_grading(
                 # Acting user's id — companion to actor_email_ctx above; CAS
                 # spend attribution needs the id, not just the email.
                 actor_user_id_ctx.set(trajectory_metadata.actor_user_id)
-                # Acting user's IP for the x-biome-impersonate-user-ip header.
+                # Acting user's originating IP.
                 actor_ip_ctx.set(trajectory_metadata.actor_ip)
-                # Backend-resolved (SPARTA_TAIGA_IMPERSONATION, per campaign)
-                # gate for whether Sparta/Taiga calls attach
-                # x-biome-impersonate-user. None → False (service-account,
-                # pre-#13344). Gates ONLY the header.
-                impersonation_enabled_ctx.set(
-                    bool(trajectory_metadata.taiga_impersonation_enabled)
-                )
-                sparta_gateway_enabled_ctx.set(
-                    bool(trajectory_metadata.sparta_gateway_enabled)
-                )
-                grading_conversations_ctx.set(
-                    bool(trajectory_metadata.taiga_grading_conversation_transcripts)
-                )
                 # Server-resolved S3 download backend (PostHog flag) for the
                 # snapshot-download seam in modal_helpers.
                 s3_backend_ctx.set(trajectory_metadata.s3_transfer_backend)
@@ -535,7 +515,7 @@ async def run_grading(
             # metadata block above — because task-scoped runs fall back to the
             # first verifier's world_id, which is only known after fetch.
             world_id_ctx.set(_world_id)
-            # Queue monitor X-Work-Unit (RLS-7655): key by the graded run's
+            # Queue monitor X-Work-Unit: key by the graded run's
             # trajectory batch id (→ batch name), else `{campaign}~{world}`
             # (→ campaign · world). None only when neither is available. Set
             # OUTSIDE the dims try below so a snapshot-size/dims failure can't
@@ -696,8 +676,8 @@ async def run_grading(
                     )
                 # Peak memory for the whole grading run, measured against the
                 # container memory ceiling. Uses the cgroup peak so
-                # subprocess-heavy verifiers (code_execution / db_code_verifier
-                # / bua_verifier) are counted, not just the runner process.
+                # subprocess-heavy verifiers (code_execution / db_code_verifier)
+                # are counted, not just the runner process.
                 try:
                     peak_rss = peak_memory_bytes()
                     if peak_rss > 0:
@@ -753,7 +733,7 @@ async def run_grading(
 # and the run sits active until the dead-container sweep reaps it. The OIDC pair
 # below at least raises. Not hypothetical on a preview deploy either: the
 # grading App overrides SAVE_WEBHOOK_URL through an app-level Secret, which a
-# Sandbox does not inherit unless its creator passes it (RLS-10005). k8s and
+# Sandbox does not inherit unless its creator passes it. k8s and
 # Docker set both as well, so requiring them costs those paths nothing.
 _REQUIRED_ENV = (
     "GRADING_RUN_ID",

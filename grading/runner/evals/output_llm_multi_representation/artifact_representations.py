@@ -15,10 +15,6 @@ from runner.helpers.snapshot_diff.constants import (
     PURE_IMAGE_MIME_TYPES,
 )
 from runner.helpers.snapshot_diff.types import Artifact, ArtifactChange
-from runner.utils.file_extraction import (
-    RemoteParseUnavailableError,
-    remote_parse_required,
-)
 from runner.utils.file_transformations.docx_to_style_metadata.main import (
     docx_to_style_metadata_output,
 )
@@ -165,13 +161,12 @@ async def fetch_artifacts_with_transformations(
                 f"file={name} | source={spec.source} | "
                 f"transformations={[str(t) for t in resolved]}"
             )
-            with remote_parse_required():
-                fetched = await _fetch_single_artifact_with_transformations(
-                    artifact_spec=spec,
-                    snapshot_zip=initial_snapshot_zip,
-                    task_id=_task,
-                    transformations=resolved,
-                )
+            fetched = await _fetch_single_artifact_with_transformations(
+                artifact_spec=spec,
+                snapshot_zip=initial_snapshot_zip,
+                task_id=_task,
+                transformations=resolved,
+            )
             if fetched:
                 artifacts.extend(fetched)
                 fetched_names.append(name)
@@ -196,8 +191,6 @@ async def fetch_artifacts_with_transformations(
                     f"[{i}/{len(artifacts_to_reference)}] failed | "
                     f"file={name} | reason=no artifact returned"
                 )
-        except RemoteParseUnavailableError:
-            raise
         except Exception as e:
             failed_names.append(name)
             log_reference_artifact_error(_task, name, e, criteria=criteria)
@@ -387,8 +380,6 @@ async def _fetch_single_artifact_with_transformations(
 
         try:
             output = await defn.transformation_impl(file_bytes, name)
-        except RemoteParseUnavailableError:
-            raise
         except Exception as e:
             logger.warning(
                 f"[JUDGE][GRADER][PROMPT_BUILD][REF_FETCH] task={_task} | "

@@ -56,8 +56,8 @@ _SNAPSHOT_DIFF_SCOPE_SAFE_EVALS: frozenset[EvalIds] = frozenset(
 # Evals that grade the contents of .zip deliverables, so the shared SNAPSHOT_DIFF
 # helper must open archives for them. GDPval workers routinely zip their
 # deliverable; every other consumer keeps the prior behavior (zip = no content).
-# Held as strings, not EvalIds members: gdpval is a client verifier the OSS
-# bundle filters out of the enum, and this file ships verbatim. Membership
+# Held as strings, not EvalIds members: gdpval_judge is absent from the enum
+# here. Membership
 # below relies on EvalIds being a StrEnum; a plain (str, Enum) hashes by name
 # and would silently never match.
 _SNAPSHOT_DIFF_ARCHIVE_EVALS: frozenset[str] = frozenset({"gdpval_judge"})

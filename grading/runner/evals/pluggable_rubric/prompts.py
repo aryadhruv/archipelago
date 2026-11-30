@@ -27,7 +27,7 @@ Respond with a single JSON object and nothing else:
 def _format_criterion(criterion: str, rationale: str | None) -> str:
     """Render the criterion line. Inlines rationale as bracketed suffix.
 
-    Matches the lighthouse benchmark grader convention (see
+    Matches the benchmark grader convention (see
     swe_bench_ext.rubric_utils.convert_codeqa_rubric_to_framework) so prompts
     are byte-comparable to benchmark-internal grading.
     """

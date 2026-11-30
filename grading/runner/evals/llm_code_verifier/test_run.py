@@ -4,7 +4,7 @@ Standalone entry point that runs a candidate `def check(ctx)` against a
 synthetic snapshot built from a task's GoldenResponse — without needing a
 real EvalImplInput / trajectory. Called from a Modal function on the
 grader app (see ``grading/llm_code_verifier_test_run_modal.py``) and invoked by
-rl-studio-server's ``llm_code_verifier_test_run`` Temporal activity.
+the platform server's ``llm_code_verifier_test_run`` Temporal activity.
 
 Reuses the production sandbox primitives (AST gate, uid 65534 subprocess,
 env stripping, rlimits) so test-run semantics match grading-time semantics

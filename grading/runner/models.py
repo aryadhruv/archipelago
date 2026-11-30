@@ -107,22 +107,6 @@ class GradingRunTrajectoryMetadata(BaseModel):
     # LiteLLM.
     gateway_routing_enabled: bool | None = None
 
-    # Backend-resolved (SPARTA_TAIGA_IMPERSONATION, per campaign) gate for
-    # whether outbound Sparta/Taiga calls attach `x-biome-impersonate-user`.
-    # Threaded onto `impersonation_enabled_ctx` at worker entry. None → False
-    # (service-account, pre-#13344). Gates ONLY the header — actor logging
-    # unaffected.
-    taiga_impersonation_enabled: bool | None = None
-
-    # Backend-resolved SPARTA_GATEWAY_ROUTING (per campaign): route Taiga REST calls
-    # through the Sparta Gateway. Threaded onto `sparta_gateway_enabled_ctx`;
-    # None → False (direct) for older servers.
-    sparta_gateway_enabled: bool | None = None
-
-    # Backend-resolved TAIGA_GRADING_CONVERSATION_TRANSCRIPTS (per campaign).
-    # Threaded onto `grading_conversations_ctx` at worker entry. None → False.
-    taiga_grading_conversation_transcripts: bool | None = None
-
     # Backend-resolved X-Priority (0..5) for this grading run. Server runs
     # `resolve_priority` at config-build time — full precedence (PostHog
     # override → workload dict → default P3). Read by `Settings.resolve_priority`
@@ -130,16 +114,14 @@ class GradingRunTrajectoryMetadata(BaseModel):
     # P3 so older servers that omit the field grade at middle priority.
     resolved_priority: int | None = None
 
-    # Per-grading-run arguments from Studio's `grading_runs.grading_run_args`
+    # Per-grading-run arguments from the platform's `grading_run_args`
     # jsonb column. Threaded verbatim into `EvalImplInput.grading_run_args`.
     # The server controls this value. Public request bodies cannot set it.
-    # Consumers parse the keys they understand at their own boundary. The
-    # Sparta grading verifiers read `regrade_attempt_id` to ingest a Taiga
-    # regrade instead of the run's original grade. None (default, or an older
-    # server) grades exactly as before.
+    # Consumers parse the keys they understand at their own boundary. None
+    # (default, or an older server) grades exactly as before.
     grading_run_args: dict[str, Any] | None = None
 
-    # RLS-10923. On a repair run (one carrying `grading_run_args["verifier_ids"]`),
+    # On a repair run (one carrying `grading_run_args["verifier_ids"]`),
     # the parent run's verdicts for the verifiers the scope leaves out, keyed by
     # verifier_id. The worker substitutes them for the neutral placeholders
     # `partition_verifiers_by_ids` emits, so scoring runs over the COMPLETE rubric
@@ -255,9 +237,9 @@ class TaskFieldType(StrEnum):
 
 
 class FilterComparison(StrEnum):
-    """Subset of the studio filter comparisons used by conditional rendering.
+    """Subset of the platform filter comparisons used by conditional rendering.
 
-    Mirrors rl-studio ``models.db.worlds.FilterComparison`` (kept minimal — this
+    Mirrors the platform's ``FilterComparison`` (kept minimal — this
     is only used to type the frontend-only ``conditional_render_filter`` values
     that ride along in verifier config schemas)."""
 
@@ -270,7 +252,7 @@ class FilterComparison(StrEnum):
 
 
 class CustomViewFilter(BaseModel):
-    """Frontend field-visibility predicate (mirror of the studio model).
+    """Frontend field-visibility predicate (mirror of the platform model).
 
     Grading never evaluates these; they are passthrough metadata for the task
     UI's conditional_render_filter on (sub)fields."""
@@ -289,7 +271,7 @@ CustomViewFilter.model_rebuild()
 class TaskFieldOptionGroup(BaseModel):
     """A labelled subset of a field's options.
 
-    Mirrors rl-studio ``models.db.worlds.TaskFieldOptionGroup``. Kept minimal,
+    Mirrors the platform's ``TaskFieldOptionGroup``. Kept minimal,
     like ``CustomViewFilter`` above: the runner never renders a field, it only
     declares one, so this carries what the UI needs and nothing else.
     """

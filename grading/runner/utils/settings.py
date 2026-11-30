@@ -20,8 +20,8 @@ gateway_routing_enabled_ctx: ContextVar[bool | None] = ContextVar(
 )
 
 # Our read timeout must outwait the gateway's own clocks (edge deadline T+45,
-# plus queue wait) or we never receive its error. Duplicated from
-# rl-studio/server/utils/llm/main.py: separate Modal image, cannot import it.
+# plus queue wait) or we never receive its error. Duplicated from the platform
+# server: separate Modal image, cannot import it.
 GATEWAY_CLIENT_RESPONSE_BUFFER_S = 60
 
 # Smaller on the direct path: no gateway queue wait to absorb, just a hop.
@@ -30,8 +30,7 @@ DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S = 30
 # Backend-resolved X-Priority (0..5) for this grading run. Set at the worker
 # entrypoint from `GradingConfig.resolved_priority` (or the validation-config
 # response). Read by `Settings.priority_for_workload` / `apply_llm_target`.
-# Single source of truth for the workload dict lives on the backend at
-# rl-studio/server/utils/llm/main.py:_SERVICE_TO_PRIORITY (consumed by
+# Single source of truth for the workload dict lives on the backend (consumed by
 # `resolve_priority`, which also folds in the LLM_GATEWAY_PRIORITY_OVERRIDE
 # PostHog emergency-lane check). Defaults to None, which the resolver treats
 # as P3 (middle) — matches the previous "unknown workload" behavior when an
@@ -41,8 +40,8 @@ priority_ctx: ContextVar[int | None] = ContextVar(
     default=None,
 )
 
-# Backend-threaded per-unit-of-work id for the LLM Gateway queue monitor
-# (RLS-7655). Set once per grading run from the trajectory batch id (`batch_…`),
+# Backend-threaded per-unit-of-work id for the LLM Gateway queue monitor.
+# Set once per grading run from the trajectory batch id (`batch_…`),
 # else `{campaign_id}~{world_id}`, and emitted as X-Work-Unit so the gateway's
 # per-unit Redis counters — and the queue-monitor hover card — attribute this
 # run's calls. Defined here (not in `decorators`) to match `priority_ctx`.
@@ -55,7 +54,7 @@ work_unit_ctx: ContextVar[str | None] = ContextVar(
 
 # Env names an inline grade's subprocess carries for the gateway decision. The
 # lane threads the same two values off its grading config; the in-sandbox CLI
-# has no config fetch, so Studio sends them beside the gateway pair.
+# has no config fetch, so the platform sends them beside the gateway pair.
 INLINE_GATEWAY_ROUTING_ENV = "LLM_GATEWAY_ROUTING_ENABLED"
 INLINE_GATEWAY_PRIORITY_ENV = "LLM_GATEWAY_PRIORITY"
 
@@ -91,7 +90,7 @@ class Settings(BaseSettings):
 
     ENV: Environment = Environment.LOCAL
 
-    # RL Studio API (grading config fetch + grading_logs webhook transport)
+    # Platform API (grading config fetch + grading_logs webhook transport)
     PLATFORM_API: str | None = None
     PLATFORM_API_KEY: str | None = None
 
@@ -99,7 +98,7 @@ class Settings(BaseSettings):
     SAVE_WEBHOOK_API_KEY: str | None = None
     SCORE_WEBHOOK_URL: str | None = None
 
-    # Persist grading logs via RL Studio internal API (requires
+    # Persist grading logs via the platform API (requires
     # PLATFORM_API + PLATFORM_API_KEY when enabled).
     API_LOGGING: bool = False
 
@@ -158,15 +157,13 @@ class Settings(BaseSettings):
              deployment can route. LOCAL short-circuits to False.
           2. ``LLM_GATEWAY_API_BASE`` and ``LLM_GATEWAY_API_KEY`` are set.
           3. ``LLM_GATEWAY_API_BASE`` starts with ``https://`` — rejects
-             plaintext + placeholder shapes seen in INC-293 telemetry.
+             plaintext + placeholder shapes seen in telemetry.
           4. ``gateway_routing_enabled_ctx.get() is True`` — backend-resolved
              PostHog decision for this grading run's
              (judge_model, workload) tuple. ``None`` (older server) or
              ``False`` (kill switch on) both fall through to LiteLLM.
 
-        Mirrors the rl-studio backend gate at
-        rl-studio/server/utils/llm/main.py:should_route_via_llm_gateway —
-        keep both in lockstep.
+        Mirrors the platform backend's gateway gate — keep both in lockstep.
         """
         if self.ENV not in (Environment.DEV, Environment.PROD):
             return False
@@ -244,21 +241,21 @@ class Settings(BaseSettings):
                     "X-Fairness-Key",
                     f"{workload}_{campaign_id}" if workload else campaign_id,
                 )
-            # Queue-monitor breakdown (RLS-7655): X-Workload lets the monitor
+            # Queue-monitor breakdown: X-Workload lets the monitor
             # group traffic by workload class; without it Modal-worker calls
             # (trajectory / grading, batch + single) render as "unknown".
             # Observability-only — scheduling is driven solely by X-Priority,
             # which already encodes the workload.
             if workload:
                 hdrs.setdefault("X-Workload", workload)
-            # Queue-monitor per-unit breakdown (RLS-7655): X-Work-Unit keys the
+            # Queue-monitor per-unit breakdown: X-Work-Unit keys the
             # gateway's per-unit Redis counters by the grading run's batch id (or
             # campaign~world). Observability-only — the gateway drops a
             # malformed/oversized value — so forward as-is.
             work_unit = work_unit_ctx.get()
             if work_unit:
                 hdrs.setdefault("X-Work-Unit", work_unit)
-            # RLS-7655 diagnostics: single-task runs are reaching the gateway
+            # Diagnostics: single-task runs are reaching the gateway
             # with no X-Work-Unit. Log the resolved value (None means the ctx
             # was never set at the worker entrypoint) to pinpoint the gap.
             logger.debug(f"queue_monitor X-Work-Unit resolved={work_unit}")
@@ -285,7 +282,7 @@ class Settings(BaseSettings):
     # Scraping / web content (used by ACE link verification)
     ACE_FIRECRAWL_API_KEY: str | None = None
 
-    # RLS-11659: claude_code judge attempt with no message for this long is stopped and retried; 0 disables.
+    # claude_code judge attempt with no message for this long is stopped and retried; 0 disables.
     AGENTIC_VERIFIER_STALL_SECONDS: int = 600
 
 

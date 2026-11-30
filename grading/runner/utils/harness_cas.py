@@ -2,7 +2,7 @@
 
 A harness such as the agentic verifier's Claude Code runs a CLI that calls the
 provider itself, so ``call_llm``'s CAS emit never sees those calls; the SDK's
-result usage is the only record this process gets (INFR-3584, after INFR-3579).
+result usage is the only record this process gets.
 """
 
 from __future__ import annotations

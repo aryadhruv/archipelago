@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 # Possible locations for Xero database in snapshot
 XERO_DB_PATHS = [
-    ".apps_data/xero/data.db",  # RL Studio standard
+    ".apps_data/xero/data.db",  # Platform standard
     "xero/data.db",
     "xero_data.db",  # Legacy
     # Note: Do NOT include generic "data.db" - it would match other apps' databases

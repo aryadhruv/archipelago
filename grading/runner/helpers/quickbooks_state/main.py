@@ -20,7 +20,7 @@ from runner.models import AgentTrajectoryOutput
 
 # Possible locations for QuickBooks database in snapshot
 QUICKBOOKS_DB_PATHS = [
-    ".apps_data/quickbooks/data.db",  # RL Studio standard
+    ".apps_data/quickbooks/data.db",  # Platform standard
     "quickbooks/data.db",
     "quickbooks.db",
     "quickbooks_data.db",  # Legacy

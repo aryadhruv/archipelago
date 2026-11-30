@@ -26,7 +26,7 @@ from .browsecomp_judge_2 import browsecomp_judge_2_eval
 from .browser_verifier import browser_verifier_eval
 from .calendar import calendar_field_check_eval
 from .cli_verifier import cli_verifier_eval
-from .code_data_pluggable_rubric import make_eval_impl as _code_rubric_make_eval_impl
+from .pluggable_rubric import make_eval_impl as _code_rubric_make_eval_impl
 from .code_execution import code_execution_eval
 from .content_length_check import content_length_check_eval
 from .criterion_output_verifier import criterion_output_verifier_eval
@@ -51,7 +51,6 @@ from .jupiter_pptx_content import pptx_content_eval as jupiter_pptx_content_eval
 from .jupiter_pptx_formatting import (
     pptx_formatting_eval as jupiter_pptx_formatting_eval,
 )
-from .lighthouse_result import lighthouse_result_eval
 from .llm_code_verifier import llm_code_verifier_eval
 from .llm_code_verifier.config import (
     ALL_SUPPORTED_IMPORTS,
@@ -156,10 +155,7 @@ class EvalDefn(BaseModel):
     # shape as remixes (RemixDefinition.id -> implementation_path).
     custom_results_view_id: str | None = None
 
-# Pre-built eval_impl callables for the two code_data_pluggable_rubric variants.
-# Named module-level vars so the sync_eval_definitions.sh sed regex
-# (`eval_impl=[a-zA-Z_]+`) cleanly rewrites them to `eval_impl=None` when
-# mirroring to rl-studio.
+# Pre-built eval_impl callables for the two pluggable_rubric variants.
 _code_rubric_impl_major_minor = _code_rubric_make_eval_impl("major_minor_1_0_5")
 _code_rubric_impl_critical_bonus_penalty = _code_rubric_make_eval_impl(
     "critical_bonus_penalty"
@@ -201,9 +197,9 @@ _AV_HARNESS_MODELS = {
     ],
     # `vertex_ai/` first, and not for tidiness. The prefix is the only thing
     # that picks which quota a grade spends: the two lanes hold the same
-    # checkpoints on separate per-project quota, and the AI Studio lane is the
+    # checkpoints on separate per-project quota, and the `gemini/` lane is the
     # one that runs out. Over four hours around one batch's failures, Vertex
-    # served 4331-7003 grading runs an hour against AI Studio's 1-8. It is also
+    # served 4331-7003 grading runs an hour against `gemini/`'s 1-8. It is also
     # where the traffic already is — 3542 of the last day's 3991 antigravity
     # grades. A list offering only `gemini/` would quietly move every new
     # config onto the exhausted lane.
@@ -309,8 +305,8 @@ _AV_UNGRADEABLE_CAUSES = [
     "workspace_mutated",
     "live_env_unavailable",
 ]
-# Every section the guard knows (`SCORED_SECTIONS` / `UNSCORED_SECTIONS` in
-# rls_pipeline_config/agentic_guidance.py), so an expert has a place to write a penalty
+# Every section the guard knows (`SCORED_SECTIONS` / `UNSCORED_SECTIONS`),
+# so an expert has a place to write a penalty
 # or a neutral item without inventing a heading the server would drop. Headers
 # only: the field is injected into the judge's prompt verbatim, so placeholder
 # prose becomes instructions the judge reads. Only new verifiers get this.
@@ -1303,9 +1299,9 @@ def _agentic_verifier_output_fields() -> list[TaskFieldSchema]:
                 "rather than through the metered call path. 0 when the "
                 "harness reports usage but not spend — read alongside "
                 "'Session Usage Reported'. "
-                "A Studio-local operational figure, not the canonical cost: "
+                "A local operational figure, not the canonical cost: "
                 "CAS carries token counts and the warehouse prices them from "
-                "Studio's rate card, so a finance-facing number belongs there "
+                "the platform's rate card, so a billing number belongs there "
                 "rather than in a sum over this column."
             ),
         ),

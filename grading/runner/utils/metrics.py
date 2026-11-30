@@ -124,7 +124,7 @@ def peak_memory_bytes() -> int:
 
     Prefers the cgroup peak (cgroup v2 ``memory.peak``, then v1
     ``memory.max_usage_in_bytes``) so memory used by verifier subprocesses
-    (``code_execution`` / ``db_code_verifier`` / ``bua_verifier``) is counted,
+    (``code_execution`` / ``db_code_verifier``) is counted,
     not just the runner process — the metric is meant to reflect whole-run
     usage against the container memory ceiling. Falls back to self+children
     ``ru_maxrss`` (KiB on Linux). Returns 0 when nothing is readable."""

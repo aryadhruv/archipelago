@@ -43,7 +43,7 @@ campaign_id_ctx: ContextVar[str | None] = ContextVar("campaign_id", default=None
 # "unknown account" (older server) — the runner omits it from CAS tags.
 account_id_ctx: ContextVar[str | None] = ContextVar("account_id", default=None)
 
-# budget_enabled set at the grading worker entrypoint when Studio registered a spend
+# budget_enabled set at the grading worker entrypoint when the platform registered a spend
 # budget for the batch this grading run belongs to (batch-spend guardrail). Read inside
 # `runner.utils.llm` to gate reserve/reconcile against the budget meter. Default False
 # → inert (no metering, no overhead) unless a budgeted batch turns it on.
@@ -107,9 +107,8 @@ qc_audit_id_ctx: ContextVar[str | None] = ContextVar("qc_audit_id", default=None
 subject_kind_ctx: ContextVar[str | None] = ContextVar("subject_kind", default=None)
 
 # Acting user's email, set at the grading worker entrypoint from the
-# grading-config response. Read by the outbound external-platform clients
-# (e.g. `evals.sparta_shared.taiga_logging`) to attribute each call to the
-# acting user — the platform rate-limits per attributed user, so this keeps
+# grading-config response. Read by outbound external-platform clients to
+# attribute each call to the acting user — the platform rate-limits per attributed user, so this keeps
 # grading traffic out of the shared unattributed bucket. Default None means
 # "no actor" (system runs / older server) and attribution is omitted.
 actor_email_ctx: ContextVar[str | None] = ContextVar("actor_email", default=None)
@@ -119,33 +118,8 @@ actor_email_ctx: ContextVar[str | None] = ContextVar("actor_email", default=None
 actor_user_id_ctx: ContextVar[str | None] = ContextVar("actor_user_id", default=None)
 
 # Acting user's originating IP, set at the grading worker entrypoint
-# from ``actor_ip`` (captured at HTTP submission time). Read by
-# ``sparta_shared.taiga_logging`` to attach ``x-biome-impersonate-user-ip`` for
-# Anthropic's VPN/proxy enforcement. Default None → header omitted.
+# from ``actor_ip`` (captured at HTTP submission time). Default None.
 actor_ip_ctx: ContextVar[str | None] = ContextVar("actor_ip", default=None)
-
-# Whether outbound Sparta/Taiga calls attach ``x-biome-impersonate-user``.
-# Set at the grading worker entrypoint from the config's
-# ``taiga_impersonation_enabled`` (backend-resolved ``SPARTA_TAIGA_IMPERSONATION``
-# PostHog flag). Read by ``sparta_shared.taiga_logging``. Default False =
-# service-account calls (pre-#13344); gates ONLY the header, not actor logging.
-impersonation_enabled_ctx: ContextVar[bool] = ContextVar(
-    "impersonation_enabled", default=False
-)
-
-# Whether Taiga REST calls go through the Sparta Gateway (and stream opens are
-# accounted there). Set at worker entry from the config's ``sparta_gateway_enabled``
-# (backend-resolved ``SPARTA_GATEWAY_ROUTING``, per campaign). Default False = direct.
-sparta_gateway_enabled_ctx: ContextVar[bool] = ContextVar(
-    "sparta_gateway_enabled", default=False
-)
-
-# Whether the grader's transcript is read from Taiga's Conversation endpoints
-# (backend-resolved ``TAIGA_GRADING_CONVERSATION_TRANSCRIPTS``, per campaign).
-# Default False keeps the text endpoints, which Taiga retires on 2026-10-14.
-grading_conversations_ctx: ContextVar[bool] = ContextVar(
-    "grading_conversations", default=False
-)
 
 # Flow-scoped "time to first successful LLM" SLI — shared infra. Mirrors the
 # agents-side decorator (see agents/runner/utils/decorators.py).

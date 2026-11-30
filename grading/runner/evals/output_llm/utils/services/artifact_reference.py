@@ -8,11 +8,7 @@ from pydantic import BaseModel
 
 from runner.helpers.snapshot_diff.constants import PURE_IMAGE_EXTENSIONS
 from runner.helpers.snapshot_diff.types import Artifact
-from runner.utils.file_extraction import (
-    FileExtractionService,
-    RemoteParseUnavailableError,
-    remote_parse_required,
-)
+from runner.utils.file_extraction import FileExtractionService
 from runner.utils.file_extraction.utils.docx_tracked_changes import (
     accept_tracked_changes_in_docx,
 )
@@ -134,14 +130,13 @@ async def fetch_artifacts_to_reference(
                 f"[{i}/{len(artifacts_to_reference)}] fetching | "
                 f"file={artifact_name} | source={artifact_spec.source} | ext={file_ext}"
             )
-            with remote_parse_required():
-                artifact = await _fetch_single_artifact_from_zip(
-                    artifact_spec=artifact_spec,
-                    snapshot_zip=initial_snapshot_zip,
-                    extraction_service=extraction_service,
-                    task_id=_task,
-                    max_chars=max_chars,
-                )
+            artifact = await _fetch_single_artifact_from_zip(
+                artifact_spec=artifact_spec,
+                snapshot_zip=initial_snapshot_zip,
+                extraction_service=extraction_service,
+                task_id=_task,
+                max_chars=max_chars,
+            )
             if artifact:
                 artifacts.append(artifact)
                 fetched_names.append(artifact_name)
@@ -174,8 +169,6 @@ async def fetch_artifacts_to_reference(
                     f"[{i}/{len(artifacts_to_reference)}] failed | "
                     f"file={artifact_name} | reason=no artifact returned"
                 )
-        except RemoteParseUnavailableError:
-            raise
         except Exception as e:
             failed_names.append(artifact_name)
             log_reference_artifact_error(_task, artifact_name, e, criteria=criteria)
@@ -420,8 +413,6 @@ async def _extract_content_from_bytes(
             )
             return None
 
-    except RemoteParseUnavailableError:
-        raise
     except Exception as e:
         logger.error(
             f"[JUDGE][GRADER][PROMPT_BUILD][REF_FETCH][EXTRACT][ERROR] task={_task} | "

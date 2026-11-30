@@ -1,7 +1,7 @@
 """Golden file match eval — compare golden response files against trajectory files.
 
 Supports multiple golden snapshots: if ANY golden snapshot matches fully, the eval passes.
-This allows tasks with multiple valid end states (per RLS-3349).
+This allows tasks with multiple valid end states.
 
 Volatile values (timestamps, UUIDs, etc.) are automatically normalized before comparison
 to prevent false mismatches from dynamic content.

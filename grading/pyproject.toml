@@ -46,7 +46,7 @@ dependencies = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
     "formulas>=1.2.0",               # For evaluating Spreadsheets formulas in spreadsheet_verifier
-    "playwright>=1.49.0",            # Drives a live headless browser in bua_verifier
+    "playwright>=1.49.0",            # Drives a live headless browser for browser-based verifiers
     "claude-agent-sdk==0.2.86",
     "google-antigravity==0.1.11",
     "mcp>=1.23.0,<2",
@@ -55,8 +55,8 @@ dependencies = [
     "datasketch==2.0.0",           # HarmBench copyright MinHash grader
     "spacy==3.8.16",
     "en-core-web-sm==3.8.0",
-    "pylatexenc==2.10",                # LaTeX-to-text for MonitorBench's vendored DeepScaleR grader
-    "sympy==1.13.3",                   # MonitorBench's DeepScaleR grader imports it at load time; same pin as data-science
+    "pylatexenc==2.10",                # LaTeX-to-text for math answer grading
+    "sympy==1.13.3",                   # Symbolic math for math answer grading
     "rouge-score==0.1.2",
     "nltk==3.10.3",
     "langdetect==1.0.9",
@@ -105,20 +105,16 @@ exclude = [
     "modal_codeartifact.py",
     "build_mountable_image.py",
     "record_grading_image.py",
-    # Vendored upstream grader, kept as upstream wrote it.
-    "runner/evals/monitorbench/math_grader.py",
     ".venv",
     ".git",
     ".tmp",
     "venv",
     "runner/evals/iheval_programmatic/vendor",
-    "runner/helpers/vera_mh_result/vendor",
 ]
 
 [tool.ruff]
 extend-exclude = [
     "runner/evals/iheval_programmatic/vendor",
-    "runner/helpers/vera_mh_result/vendor",
 ]
 
 [tool.ruff.lint]
@@ -135,9 +131,6 @@ select = [
 ignore = [
     "E501", # Line too long
 ]
-
-[tool.ruff.lint.per-file-ignores]
-"runner/evals/cogmanip_judge/prompts.py" = ["W291"]  # verbatim upstream prompt
 
 [tool.ruff.lint.mccabe]
 max-complexity = 93

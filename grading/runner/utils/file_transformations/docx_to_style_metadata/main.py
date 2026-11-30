@@ -905,7 +905,7 @@ def docx_to_style_metadata(
 # judge, plus two things the dict does not carry: embedded chart fills and the
 # page background.
 #
-# Motivating case (DEP-846): a criterion asked that "all embedded tables and
+# Motivating case: a criterion asked that "all embedded tables and
 # charts" have a transparent or #F4EBE8 background. The document had zero
 # tables and two charts, both explicitly <a:noFill/> — i.e. compliant. But a
 # transparent chart sitting on a tinted page renders as a tinted box, so the

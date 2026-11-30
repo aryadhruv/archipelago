@@ -250,7 +250,7 @@ def _db_kind(path: str) -> str:
 
 def _db_path_matches(db_path: str, name: str) -> bool:
     # A name may be a bare filename ("mail.db"), a connector-qualified suffix
-    # ("foundry_mail/mail.db"), or the full snapshot path. Case-insensitive to
+    # ("app_mail/mail.db"), or the full snapshot path. Case-insensitive to
     # stay consistent with the .db-suffix detection that activates scoping.
     db_path, name = db_path.lower(), name.lower()
     return db_path == name or db_path.endswith("/" + name)
@@ -263,7 +263,7 @@ def scope_result_to_databases(
 
     Names match a database key exactly or as a ``/``-separated path suffix, so a
     verifier can name a bare filename ("mail.db") or qualify it by connector
-    ("foundry_mail/mail.db") without knowing the snapshot layout. Returns the
+    ("app_mail/mail.db") without knowing the snapshot layout. Returns the
     scoped result (sub-objects shared with the input — callers pass their own
     copy) and a human-readable scope note for the judge / result values. Names
     that match nothing are reported in the note rather than silently dropped: an
@@ -293,7 +293,7 @@ def scope_result_to_databases(
     }
     unmatched = [n for n in names if not any(_db_path_matches(p, n) for p in databases)]
     # A bare filename can legitimately match several connectors' databases
-    # (every Foundry app defaults to app.db) — keep them all, but tell the
+    # (every app backend defaults to app.db) — keep them all, but tell the
     # judge/author the name was ambiguous so it gets connector-qualified.
     ambiguous = {}
     for n in names:

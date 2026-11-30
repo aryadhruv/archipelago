@@ -67,7 +67,7 @@ from one immutable source commit, retaining directory structure.
 It includes package initializers and their imports, plus the subprocess shims.
 Do not concatenate, rewrite or replace the production modules.
 
-`requirements.in` pins direct dependencies to the Studio grading lock.
+`requirements.in` pins direct dependencies to the grading lock.
 `requirements.txt` locks their transitive closure with hashes for CPython 3.13 on
 Linux x86_64. Install with:
 
@@ -103,19 +103,3 @@ uv pip compile runner/evals/db_code_verifier/requirements.in \
 The standalone tests use real SQLite ZIPs and the actual privileged subprocess.
 Run `pytest tests/test_db_code_verifier_standalone.py` in the privileged worker.
 Non-root test runs explicitly skip the privilege-dependent cases.
-
-## Source publication prerequisite
-
-Upstream's open-source publishing step stages and publishes the public tree.
-The inspected public commit `16646501d2bdd96874588f4232146c519f278135`
-does not contain `db_code_verifier`. Studio's OSS `filters.py` also excludes its
-eval ID and module directory. A Studio-local verifier commit cannot ship through
-the current NeMo source resolver alone.
-
-Before enabling NeMo baseline admission, the source publication change must admit
-the DB verifier's enum/registry entry and source directory, preserve this complete
-closure and dependency lock, and publish the reviewed source through the existing
-OSS process or a coordinated companion PR. A direct upstream-only
-change would be overwritten by the next Studio OSS sync unless those filters are
-updated too. Pin and validate the resulting immutable public commit in the NeMo
-export. Keep other islands' source resolution unchanged.

@@ -67,7 +67,7 @@ def cache_key(kind: str, file_bytes: bytes) -> str:
 
     Keyed on content, not path: this only coalesces the parse, so each verifier
     still reads its bytes out of the snapshot and hashes them. Measured on the
-    17.6MB workbook from DEP-846, that residual is 0.9ms to read the zip member
+    17.6MB workbook from one reported case, that residual is 0.9ms to read the zip member
     (an .xlsx is stored rather than deflated, being already compressed, so there
     is no real decompression pass) plus 5.4ms to hash — 0.5s total across a
     79-verifier rubric, against the ~37s parse this saves 78 times over.

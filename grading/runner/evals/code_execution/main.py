@@ -103,7 +103,7 @@ def _prepare_sandbox_fs(
                 continue
 
     # Ensure parent directories up to / are traversable for both the working
-    # dir and the test file's parent (which may differ -- GDM puts tests in
+    # dir and the test file's parent (which may differ -- docker-world tasks put tests in
     # /tmp/programmatic_code_execution/ while working_dir is /app/files).
     # Only execute bits are needed for traversal -- read bits (directory
     # listing) are unnecessary and would leak filenames in e.g. /app.

@@ -196,7 +196,7 @@ _VERTEX_PROVIDER = "vertex_ai"
 _VERTEX_CACHE_TTL_RE = re.compile(r"^\d+s$")
 # ~4K tokens. A smaller prefix saves little and risks the provider's minimum cache size.
 _VERTEX_MIN_PREFIX_CHARS = 16_000
-# Proxy route pinning the Vertex Flex PayGo header (rl-studio/infra/litellm/config.yaml).
+# Proxy route pinning the Vertex Flex PayGo header (set in the LiteLLM proxy config).
 _VERTEX_FLEX_PROVIDER = "vertex_ai_flex"
 # Flex capacity is sheddable, so later attempts fall back to the standard route.
 _VERTEX_FLEX_MAX_ATTEMPTS = 2
@@ -394,9 +394,7 @@ def _is_cache_control_allowed(model: str) -> bool:
     """Whether ``model`` accepts Anthropic-style ``cache_control`` markers.
 
     Matches when the first path segment is allowlisted (``anthropic/foo``,
-    ``bedrock/foo`` — unchanged) OR when the alias namespace is ``code_data/``
-    and a later segment is allowlisted (``code_data/anthropic/foo``). This
-    deliberately does *not* scan every segment — ``openrouter/anthropic/foo``
+    ``bedrock/foo``). This deliberately does *not* scan every segment — ``openrouter/anthropic/foo``
     must keep skipping cache markers. A leading ``litellm_proxy/`` routing
     segment is ignored, so ``litellm_proxy/anthropic/foo`` matches.
     """
@@ -406,11 +404,7 @@ def _is_cache_control_allowed(model: str) -> bool:
     segments = model.split("/")
     if not segments:
         return False
-    if segments[0] in _CACHE_CONTROL_ALLOWLIST:
-        return True
-    if segments[0] == "code_data":
-        return any(seg in _CACHE_CONTROL_ALLOWLIST for seg in segments[1:])
-    return False
+    return segments[0] in _CACHE_CONTROL_ALLOWLIST
 
 
 def _longest_cache_ttl(messages: list[dict[str, Any]], *, skip_system: bool) -> str:
@@ -884,7 +878,7 @@ def _record_vertex_cache_usage(model: str, body: Any, headers: dict[str, str]) -
     """CAS row for a created cache's input tokens, which no completion reports.
 
     Storage (per token-hour until the TTL expires) is not emitted: CAS has no
-    non-token usage unit yet (INFR-3813).
+    non-token usage unit yet.
     """
     usage = body.get("usageMetadata") if isinstance(body, dict) else None
     tokens = usage.get("totalTokenCount") if isinstance(usage, dict) else None
@@ -995,8 +989,8 @@ def _classify_llm_error(exc: BaseException) -> str:
     ``APIConnectionError`` with a synthetic 500 and ``Timeout`` with 408, and
     ``ContentPolicyViolationError`` subclasses ``BadRequestError`` (400); a
     status-first lookup would misclassify all three. Everything else keys off
-    the real HTTP status code. Mirrors the studio-side classifier so studio and
-    these runners share one taxonomy.
+    the real HTTP status code. Mirrors the platform-side classifier so the platform
+    and these runners share one taxonomy.
     """
     if isinstance(exc, Timeout):
         return "timeout"
@@ -1024,10 +1018,9 @@ def _emit_llm_latency_baseline(
 ) -> None:
     """Emit the cross-repo ``llm.request.latency_seconds`` distribution.
 
-    Same metric + tag schema as the studio-side emit
-    (``rl-studio/server/utils/llm/main.py``), so one DD dashboard (RLS-7657)
-    covers studio + these runners; here it captures grading-batch traffic that
-    never flows through studio ``call_llm``. ``priority``/``path`` are resolved
+    Same metric + tag schema as the platform-side emit, so one DD dashboard
+    covers the platform and these runners; here it captures grading-batch
+    traffic that never flows through the platform's ``call_llm``. ``priority``/``path`` are resolved
     for BOTH gateway and litellm routes (the value is computed even though
     X-Priority only goes on the wire for the gateway). ``env``/``service`` are
     supplied by ``metrics.BASE_TAGS`` (do not duplicate them). Fire-and-forget
@@ -1039,7 +1032,7 @@ def _emit_llm_latency_baseline(
         # Emitted per attempt (the @with_retry wrapper re-invokes call_llm), so
         # each real round-trip is a sample. `is_retry` lets consumers recover
         # per-logical-call views: count(is_retry:false) == logical calls (parity
-        # with studio's once-per-call emit), while the full set is per-request.
+        # with the platform's once-per-call emit), while the full set is per-request.
         is_retry = is_cache_fallback or llm_attempt_ctx.get() > 1
         distribution(
             "llm.request.latency_seconds",
@@ -1300,7 +1293,7 @@ async def call_llm(
     # via HTTP headers only — litellm 1.83.10 default-strips body-supplied
     # `metadata.tags` unless the key has admin metadata `allow_client_tags:
     # true` (we don't). Header tags bypass the strip via the proxy's
-    # `extra_spend_tag_headers` allowlist (see rl-studio/infra/litellm/config.yaml).
+    # `extra_spend_tag_headers` allowlist.
     # Docs: https://docs.litellm.ai/docs/proxy/cost_tracking
     # Route via the LLM Gateway (DEV only) or LiteLLM proxy + ship
     # spend-attribution tags through extra_headers. See agents/runner/utils/llm.py
@@ -1335,8 +1328,7 @@ async def call_llm(
         # Spend-attribution tags for the Spend V2 dashboard: campaign / world /
         # trajectory ids let grading LiteLLM cost rows be sliced per-campaign,
         # per-project (world), and per-trajectory. All three are already in the
-        # proxy's `extra_spend_tag_headers` allowlist (rl-studio/infra/litellm/
-        # config.yaml); each is threaded via a ContextVar set in
+        # proxy's `extra_spend_tag_headers` allowlist; each is threaded via a ContextVar set in
         # `modal_labs.run_grading`. Omitted when unset (older server / task-scoped
         # verifier with no world). `setdefault` keeps any caller-supplied value.
         campaign_id = campaign_id_ctx.get()
@@ -1376,8 +1368,6 @@ async def call_llm(
         if call_id:
             hdrs.setdefault("call_id", call_id)
             hdrs.setdefault("attempt", str(attempt_num))
-        if model.startswith("code_data/"):
-            hdrs.setdefault("purpose", "code_data_eval")
         # triggered_by is the one tag the server owns rather than the caller:
         # it is the causal origin resolved from trusted pipeline lineage, so a
         # caller-supplied value is discarded rather than deferred to.

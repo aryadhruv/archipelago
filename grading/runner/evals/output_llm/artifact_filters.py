@@ -302,7 +302,7 @@ def filter_artifacts_to_expected_outputs(
     grading dispatch. Each name is converted to the diff's display form first,
     so a name authored as ``/world/filesystem/x/y.xlsx`` matches the artifact
     ``x/y.xlsx`` that grading sees. A name matches the full path, or any path
-    ending in ``/<name>``, which is the native analog of GDM docker-world
+    ending in ``/<name>``, which is the native analog of docker-world
     grading, where these files become the judge's only file dependencies.
 
     The authored name is trimmed, since a picker or an agent can leave stray

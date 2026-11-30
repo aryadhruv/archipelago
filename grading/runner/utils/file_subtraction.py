@@ -11,24 +11,10 @@ the trajectory snapshot it is diffed against carries neither — so the grading
 runner's ``SNAPSHOT_DIFF`` helper reports two files the agent deleted, and
 ``EvalIds.OUTPUT_LLM`` grades against that.
 
-MIRRORS ``rl-studio/server/packages/snapshots/file_subtraction.py``, and will
-mirror ``environment/runner/data/populate/file_subtraction.py`` once
-#17811 lands — that path does not exist yet, so today this is the SECOND copy of
-the rule, not the third. Copies at all, deliberately: these are separate
-deployables that reach each other over HTTP.
-
-The ``RULE_VECTORS`` table in ``tests/test_grading_subtraction.py`` is duplicated
-beside each copy — this one and, as of this change,
-``rl-studio/server/tests/unit/packages/snapshots/test_file_subtraction.py`` — so a
-rule that changes in one place fails a test instead of shipping a phantom
-deletion. In one direction only it is worth little: nothing on the server side
-pinned the table until this change, and that copy is the oldest — the one feeding
-the trajectory UI diff. Both divergences review found were between it and this one.
-
-Not hypothetical: the shell hook matched directories and the parser did not, so a
-directory removal graded as an agent deletion. #17729 was closed unmerged and the
-parser now handles the shape instead (``is_removed`` covers a subtree), which is
-why the table is the artifact worth keeping rather than the link.
+Mirrors the platform server's copy of the same rule. Copies at all,
+deliberately: these are separate deployables that reach each other over HTTP.
+The ``RULE_VECTORS`` table is duplicated beside each copy, so a rule that changes
+in one place fails a test instead of shipping a phantom deletion.
 
 WHETHER a grade resolves markers at all is decided before any of this runs, by
 ``_resolves_markers`` in ``modal_helpers``: an authored ``tasks/`` overlay, which

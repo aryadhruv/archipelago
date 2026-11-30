@@ -584,7 +584,7 @@ def _sheet_tables_xml(ws: Worksheet) -> str:
 
     This is the one workbook fact a screenshot can never establish: a native
     Table and a manually formatted range with a sheet-level AutoFilter look
-    identical when rendered. DEP-846 cites a criterion asking whether 20
+    identical when rendered. One reported case had a criterion asking whether 20
     ranges "use native Excel Table objects", and another asking for each
     table's AutoFilter and row banding — both unanswerable from images, and
     both read straight off the table definition here.

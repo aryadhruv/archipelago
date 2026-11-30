@@ -183,10 +183,9 @@ class EvalImplInput(BaseModel):
     eval_config: EvalConfig
     dependencies: list[VerifierResult] | None
     helper_results: dict[HelperIds, Any] | None
-    # Per-grading-run args from Studio's `grading_runs.grading_run_args`,
-    # threaded via GradingRunTrajectoryMetadata. Evals parse the keys they
-    # understand at their own boundary. The Sparta grading verifiers read
-    # `regrade_attempt_id`. None means a plain grading run.
+    # Per-grading-run args from the platform's `grading_run_args`, threaded via
+    # GradingRunTrajectoryMetadata. Evals parse the keys they understand at
+    # their own boundary. None means a plain grading run.
     grading_run_args: dict[str, Any] | None = None
     # True when the server named a world, task or post-populate layer for the
     # baseline, so an empty initial snapshot means it was lost. None when the

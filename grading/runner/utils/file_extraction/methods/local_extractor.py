@@ -2,7 +2,7 @@
 Local file extractor using Python libraries for fast, lightweight extraction.
 
 This is the offline last-resort tier: it runs when the preferred cloud
-extractor (Reducto) is unavailable or fail.
+extractor (Reducto) is unavailable or fails.
 Fast and dependency-light, but text-only — no OCR or layout.
 
 Supported formats:

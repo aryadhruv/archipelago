@@ -42,7 +42,7 @@ def group_by_dependency_level(
         verifiers: List of verifiers to group
         satisfied_dependency_ids: Dependency ids that already hold a result and so
             need no ordering, even though no Verifier in ``verifiers`` carries them.
-            A repair run (RLS-10923) executes only the verifiers in its scope but
+            A repair run executes only the verifiers in its scope but
             already holds the parent run's verdict for everything else, so an
             in-scope verifier can legitimately depend on one that is not being
             executed. Without this the dangling-reference check below rejects it and
@@ -51,9 +51,8 @@ def group_by_dependency_level(
 
             The edge is dropped from the ORDERING only; ``verifier_dependencies``
             is left intact so ``evaluate_verifier`` still hands the carried verdict
-            to the eval. This is why it is not the prune that
-            ``taiga_bridge._prune_cross_target_deps`` does -- rewriting the edge away
-            would also remove it from ``EvalImplInput.dependencies``.
+            to the eval. Rewriting the edge away would also remove it from
+            ``EvalImplInput.dependencies``.
 
     Returns:
         List of levels, where each level is a list of verifiers

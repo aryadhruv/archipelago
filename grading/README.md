@@ -177,8 +177,8 @@ can group on `ungradeable_cause` instead of parsing the English in `reason`.
    local import. `test_registry_defaults_match_the_runner` pins the two
    together, so getting this wrong fails the build instead of drifting.
 3. Run `bash scripts/sync_eval_definitions.sh` and commit the regenerated
-   `rl-studio/server/grading_definitions/evals/registry.py`. Never hand-edit
-   that file. CI re-runs the sync and rejects the diff.
+   server registry. Never hand-edit that file. CI re-runs the sync and rejects
+   the diff.
 
 #### Fatal by default
 

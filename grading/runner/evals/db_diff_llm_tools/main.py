@@ -149,7 +149,7 @@ async def db_diff_llm_tools_eval(input: EvalImplInput) -> VerifierResult:
         # ``expected_output_files`` is resolved server-side from the verifier's
         # EXPECTED_OUTPUT_FILES custom field. Only .db entries activate scoping:
         # the field also carries non-database output artifacts (e.g. .docx
-        # dependencies on GDM worlds), which must not empty the diff. No .db
+        # dependencies on docker-world tasks), which must not empty the diff. No .db
         # entries keeps the full diff.
         raw_expected = verifier_values.get("expected_output_files")
         expected_db_names = [

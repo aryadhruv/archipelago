@@ -326,7 +326,7 @@ async def set_budget_total(
     None-vs-set but not 0-vs-positive (bugbot).
 
     ``replace`` writes the sentinel over whatever is there. Only for a batch whose
-    durable row says Studio must not cap it at all (CAS is its only meter), so a
+    durable row says the platform must not cap it at all (CAS is its only meter), so a
     cap armed before that was true cannot keep gating it until the TTL lapses.
     """
     if client is None:

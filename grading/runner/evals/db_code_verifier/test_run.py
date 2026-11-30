@@ -5,8 +5,8 @@ from golden files into a temporary SQLite database and passes ``db_path`` to
 the sandbox via ``db_config.json``, so ``ctx.query_db()`` works at test-run
 time exactly as it does at grading time.
 
-Called from a Modal function on the grader app and invoked by rl-studio-server's
-``db_code_verifier_test_run`` Temporal activity.
+Called from a Modal function on the grader app and invoked by the platform
+server's ``db_code_verifier_test_run`` Temporal activity.
 """
 
 from __future__ import annotations
@@ -185,7 +185,7 @@ async def execute_db_code_verifier_test_run(
                         "App database schema is configured but no tables could "
                         "be loaded from it — the schema_file may be empty, "
                         "malformed, or written in a non-SQLite dialect. Fix the "
-                        "schema_file in the app's arco.toml."
+                        "schema_file in the app manifest."
                     ),
                 )
 

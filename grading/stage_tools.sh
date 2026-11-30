@@ -328,8 +328,8 @@ fi
 # Spike #20977 measured it. The mounted binary runs in a world that ships
 # chromium and returns 127 in one that does not, which is the loader and not a
 # path: `playwright install --with-deps` put the OS libraries in THIS image and
-# the world has no reason to carry them. bua_verifier drives a live headless
-# browser, so without this those grades belong on the lane.
+# the world has no reason to carry them. Browser-based verifiers drive a live
+# headless browser, so without this those grades belong on the lane.
 #
 CR=""
 for cr_candidate in /root/.cache/ms-playwright/chromium-*/chrome-linux*/chrome; do
@@ -394,7 +394,7 @@ if [ -n "$CR" ]; then
     "$cr_dir/bin/chrome" --headless --no-sandbox --disable-gpu \
     --dump-dom about:blank 2>/dev/null | grep -q "</html>"; then
     echo "BUILD FAIL: chromium does not load a page from the staged closure," \
-      "so a mounted bua_verifier would get 127" >&2
+      "so a mounted browser verifier would get 127" >&2
     exit 1
   fi
   echo "staged chromium: $(find "$cr_dir/lib" -type l | wc -l) libraries named"

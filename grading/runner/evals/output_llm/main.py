@@ -178,7 +178,7 @@ async def llm_judge_eval(input: EvalImplInput) -> VerifierResult:
 
         # STEP 1b: Scope grading to the verifier's expected output files when
         # selected. The grading dispatch resolves the EXPECTED_OUTPUT_FILES
-        # custom field into verifier_values; GDM docker-world grading already
+        # custom field into verifier_values; docker-world grading already
         # scopes the judge to exactly these files, so native grading mirrors
         # that. Skipped for Final-Answer-Only, where files are intentionally
         # excluded from grading.

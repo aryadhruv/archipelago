@@ -28,11 +28,10 @@ except ImportError:  # island deliveries skip the private package
 
 BackendLiteral = Literal["litellm", "direct"]
 
-# Studio CAS schema v3 keys that grading spend headers already carry. Keep
-# call_id / attempt out — they are correlation headers, not ledger tags (see
-# rl-studio/infra/litellm/config.yaml's extra_spend_tag_headers allowlist,
-# which does include call_id/attempt for proxy-side harvesting, but neither
-# is declared in cas/registry/schemas/studio/v3.yaml).
+# CAS schema v3 keys that grading spend headers already carry. Keep call_id /
+# attempt out — they are correlation headers, not ledger tags (the proxy's
+# extra_spend_tag_headers allowlist harvests them, but the CAS schema does not
+# declare them).
 _TAG_KEYS = frozenset(
     {
         "service",

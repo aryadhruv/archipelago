@@ -55,7 +55,7 @@ async def _post_log_batch(batch: list[dict[str, Any]]) -> None:
 
 
 async def _api_log_worker() -> None:
-    """Drain the queue in batches and ship logs to the RL Studio API."""
+    """Drain the queue in batches and ship logs to the platform API."""
     if _log_queue is None:
         print("[Grading Log API] Queue not initialized")
         return
@@ -64,7 +64,7 @@ async def _api_log_worker() -> None:
         print("[Grading Log API] Queue not initialized")
         return
 
-    print("[Grading Log API] Shipping logs via RL Studio API")
+    print("[Grading Log API] Shipping logs via the platform API")
     try:
         while True:
             try:
@@ -120,7 +120,7 @@ async def _ensure_worker_started() -> None:
 
 
 async def api_sink(message: loguru.Message) -> None:
-    """Queue a log message to be persisted via the RL Studio internal API."""
+    """Queue a log message to be persisted via the platform API."""
     global _stopping
 
     record = getattr(message, "record", None)

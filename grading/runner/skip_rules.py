@@ -15,8 +15,8 @@ Two classes of verifiers are ungradeable in that situation:
 File/artifact verifiers (which read the final snapshot filesystem) are NOT
 skipped and still run + get scored.
 
-A third rule covers an external artifact that DID carry a backfilled transcript
-(RLS-10185): message-reading evals become gradeable, and only those needing
+A third rule covers an external artifact that DID carry a backfilled transcript:
+message-reading evals become gradeable, and only those needing
 ``trajectory.output`` keys (``OUTPUT_DEPENDENT_EVALS``) or live environment state
 (``LIVE_ENV_DEPENDENT_HELPERS``) stay skipped. See
 ``partition_verifiers_for_artifact_import``.
@@ -57,11 +57,10 @@ class VerifierFilter(StrEnum):
 
 class GradingRunScopeArgs(BaseModel):
     """Typed view of the ``grading_run_args`` keys that narrow which verifiers a
-    grading run executes (RLS-10923).
+    grading run executes.
 
     Unknown keys are ignored. The jsonb column is shared with other consumers
-    (actor attribution, the Sparta regrade wait-targets); this view reads only
-    the key below.
+    (e.g. actor attribution); this view reads only the key below.
     """
 
     # Restrict the run to these verifier ids. Absent / None / empty is a NO-OP
@@ -87,7 +86,7 @@ def parse_grading_run_scope_args(raw: dict[str, Any] | None) -> GradingRunScopeA
     Degrades to "no scope" instead of raising. ``grading_run_args`` is an
     unvalidated jsonb blob written by several producers, and a malformed value
     must never be able to stop a grading run: grading everything is the
-    pre-RLS-10923 behavior and is always safe, whereas raising would fail a run
+    default behavior and is always safe, whereas raising would fail a run
     over an argument it could simply ignore.
     """
     try:
@@ -102,8 +101,8 @@ def parse_grading_run_scope_args(raw: dict[str, Any] | None) -> GradingRunScopeA
 
 # Helpers that require actual trajectory data and cannot work with an empty
 # trajectory. Verifiers whose eval depends on any of these are auto-skipped.
-# Declared by string id like TRANSCRIPT_ONLY_EVALS below: filtered OSS/delivery
-# builds strip unlisted HelperIds members, so a direct reference crashes import.
+# Declared by string id like TRANSCRIPT_ONLY_EVALS below, so ids absent from
+# HelperIds are dropped instead of crashing import.
 _TRAJECTORY_DEPENDENT_HELPER_IDS: frozenset[str] = frozenset(
     {
         "final_answer",
@@ -111,8 +110,6 @@ _TRAJECTORY_DEPENDENT_HELPER_IDS: frozenset[str] = frozenset(
         "if_system_steer_judge_result",
         "playwright_trace_parser",
         "browser_state",
-        "vera_mh_result",
-        "monitorbench_trajectory",
     }
 )
 _HELPER_ID_VALUES: frozenset[str] = frozenset(h.value for h in HelperIds)
@@ -129,28 +126,18 @@ TRAJECTORY_DEPENDENT_HELPERS: set[HelperIds] = {
 # only ``trajectory.output`` / ``trajectory.messages`` (directly or via a
 # transcript-only helper) and never opens the snapshot filesystem. Candidates
 # that read golden/initial/final snapshot bytes are EXCLUDED (they may still
-# carry an artifact signal worth grading). Kept conservative; the crash-risk
-# evals that RAISE on missing output keys (sparta_*) are always included.
-# Declared by string id and resolved to the ``EvalIds`` members present in THIS
-# build. The published OSS runner filters ``EvalIds`` down to an allowlist
-# (the open-source build's ``INCLUDED_EVAL_IDS``), so an id absent from a given build
-# is dropped here rather than raising ``AttributeError`` when this module is
-# imported. In the full (studio) enum every id resolves, so behavior is unchanged
-# — but this keeps a filtered OSS build importable even if the allowlist lags an
-# eval added to this set.
+# carry an artifact signal worth grading). Kept conservative.
+# Declared by string id and resolved to the ``EvalIds`` members present, so an id
+# absent from ``EvalIds`` is dropped rather than raising ``AttributeError``.
 _TRANSCRIPT_ONLY_EVAL_IDS: frozenset[str] = frozenset(
     {
         "cli_verifier",  # reads trajectory.output["cli_results"]; no fs
-        "sparta_mirror",  # reads trajectory.output["final_score"]; RAISES if missing
-        "sparta_agentic_grading",  # reads trajectory.output keys; RAISES if missing
-        "sparta_mcp_grading",  # reads trajectory.output keys; RAISES if missing
         "mcq_exact_match",  # extracts final assistant response; no fs
         "grounded_recommendation_verifier",  # reads trajectory.output["grounding"]; no fs
         "response_tool_verifier",  # reads trajectory.output directly; no fs
         "mlebench_result",  # reads trajectory.output["grade"]; no fs
         "user_sim_judge",  # USER_SIM_JUDGE_RESULT helper reads trajectory.messages only
         "hle_judge",  # extracts final assistant response; no fs
-        "monitorbench",  # MONITORBENCH_TRAJECTORY helper reads trajectory.messages only
         # Reads trajectory.messages only (renders the conversation for the
         # judge); no helper, no fs. Without this it is not covered by ANY rule —
         # the helper-dependency rule cannot reach it — so a no-transcript
@@ -191,15 +178,11 @@ TRANSCRIPT_OPTIONAL_EVALS: set[EvalIds] = {
 
 # Evals reading ``trajectory.output`` KEYS, which a backfilled transcript never
 # fills. Message-reading siblings (tool_call_*, hle_judge, mcq_exact_match, …) are
-# deliberately absent — a transcript makes those gradeable, which is the point of
-# RLS-10185. So is response_tool_verifier, which reads output but degrades to a
+# deliberately absent — a transcript makes those gradeable. So is response_tool_verifier, which reads output but degrades to a
 # no-artifacts prompt instead of raising.
 _OUTPUT_DEPENDENT_EVAL_IDS: frozenset[str] = frozenset(
     {
         "cli_verifier",  # trajectory.output["cli_results"]
-        "sparta_mirror",  # trajectory.output["final_score"]; RAISES if missing
-        "sparta_agentic_grading",  # trajectory.output keys; RAISES if missing
-        "sparta_mcp_grading",  # problem_run_id/final_score/taiga_job_id; RAISES if missing
         "grounded_recommendation_verifier",  # trajectory.output["grounding"]
         "mlebench_result",  # trajectory.output["grade"]
     }
@@ -454,7 +437,7 @@ def partition_verifiers_by_ids(
     verifiers: list[Verifier],
     verifier_ids: list[str] | None,
 ) -> tuple[list[Verifier], dict[str, VerifierResult]]:
-    """Split verifiers by ID per ``grading_run_args["verifier_ids"]`` (RLS-10923).
+    """Split verifiers by ID per ``grading_run_args["verifier_ids"]``.
 
     Verifiers named in ``verifier_ids`` run; every other verifier is skipped
     neutrally. ``None`` / empty is a NO-OP (every verifier runs) -- the
@@ -505,7 +488,7 @@ def partition_verifiers_by_ids(
         return list(verifiers), {}
 
     reason = "verifier_ids (repair scope)"
-    message = "Skipped: verifier outside the repair scope (RLS-10923)"
+    message = "Skipped: verifier outside the repair scope"
 
     runnable: list[Verifier] = []
     skipped: dict[str, VerifierResult] = {}
@@ -521,7 +504,7 @@ def merge_carried_verifier_results(
     scope_skipped: dict[str, VerifierResult],
     carried_verifier_results: dict[str, VerifierResult] | None,
 ) -> dict[str, VerifierResult]:
-    """Substitute a repair run's carried verdicts for its scope placeholders (RLS-10923).
+    """Substitute a repair run's carried verdicts for its scope placeholders.
 
     ``scope_skipped`` is what ``partition_verifiers_by_ids`` returned: a neutral
     placeholder per out-of-scope verifier. ``carried_verifier_results`` is the
@@ -590,8 +573,7 @@ def merge_carried_verifier_results(
             f"out-of-scope verifiers have no scoreable carried verdict "
             f"[{shown}{elided}]. Scoring without them would publish a score over "
             f"part of the rubric as though it were complete. Every verifier the "
-            f"scope excludes must carry a verdict that is not marked skipped "
-            f"(RLS-10923)."
+            f"scope excludes must carry a verdict that is not marked skipped."
         )
     return merged
 
@@ -674,7 +656,7 @@ def exclude_skipped_from_scoring(
 # Whole-task AGENTIC evals stay out of a mixed rubric. Criterion-shaped
 # AGENTIC evals are scored: each row is one signed 0/1, which
 # deep_research_weighted_average is meant to read. String ids, then resolve
-# against this build's EvalIds — the OSS runner strips the criterion member.
+# against EvalIds, which may lack the criterion member.
 _SCORED_AGENTIC_EVAL_IDS: frozenset[str] = frozenset(
     {
         "agentic_verifier_criterion",

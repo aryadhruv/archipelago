@@ -214,7 +214,7 @@ def _error_result(
     )
 
 
-async def code_data_pluggable_rubric_eval(
+async def pluggable_rubric_eval(
     input: EvalImplInput,
     weight_scheme_id: str,
 ) -> VerifierResult:
@@ -347,7 +347,7 @@ def make_eval_impl(weight_scheme_id: str):
     """Build a 1-arg eval_impl bound to a specific weight scheme."""
 
     async def _impl(input: EvalImplInput) -> VerifierResult:
-        return await code_data_pluggable_rubric_eval(input, weight_scheme_id)
+        return await pluggable_rubric_eval(input, weight_scheme_id)
 
-    _impl.__name__ = f"code_data_pluggable_rubric_eval__{weight_scheme_id}"
+    _impl.__name__ = f"pluggable_rubric_eval__{weight_scheme_id}"
     return _impl
