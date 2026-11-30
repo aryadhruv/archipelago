@@ -2,9 +2,7 @@
 
 This fork of an Apache-2.0 upstream project (see [NOTICE](../NOTICE))
 is kept as a generic harness for comparing many models on the same tasks. It
-differs from upstream as follows. [`upstream-internals.md`](./upstream-internals.md)
-covers what upstream itself filters out or leaves dormant, and how to restore
-what we removed.
+differs from upstream as follows.
 
 ## Removed
 
@@ -20,27 +18,55 @@ what we removed.
   releases older than 0.13.4 couldn't parse them. The lockfiles pin every
   dependency, and `uv sync --locked` installs exactly those. The environment
   image now pins uv 0.13.4.
-- **Upstream branding.** The project is renamed Eval Harness. Upstream's name
-  and its company's name appear only in [`NOTICE`](../NOTICE). Renames:
-  `eval-harness-{agents,environment,grid,human}` packages; MCP server packages
-  `mcp-<server>`; the vendored shared package `packages/mcp-shared`; image
-  `eval-harness-environment:local` and compose project `eval-harness-<port>`;
-  `EVAL_HARNESS_BASE_IMAGE`/`EVAL_HARNESS_APT_MIRROR`; grid container label
-  `eval-harness.grid.owner`; the coordinator's per-VCA config dir `agent/`;
-  `get_agents_cwd`; `REPO_DIR` in the examples; the env-var carrier prefix
-  `PLATFORM_ENV__`; the stirrup wording option `default` (was the company name).
-  `CITATION.cff` and the README's paper, disclaimer and dataset sections are
-  gone.
-  - Removed: the internal document-cache extractor (grading now tries Reducto,
-    then the local parser), the old-layout container cleanup in the examples,
-    the per-server ArCo deployment docs and the arco validation smoke test,
-    and the vendored shared package's CI, migration, UI-generator and unused
-    sub-packages (only `mcp_actor` and `mcp_schema` are imported).
+- **Upstream branding and internals.** The project is renamed Eval Harness.
+  Upstream's name and its company's name appear only in [`NOTICE`](../NOTICE),
+  and upstream's internal product names, codenames, repo paths, ticket and PR
+  numbers are gone from code, comments and docs.
+  - Package and image names: `eval-harness-{agents,environment,grid,human}`;
+    MCP server packages `mcp-<server>` (including `mcp-pdfs`); the vendored
+    shared package `packages/mcp-shared`; image
+    `eval-harness-environment:local`; compose project `eval-harness-<port>`;
+    `EVAL_HARNESS_BASE_IMAGE`/`EVAL_HARNESS_APT_MIRROR`; grid container label
+    `eval-harness.grid.owner`.
+  - Platform integration (inactive locally): `PLATFORM_API`/`PLATFORM_API_KEY`
+    settings, `runner/utils/platform_http.py`, request-signing headers
+    `X-Harness-Timestamp`/`-Nonce`/`-Signature`, metric names `harness.*`,
+    Datadog service names `eval-harness-*`, env carrier prefix
+    `PLATFORM_ENV__`, persona variable `ACTOR_EMAIL`, request fields
+    `actor_user_id`/`actor_ip`/`actor_email`, descriptor format
+    `harness_descriptors.v1`, webhook routes `/internal/webhooks/*`, cost
+    client module `cas_client`, sandbox metric family `env_sandbox`, rootfs
+    baseline under `/run/eval-harness/`, research-agent User-Agent
+    `EvalHarness-ResearchAgent/1.0`.
+  - Grading ids: `criterion_verifier`, `pass_ratio` (scoring),
+    `grounded_recommendation_verifier`/`grounded_recommendation_score`
+    (reads `trajectory.output["grounding"]`), `pluggable_rubric`. Configs
+    that use the old ids must be updated.
+  - Other names: `get_agents_cwd`; `REPO_DIR` in the examples; the
+    coordinator's per-VCA config dir `agent/`; the stirrup wording option
+    `default`; the populate hook that receives S3 credentials is
+    `s3_world_hook`; the playground verifier's default prefix and the S3
+    example use a placeholder bucket `example-snapshots`.
+  - Removed: the internal document-cache extractor (grading tries Reducto,
+    then the local parser) and its remote-parse guard; dormant upstream-only
+    code (gateway-routing and impersonation context, three trajectory-metadata
+    flags now ignored if sent, a code-harness settings block and eval, a
+    model-alias routing branch, per-model retry and family special cases,
+    harness declarations with no module); the old-layout container cleanup
+    in the examples; the per-server deployment docs and `smoke_test/` suites
+    (they needed an untracked manifest); `Dockerfile.doc-tools-test`; the
+    vendored shared package's CI, migration, UI-generator and unused
+    sub-packages; two upstream-internals docs; `CITATION.cff` and the
+    README's paper, disclaimer and dataset sections.
   - `examples/hugging_face_task` needs `HF_DATASET` set to the dataset repo id.
-  - Environment test fixtures start servers from the in-image venvs instead of
-    cloning upstream.
-  - Upgrading: rebuild the environment image (old tags and grid rows that name
-    them aren't migrated), and re-run `uv sync --locked` in every project.
+  - Environment test fixtures start servers from the in-image venvs.
+  - Upgrading: stop any stack started before the rename (`docker compose ls`,
+    then `docker compose -p <old project> down`), since it keeps holding the
+    port and the new project name can't reach it; rename any
+    `*_BASE_IMAGE`/`*_APT_MIRROR` overrides to the `EVAL_HARNESS_` names
+    (old ones are ignored); rebuild the environment image (old tags and grid
+    rows that name them aren't migrated); re-run `uv sync --locked` in every
+    project.
 
 ## Added
 
@@ -82,7 +108,7 @@ what we removed.
 
 - **Grid runner** (`grid/`, new). `python -m grid validate|run|status
   <grid.json>` runs every task × model × repeat through the environment, agent
-  and grading runners, several at once, from inputs in the HF apex-agents
+  and grading runners, several at once, from inputs in the HF task-dataset
   layout. It builds one image per grid tagged with the commit, gives each run
   its own port and compose project and each attempt its own output dir, reruns
   infra errors (not model failures), and keeps state in SQLite so a stopped

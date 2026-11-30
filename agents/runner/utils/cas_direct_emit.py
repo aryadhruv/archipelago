@@ -14,7 +14,7 @@ from loguru import logger
 
 try:
     from cas_client import CasClient, CasClientConfig
-except ImportError:  # island deliveries skip the private package
+except ImportError:  # local builds skip the private package
     CasClient = None  # type: ignore[assignment,misc]
     CasClientConfig = None  # type: ignore[assignment,misc]
 

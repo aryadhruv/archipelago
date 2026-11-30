@@ -49,7 +49,7 @@ except ModuleNotFoundError:
         tar_zst_path: str, zip_path: str, chunk_size: int = S3_CHUNK_SIZE
     ) -> None:
         """Fallback mirror of ``modal_helpers._transcode_tar_zst_to_zip`` for
-        environments where ``modal_helpers`` isn't importable (e.g. on-island).
+        environments where ``modal_helpers`` isn't importable.
         """
         dctx = zstandard.ZstdDecompressor()
         with (

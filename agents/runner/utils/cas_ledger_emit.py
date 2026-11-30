@@ -1,6 +1,6 @@
 """Best-effort CAS ledger ingest for agent LLM call sites.
 
-Soft-imports ``cas_client`` (optional in island deliveries / slim test
+Soft-imports ``cas_client`` (optional in local builds / slim test
 envs). Never raises into the LLM call path.
 """
 
@@ -19,7 +19,7 @@ try:
         CasClientConfig,
         seal_credential,
     )
-except ImportError:  # island deliveries skip the private package
+except ImportError:  # local builds skip the private package
     CasClient = None  # type: ignore[assignment,misc]
     CasClientConfig = None  # type: ignore[assignment,misc]
     seal_credential = None  # type: ignore[assignment]

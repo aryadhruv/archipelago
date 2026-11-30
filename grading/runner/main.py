@@ -12,7 +12,7 @@ from runner.concurrency import _get_eval_semaphore, _get_global_semaphore
 
 try:
     from runner.evals.agentic_verifier.live_apps import release as release_live_apps
-except ImportError:  # island deliveries ship without the agentic verifier
+except ImportError:  # local builds ship without the agentic verifier
     release_live_apps = None
 from runner.evals.models import EvalConfig, EvalImplInput
 from runner.helpers.db_diff.main import cleanup_source_files

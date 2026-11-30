@@ -147,7 +147,7 @@ Apply these in every grid.
 ## Done
 
 - **Removed external and upstream-internal pieces.** `fmp`, `edgar_sec` and the
-  CAD verifiers; wrote `upstream-internals.md` (#1).
+  CAD verifiers (#1).
 - **Image MIME detection.** `read_image_file` sniffs PNG/JPEG/GIF/WebP magic
   bytes and falls back to the extension (#2).
 - **Errors vs. fails.** Grading already refused to score around errored
@@ -161,7 +161,7 @@ Apply these in every grid.
   model's provider key is missing (#2).
 - **Code sandbox packages** (#3).
 - **Grid runner** (`grid/`). Runs tasks × models × repeats in parallel from
-  inputs in the HF apex-agents layout: one image per grid tagged with the
+  inputs in the HF task-dataset layout: one image per grid tagged with the
   commit, its own port and container per run, an output dir per attempt,
   retries with backoff for infra errors, explicit context windows, and the
   errors-vs-fails rules (see `grid/README.md`). State is in SQLite, so a
