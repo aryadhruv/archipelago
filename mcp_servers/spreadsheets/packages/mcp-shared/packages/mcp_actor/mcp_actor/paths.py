@@ -27,7 +27,7 @@ What output redaction protects, per actor:
   EXPOSE_PHYSICAL_PATHS is on), so it is NOT rewritten. Tools already emit
   virtual paths, and a seeded tree can hold a top-level "filesystem/" folder:
   rewriting turned that folder's valid path "/filesystem/x" into "/x", and
-  echoed requests like "/filesystem/filesystem/x" into "/filesystem/x" (ENV-494).
+  echoed requests like "/filesystem/filesystem/x" into "/filesystem/x".
 - Out-of-root physical paths are replaced with OUTSIDE_ACTOR_ROOT by
   virtual_path_from_physical, where their provenance is known. Arbitrary output
   strings may already contain virtual paths, including valid "/.apps_data/..."
@@ -334,7 +334,7 @@ def redact_physical_paths(
 
     The public TA/coordinator root ("/filesystem") is left alone. Tools already
     emit virtual paths, and "/filesystem/x" can be one: rewriting it named a
-    file that does not exist (ENV-494).
+    file that does not exist.
 
     Do not scrub arbitrary "/.apps_data" tokens: that is also a valid virtual
     directory inside an actor root. Producers of physical paths must use

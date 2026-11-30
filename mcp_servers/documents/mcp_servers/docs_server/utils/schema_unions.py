@@ -2,12 +2,11 @@
 
 A discriminated union of models (``Annotated[A | B | ..., Discriminator(...)]``)
 is emitted by pydantic as ``oneOf``. Gemini function declarations have no
-``oneOf``: Studio's Gemini gate (``find_gemini_schema_violations``) rejects it,
-and so does the google-genai typed ``Schema``. ``mcp_schema.flatten_schema`` only
+``oneOf``: the google-genai typed ``Schema`` rejects it. ``mcp_schema.flatten_schema`` only
 collapses ``anyOf``, so a ``oneOf`` reaches ``tools/list`` untouched.
 
-Keeping just the first branch would hide every other variant's fields (the bug
-FOR-304 fixed in Word v2), so every branch is merged instead:
+Keeping just the first branch would hide every other variant's fields (a bug
+fixed in Word v2), so every branch is merged instead:
 
 - ``properties`` is the union of every branch's properties. A property that
   branches declare differently is widened (nullable if any branch allows null,

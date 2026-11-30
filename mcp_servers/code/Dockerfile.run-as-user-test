@@ -26,5 +26,5 @@ RUN mkdir -p /filesystem && chown gemini:gemini /filesystem
 COPY mcp_servers/code_execution_server/utils/sandbox.py /probe/utils/sandbox.py
 COPY mcp_servers/code_execution_server/tests/run_as_user_boundary_driver.py /probe/driver.py
 
-# Container runs as root (as GDM's does); the driver drops commands to gemini.
+# Container runs as root (as docker-world tasks do); the driver drops commands to gemini.
 CMD ["python", "/probe/driver.py"]

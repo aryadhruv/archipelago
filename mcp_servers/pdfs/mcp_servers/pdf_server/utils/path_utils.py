@@ -77,7 +77,7 @@ def _is_public_root(root_path: Path) -> bool:
     """Whether ``root_path`` is the shared target-agent/coordinator mount.
 
     That mount (``/filesystem``) is not secret: mcp-shared stopped
-    redacting it from target-agent output (ENV-494). A VCA root is private and
+    redacting it from target-agent output. A VCA root is private and
     never qualifies.
     """
     public = Path(actor_paths.TARGET_AGENT_FILESYSTEM_ROOT).absolute()
@@ -90,7 +90,7 @@ def mount_safe_virtual_path(virtual: str, root: str | None = None) -> str:
     Input paths are resolved in ``mcp_actor``'s default "physical" mode, where a
     leading mount spelling is stripped: ``/filesystem/x`` and ``/x`` both name
     ``<root>/x``. A seeded tree can hold a top-level folder spelled like the
-    mount (ENV-494: ``/filesystem/filesystem/...``), and its virtual path
+    mount (e.g. ``/filesystem/filesystem/...``), and its virtual path
     ``/filesystem/...`` would then be read back as ``<root>/...``, a different
     or nonexistent file. For exactly those paths the mount prefix is kept,
     which is also the real path the code-execution app sees. Every other path

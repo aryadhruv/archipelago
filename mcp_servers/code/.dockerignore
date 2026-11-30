@@ -14,4 +14,3 @@ build/
 coverage.xml
 .coverage
 node_modules/
-rls-ui-dev/node_modules/

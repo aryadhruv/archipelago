@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 # OpenAPI-style {"type":"string","nullable":true} (or strips null). The
 # MCP SDK validates structured output against JSON Schema, so error=null
 # on success paths becomes: Output validation error: None is not of type
-# 'string'. Inputs keep FlatBaseModel for Gemini. (FOR-27 / RLS-8849)
+# 'string'. Inputs keep FlatBaseModel for Gemini.
 
 
 # ============ Write Operation Responses ============

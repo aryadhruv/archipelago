@@ -61,7 +61,7 @@ dependencies = [
     # it can't silently drop out of the model's environment.
     "requests>=2.31.0",
     "xlrd>=2.0.1",          # Legacy .xls (openpyxl reads only .xlsx)
-    "pytesseract>=0.3.10",  # OCR; calls the tesseract-ocr binary from arco.toml
+    "pytesseract>=0.3.10",  # OCR; calls the tesseract-ocr binary from the image
     "pdf2image>=1.16.0",    # PDF -> PIL images; wraps poppler's pdftoppm. The
                             # pdf skill scripts staged into /filesystem import it.
 ]
@@ -86,8 +86,8 @@ data-science = [
 ]
 scicomp = [
     # Fully Native Python scientific computing libraries
-    "sympy>=1.12",               # Symbolic math — CritPT's answer() contract (FOR-113)
-    "lifelines>=0.30.0",         # Survival analysis — GeneBench reference env (FOR-113)
+    "sympy>=1.12",               # Symbolic math — CritPT's answer() contract
+    "lifelines>=0.30.0",         # Survival analysis — GeneBench reference env
     "biopython>=1.84",           # Biological computation (covers 3+ tools)
     "requests>=2.31.0",          # HTTP library (covers 5+ APIs)
     "openmm>=8.0.0",             # Molecular dynamics simulation
@@ -109,7 +109,6 @@ exclude = [
     ".tmp",
     "venv",
     "mcp_servers",
-    "smoke_test",
 ]
 
 [tool.ruff.lint]

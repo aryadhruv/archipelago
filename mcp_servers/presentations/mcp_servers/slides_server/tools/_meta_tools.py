@@ -64,7 +64,7 @@ from models.tool_inputs import (
 # flatten_schema, which strips the `null` from nullable fields (str | None),
 # so the MCP SDK's strict jsonschema validator rejects a legitimate None
 # (e.g. error=None on a successful read) with "None is not of type 'string'".
-# Inputs intentionally keep FlatBaseModel (= BaseModel) for Gemini. (RLS-8849)
+# Inputs intentionally keep FlatBaseModel (= BaseModel) for Gemini.
 from pydantic import BaseModel as PydanticBaseModel
 from pydantic import ConfigDict, Field, ValidationError
 

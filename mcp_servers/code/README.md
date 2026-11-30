@@ -56,11 +56,11 @@ The base environment includes the following packages, intended for use in LLM-ge
 
 All `pyproject.toml` dependencies — including server infrastructure packages — are mirrored during the build into `/usr/local/lib/code_execution`, and `build_sandbox_env()` puts that directory on `PYTHONPATH` for sandboxed commands. This means packages like `datadog-api-client`, `redis`, `asyncpg`, `litellm`, `fastmcp`, `httpx`, and `loguru` are technically importable in user scripts, even though they are not intended for that purpose. There is no import-level sandboxing; isolation is enforced at the filesystem level via LD_PRELOAD.
 
-The mirror is deliberately **not** installed into system site-packages. On a composed Studio platform many services share one system interpreter, and a mirror in `/usr/local/lib/python3*/dist-packages` shadows Debian's `/usr/lib/python3/dist-packages` for all of them — which is how `v1.0.36`/`v1.0.37` broke every platform build that also carried the Odoo BUA. Anything that needs to reach model-run code must go through `CODE_EXEC_MIRROR`, never a site directory.
+The mirror is deliberately **not** installed into system site-packages. When several services share one system interpreter, a mirror in `/usr/local/lib/python3*/dist-packages` shadows Debian's `/usr/lib/python3/dist-packages` for all of them. Anything that needs to reach model-run code must go through `CODE_EXEC_MIRROR`, never a site directory.
 
 ## Optional Dependency Modules
 
-Additional specialized packages can be enabled via build parameters in `arco.toml`:
+Additional specialized packages are uv dependency groups in `pyproject.toml`, added to the build with `--group <name>`:
 
 ### Finance Module
 
@@ -106,14 +106,12 @@ Enable computational biology and physics with `INSTALL_SCICOMP=true`.
 
 ### Configuration
 
-Set build parameters in `arco.toml`:
+`environment/Dockerfile` takes `INSTALL_MEDICINE` and `INSTALL_SCICOMP` build args:
 
-```toml
-[arco.env.build]
-INSTALL_FINANCE = "false"       # Set to "true" to enable
-INSTALL_DATA_SCIENCE = "false"  # Set to "true" to enable
-INSTALL_MEDICINE = "false"      # Set to "true" to enable
-INSTALL_SCICOMP = "false"       # Set to "true" to enable
+```bash
+docker build --build-arg INSTALL_SCICOMP=true ...
 ```
 
-All modules can be enabled simultaneously. The install task automatically includes the selected dependency groups during build.
+Other groups need their `--group <name>` added to the Dockerfile's `uv sync` and `uv export` lines.
+
+All modules can be enabled together.

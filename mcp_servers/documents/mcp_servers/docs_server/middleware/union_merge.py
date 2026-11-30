@@ -1,4 +1,4 @@
-"""Serve every tool's input schema with its object ``oneOf`` unions merged (ENV-501)."""
+"""Serve every tool's input schema with its object ``oneOf`` unions merged."""
 
 from __future__ import annotations
 

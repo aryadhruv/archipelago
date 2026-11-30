@@ -74,7 +74,7 @@ dev = [
 typeCheckingMode = "recommended"
 reportUnusedCallResult = "none"
 failOnWarnings = false
-exclude = ["packages", "modal_labs.py", "modal_helpers.py", ".venv", ".git", ".tmp", "venv", "mcp_servers", "smoke_test", "audit_individual_tools.py", "scripts"]
+exclude = ["packages", "modal_labs.py", "modal_helpers.py", ".venv", ".git", ".tmp", "venv", "mcp_servers", "audit_individual_tools.py", "scripts"]
 
 [tool.ruff.lint]
 # Enable linting rules

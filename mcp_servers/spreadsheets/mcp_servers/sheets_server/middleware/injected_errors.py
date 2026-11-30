@@ -4,7 +4,7 @@ Error injection middleware for testing agent robustness.
 This middleware intercepts MCP tool calls and injects controlled errors
 based on configuration rules. It enables testing how agents handle
 production-like failures (timeouts, rate limits, permission errors, etc.)
-without modifying individual foundry apps.
+without modifying individual apps.
 
 Configuration is read from a well-known path:
     /.apps_data/{app_name}/.config/injected_errors.json

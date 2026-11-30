@@ -24,7 +24,6 @@ dependencies = [
     "lxml>=5.0.0",
     "requests>=2.28.0",
     "jsonpath-ng>=1.5.0",
-    # Merged from mcp_testing:
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
 ]
@@ -75,12 +74,7 @@ indent-style = "space"
 line-ending = "auto"
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "packages/*/tests"]
 python_files = ["test_*.py", "*_test.py"]
 asyncio_mode = "auto"
-# Use the importlib-based import mode so sibling sub-packages don't shadow
-# each other via implicit-namespace collection (e.g. an mcp_rest_bridge-style
-# tests/__init__.py putting ``packages/`` on sys.path would otherwise make
-# ``packages/<sibling>/`` resolve as a namespace package instead of the
-# editable install).
+# importlib mode keeps sibling sub-packages from shadowing each other.
 addopts = ["--import-mode=importlib"]

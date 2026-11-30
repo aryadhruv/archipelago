@@ -50,7 +50,6 @@ exclude = ["scripts",
     "venv",
     "mcp_servers",
     "tests",
-    "smoke_test",
 ]
 
 [tool.ruff.lint]

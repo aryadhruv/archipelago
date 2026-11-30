@@ -49,7 +49,7 @@ mcp.add_middleware(ActorMiddleware())
 mcp.add_middleware(ValidationErrorSanitizerMiddleware())
 mcp.add_middleware(EnvelopeCompatMiddleware(mcp))
 # Gemini has no oneOf: serve discriminated unions (content blocks) as one merged
-# object node; runtime validation keeps the real union (ENV-501).
+# object node; runtime validation keeps the real union.
 mcp.add_middleware(UnionMergeMiddleware())
 
 # Mutually exclusive: USE_INDIVIDUAL_TOOLS gets individual tools, otherwise meta-tools
@@ -149,7 +149,7 @@ async def _flatten_tool_schemas():
         params = getattr(canonical, "parameters", None)
         if isinstance(params, dict):
             # flatten_schema collapses anyOf/$defs but passes oneOf through, so
-            # merge discriminated unions first, while tags are still there (ENV-501).
+            # merge discriminated unions first, while tags are still there.
             flattened = flatten_schema(merge_object_unions(params))
             params.clear()
             params.update(flattened)

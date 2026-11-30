@@ -154,7 +154,7 @@ _SANDBOX_ENV_ALLOWLIST = frozenset(
         "NUMEXPR_NUM_THREADS",
         # --- Headless plotting ---
         "MPLBACKEND",
-        # --- Task clock (RL Studio's opt-in libfaketime clock) ---
+        # --- Task clock (the platform's opt-in libfaketime clock) ---
         #
         # The SPEC only, never the library. On a platform that opts into the
         # task clock, the image bakes libfaketime into /etc/ld.so.preload, so
@@ -199,8 +199,8 @@ DEFAULT_LIBRARY_PATH = "/app/lib/sandbox_fs.so"
 RUN_AS_USER_ENV = "CODE_EXEC_RUN_AS_USER"
 
 # Opt-in: run each model command in its own empty network namespace, so it
-# cannot reach the container's MCP servers, gateway or databases on loopback
-# (ENV-460). Ignored when the server runs as root without a run-as-user, since
+# cannot reach the container's MCP servers, gateway or databases on loopback.
+# Ignored when the server runs as root without a run-as-user, since
 # a root command could nsenter straight back.
 ISOLATE_NETWORK_ENV = "CODE_EXEC_ISOLATE_NETWORK"
 
@@ -509,7 +509,7 @@ def build_sandbox_env(
     #
     # Assigned, not appended: this must be the shim the model's code runs under,
     # and an inherited LD_PRELOAD is not ours to preserve. Nothing that has to
-    # load in every process should rely on this variable — RL Studio's task
+    # load in every process should rely on this variable — the platform's task
     # clock, for one, is loaded by /etc/ld.so.preload instead, which a child's
     # environment cannot override. See FAKETIME in _SANDBOX_ENV_ALLOWLIST.
     env["LD_PRELOAD"] = library_path
