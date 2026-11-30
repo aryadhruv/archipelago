@@ -56,7 +56,9 @@ differs from upstream as follows.
     flags now ignored if sent, a code-harness settings block and eval, a
     model-alias routing branch, per-model retry and family special cases,
     harness declarations with no module, the direct-provider and
-    evaluation-gateway clients only those used, and settings nothing read);
+    evaluation-gateway clients only those used, settings nothing read, an
+    unshipped verifier's registry config, and the grading dependencies
+    `google-antigravity` and `datasketch` that nothing imported);
     env vars for removed servers in the MCP `extract_tools.py` scripts; empty
     `psp_seed/` dirs; the old-layout container cleanup
     in the examples; the per-server deployment docs and `smoke_test/` suites
