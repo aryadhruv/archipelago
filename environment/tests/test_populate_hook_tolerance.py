@@ -1,6 +1,6 @@
 """Post-populate hooks tolerate an app that refuses the pinned runtime actor.
 
-The failure this exists for: a world's persona (`EXPERT_MODAL_ACTOR_EMAIL`)
+The failure this exists for: a world's persona (`ACTOR_EMAIL`)
 had no account in one of the apps the world mounted. That app's seed loader
 read its seed back through its own REST API as the actor, got a 401, and
 exited non-zero — which 500d `/data/populate/s3` and killed the provision for
@@ -48,7 +48,7 @@ def _rejecting_hook(name: str = "deeptune_app") -> LifecycleHook:
     return LifecycleHook(
         name=name,
         command=f'echo "{_REJECTION}" >&2; exit 1',
-        env={"EXPERT_MODAL_ACTOR_EMAIL": _ACTOR},
+        env={"ACTOR_EMAIL": _ACTOR},
     )
 
 
@@ -62,7 +62,7 @@ def _ok_hook(name: str) -> LifecycleHook:
     return LifecycleHook(name=name, command="echo populated")
 
 
-_UNAVAILABLE_METRIC = "studio.trajectory.populate_app_unavailable"
+_UNAVAILABLE_METRIC = "harness.trajectory.populate_app_unavailable"
 
 
 def _capture_unavailable_metric(
@@ -223,16 +223,16 @@ class TestIdentityClassification:
         reading past it to the container's address would attribute a rejection
         to a person this hook never acted as.
         """
-        monkeypatch.setenv("EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.setenv("ACTOR_EMAIL", _ACTOR)
         blank = LifecycleHook(
-            name="app", command="true", env={"EXPERT_MODAL_ACTOR_EMAIL": ""}
+            name="app", command="true", env={"ACTOR_EMAIL": ""}
         )
         assert populate_main._pinned_actor_email(blank) is None
 
     def test_the_container_actor_is_used_when_the_hook_omits_it(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setenv("EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.setenv("ACTOR_EMAIL", _ACTOR)
         omitted = LifecycleHook(name="app", command="true", env={"OTHER": "x"})
         assert populate_main._pinned_actor_email(omitted) == _ACTOR
 
@@ -241,14 +241,14 @@ class TestIdentityClassification:
     ) -> None:
         """The sandbox's carrier is not what any hook ran as.
 
-        The sandbox is handed the persona under `STUDIO_ENV__…` and
+        The sandbox is handed the persona under `PLATFORM_ENV__…` and
         `start.sh` copies it onto the app-facing name only inside each SERVICE
         subshell — never for a hook. So a hook that did not get the app-facing
         name ran as nobody, and reading the carrier here would attribute the
         rejection to a person this hook never acted as.
         """
-        monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.delenv("ACTOR_EMAIL", raising=False)
+        monkeypatch.setenv("PLATFORM_ENV__ACTOR_EMAIL", _ACTOR)
         unpinned = LifecycleHook(name="app", command="true", env={"OTHER": "x"})
         assert populate_main._pinned_actor_email(unpinned) is None
 
@@ -256,8 +256,8 @@ class TestIdentityClassification:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Not readable as the actor, but readable as "the merge was lost"."""
-        monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.delenv("ACTOR_EMAIL", raising=False)
+        monkeypatch.setenv("PLATFORM_ENV__ACTOR_EMAIL", _ACTOR)
         assert populate_main._sandbox_was_given_an_actor() is True
 
     def test_a_blank_carrier_is_not_a_lost_merge(
@@ -268,13 +268,13 @@ class TestIdentityClassification:
         Which is every task until a world opts in, so a truthiness read here is
         the difference between silence and an error on every failed hook.
         """
-        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", "")
+        monkeypatch.setenv("PLATFORM_ENV__ACTOR_EMAIL", "")
         assert populate_main._sandbox_was_given_an_actor() is False
 
     def test_no_carrier_at_all_is_not_a_lost_merge(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.delenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", raising=False)
+        monkeypatch.delenv("PLATFORM_ENV__ACTOR_EMAIL", raising=False)
         assert populate_main._sandbox_was_given_an_actor() is False
 
     def test_reason_is_bounded(self) -> None:
@@ -347,7 +347,7 @@ class TestPostPopulateTolerance:
                 "echo 'restored 0 of 4812 users' >&2; "
                 f'echo "{_REJECTION}" >&2; exit 1'
             ),
-            env={"EXPERT_MODAL_ACTOR_EMAIL": _ACTOR},
+            env={"ACTOR_EMAIL": _ACTOR},
         )
         _, unavailable = await run_post_populate_hooks([empty_user_table])
         assert [u.name for u in unavailable] == ["crm"]
@@ -380,14 +380,14 @@ class TestPostPopulateTolerance:
     ) -> None:
         """The sandbox has a persona, the hook does not: shout, then fail.
 
-        `with_studio_env` is what puts the actor in `hook.env`; if that merge is
+        `with_platform_env` is what puts the actor in `hook.env`; if that merge is
         ever lost the hooks run as nobody and every failure becomes
         unclassifiable — which looks exactly like a real failure. The carrier is
         the only evidence the two disagree, so it is logged rather than read as
         the actor.
         """
-        monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.setenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", _ACTOR)
+        monkeypatch.delenv("ACTOR_EMAIL", raising=False)
+        monkeypatch.setenv("PLATFORM_ENV__ACTOR_EMAIL", _ACTOR)
         unpinned = LifecycleHook(name="crm", command=f'echo "{_REJECTION}" >&2; exit 1')
 
         logged: list[str] = []
@@ -400,16 +400,16 @@ class TestPostPopulateTolerance:
 
         assert any(
             "running as NO pinned actor" in line
-            and "STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL" in line
+            and "PLATFORM_ENV__ACTOR_EMAIL" in line
             for line in logged
         )
 
-    async def test_a_world_with_no_studio_env_logs_no_lost_merge(
+    async def test_a_world_with_no_platform_env_logs_no_lost_merge(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Every task today carries no studio env; none of them may log this."""
-        monkeypatch.delenv("EXPERT_MODAL_ACTOR_EMAIL", raising=False)
-        monkeypatch.delenv("STUDIO_ENV__EXPERT_MODAL_ACTOR_EMAIL", raising=False)
+        monkeypatch.delenv("ACTOR_EMAIL", raising=False)
+        monkeypatch.delenv("PLATFORM_ENV__ACTOR_EMAIL", raising=False)
         logged: list[str] = []
         sink_id = logger.add(lambda m: logged.append(str(m)), level="ERROR")
         try:

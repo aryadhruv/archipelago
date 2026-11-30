@@ -213,7 +213,7 @@ async def main(
         elapsed_sec = time.monotonic() - started
         if budget_sec is not None and elapsed_sec > budget_sec:
             increment(
-                "studio.agent.wall_clock_budget_exceeded",
+                "harness.agent.wall_clock_budget_exceeded",
                 tags=[f"harness:{harness_id}"],
             )
             if (

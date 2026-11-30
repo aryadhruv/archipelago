@@ -61,8 +61,8 @@ class EvalIds(StrEnum):
     PPTX_STYLE_VERIFIER = "pptx_style_verifier"
     # Deep Research verifier
     DEEP_RESEARCH = "deep_research"
-    # Apex V1 Verifier - evaluates response against a single criterion
-    APEX_V1_VERIFIER = "apex_v1_verifier"
+    # Criterion Verifier - evaluates response against a single criterion
+    CRITERION_VERIFIER = "criterion_verifier"
     DEPENDENT_OUTPUT_LLM = "dependent_output_llm"
     # Post-Training Tool Call Check verifier
     POSTTRAINING_TOOL_CALL_CHECK = "posttraining_tool_call_check"
@@ -89,7 +89,7 @@ class EvalIds(StrEnum):
     # Workday HCM domain-specific verifiers
     WORKDAY_FIELD_CHECK = "workday_field_check"
     # ACE criterion verifier
-    ACE_CRITERION_VERIFIER = "ace_criterion_verifier"
+    GROUNDED_RECOMMENDATION_VERIFIER = "grounded_recommendation_verifier"
     # [CUSTOM VERIFIER] Response tool verifier - grades agent response and tool artifacts
     RESPONSE_TOOL_VERIFIER = "response_tool_verifier"
     # Page count verifier - validates file page/slide/sheet counts
@@ -143,12 +143,7 @@ class EvalIds(StrEnum):
 
     @classmethod
     def _missing_(cls, value: object) -> "EvalIds | None":
-        # Legacy aliases: existing world configs in the DB may still store a
-        # pre-rename id string. Coerce to the new member so Pydantic load
-        # doesn't fail on historical rows. Safe to drop once a data migration
-        # rewrites those rows. The mapping lives in _LEGACY_EVAL_ID_ALIASES
-        # below (module level, outside the @apg_eval_ids markers, so
-        # codename-bearing entries can be stripped from the OSS mirror).
+        # Legacy aliases: coerce pre-rename id strings via _LEGACY_EVAL_ID_ALIASES.
         if isinstance(value, str):
             alias = _LEGACY_EVAL_ID_ALIASES.get(value)
             if alias is not None:

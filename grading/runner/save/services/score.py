@@ -2,7 +2,7 @@ from loguru import logger
 
 from runner.models import ScoringMethodResult
 from runner.utils.settings import get_settings
-from runner.utils.studio_http import studio_post_json
+from runner.utils.platform_http import platform_post_json
 
 settings = get_settings()
 
@@ -34,7 +34,7 @@ async def save_score_webhook(
         "error_message": error_message,
     }
 
-    response = await studio_post_json(
+    response = await platform_post_json(
         URL,
         payload,
         {"X-API-Key": API_KEY},

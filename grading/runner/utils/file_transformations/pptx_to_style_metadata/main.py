@@ -471,7 +471,7 @@ def pptx_to_style_metadata(
         file_name: Filename, included in the output for context.
         include_grouped_shapes: Descend into group shapes. Defaults off because
             two pre-existing evals (pptx_style_verifier and
-            pptx_style_verifier_apex_v2) json.dumps this dict wholesale, and
+            pptx_style_verifier) json.dumps this dict wholesale, and
             adding a slide's group children plus the group shapes themselves
             changes any criterion that counts shapes — a 3-shape slide becomes
             5. Only the generic multi-representation judge opts in, where the

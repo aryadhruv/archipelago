@@ -64,7 +64,7 @@ settings are unset. Setting names come from each runner's
 
 | Service | Runners | Settings / env vars | Code |
 |---|---|---|---|
-| RL Studio API | agents, grading | `RL_STUDIO_API`, `RL_STUDIO_API_KEY` | `runner/utils/studio_http.py` |
+| RL Studio API | agents, grading | `PLATFORM_API`, `PLATFORM_API_KEY` | `runner/utils/platform_http.py` |
 | Result webhooks | agents, grading | `SAVE_WEBHOOK_URL`, `SAVE_WEBHOOK_API_KEY`, `SCORE_WEBHOOK_URL` | `agents/runner/save/webhook.py` |
 | Redis log streams | agents, grading | `REDIS_LOGGING`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_USER`, `REDIS_PASSWORD`, `REDIS_STREAM_PREFIX` | `runner/utils/redis.py`, `runner/utils/logging/redis_logger.py` |
 | Datadog logs and metrics | agents, grading, environment | `DATADOG_LOGGING`, `DATADOG_API_KEY`, `DATADOG_APP_KEY` | `logging/datadog_logger.py`, `utils/metrics.py` |

@@ -109,7 +109,6 @@ class TaskFieldSchema(BaseModel):
     )
 
 
-# @apg_agent_config_model:start
 class AgentConfig(BaseModel):
     """Agent configuration"""
 
@@ -118,7 +117,6 @@ class AgentConfig(BaseModel):
     agent_config_values: dict[str, Any]  # Agent-specific configuration values
 
 
-# @apg_agent_config_model:end
 
 
 TaskFieldSchema.model_rebuild()

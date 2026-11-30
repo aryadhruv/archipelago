@@ -125,7 +125,7 @@ class TestIsUnderRoots:
 
     def test_a_file_under_a_named_root_matches(self) -> None:
         assert snapshot_main._is_under_roots(
-            "/.apps_data/svc/studio.db", frozenset({".apps_data"})
+            "/.apps_data/svc/app.db", frozenset({".apps_data"})
         )
 
     def test_the_other_half_of_the_same_snapshot_does_not(self) -> None:

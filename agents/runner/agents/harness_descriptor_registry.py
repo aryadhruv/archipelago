@@ -1972,7 +1972,7 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
             "final_answer",
             "response",
         ],
-        required_credentials=["MODAL_IDENTITY_TOKEN", "RL_STUDIO_API_KEY"],
+        required_credentials=["MODAL_IDENTITY_TOKEN", "PLATFORM_API_KEY"],
     ),
     "antigravity_agent": HarnessDeclaration(
         usage_shape="vendor",
@@ -2377,7 +2377,7 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
             "tool_result",
             "turn",
         ],
-        required_credentials=["MODAL_IDENTITY_TOKEN", "RL_STUDIO_API_KEY"],
+        required_credentials=["MODAL_IDENTITY_TOKEN", "PLATFORM_API_KEY"],
     ),
     "long_context_agent": HarnessDeclaration(
         usage_shape="openai",
@@ -2568,7 +2568,7 @@ HARNESS_DECLARATIONS: dict[str, HarnessDeclaration] = {
         log_message_types=["configure", "final_answer"],
         required_credentials=[
             "MODAL_IDENTITY_TOKEN",
-            "RL_STUDIO_API_KEY",
+            "PLATFORM_API_KEY",
             "SPARTA_PROXY_TOKEN",
         ],
     ),

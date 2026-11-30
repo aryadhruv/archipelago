@@ -1,4 +1,4 @@
-# Rls Pdf MCP Server
+# PDFs MCP Server
 
 A Python-based framework for rapidly developing Model Context Protocol (MCP) servers
 

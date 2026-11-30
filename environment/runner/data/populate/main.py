@@ -203,7 +203,7 @@ def _emit_hook_duration(
     durations overlap.
     """
     distribution(
-        "studio.trajectory.lifecycle_hook_seconds",
+        "harness.trajectory.lifecycle_hook_seconds",
         time.perf_counter() - start,
         tags=[
             f"hook:{safe_tag_value(hook.name)}",
@@ -343,7 +343,7 @@ async def run_lifecycle_hook(
     return duration
 
 
-# How an app refusing the PINNED RUNTIME ACTOR (`EXPERT_MODAL_ACTOR_EMAIL`)
+# How an app refusing the PINNED RUNTIME ACTOR (`ACTOR_EMAIL`)
 # reaches us. Each Foundry app's seed loader reads its own seed back through its
 # REST API *as that actor* and reports to stderr, which `run_lifecycle_hook`
 # carries into the RuntimeError it raises:
@@ -398,25 +398,25 @@ _ACTOR_BOUNDARY_AFTER = r"(?![A-Za-z0-9-]|\.[A-Za-z0-9])"
 _MAX_REASON_CHARS = 500
 
 #: The address Studio pins per task; the hook runs as this person.
-_ACTOR_EMAIL_ENV_VAR = "EXPERT_MODAL_ACTOR_EMAIL"
+_ACTOR_EMAIL_ENV_VAR = "ACTOR_EMAIL"
 
 #: How the SANDBOX is handed that address: under a prefix no app declares, for
 #: the image's `start.sh` to copy onto the app-facing name inside each SERVICE
 #: subshell. A hook is not a service, so nothing copies it for a hook — that is
-#: `with_studio_env`'s job, server-side, into `hook.env`.
+#: `with_platform_env`'s job, server-side, into `hook.env`.
 #:
 #: READ ONLY TO MAKE A MISSING ACTOR LOUD, NEVER AS THE ACTOR. The carrier says
 #: what the sandbox was given; it does not say what any hook ran as. Classifying
 #: against it would re-open the hole closed just above: a hook that never
 #: received the persona would have somebody else's rejection read as its own.
-_ACTOR_EMAIL_CARRIER_VAR = "STUDIO_ENV__" + _ACTOR_EMAIL_ENV_VAR
+_ACTOR_EMAIL_CARRIER_VAR = "PLATFORM_ENV__" + _ACTOR_EMAIL_ENV_VAR
 
 
 def _sandbox_was_given_an_actor() -> bool:
     """Whether this SANDBOX was handed a persona, whatever its hooks received.
 
     The two can disagree, and the disagreement is worth shouting about: it means
-    `with_studio_env` did not reach the hooks, so every hook in this sandbox ran
+    `with_platform_env` did not reach the hooks, so every hook in this sandbox ran
     as nobody. Used only for that log line — see `_ACTOR_EMAIL_CARRIER_VAR`.
     """
     return bool(os.environ.get(_ACTOR_EMAIL_CARRIER_VAR, "").strip())
@@ -434,7 +434,7 @@ def _pinned_actor_email(hook: LifecycleHook) -> str | None:
     `start.sh` copies it onto the app-facing name only inside each SERVICE
     subshell, so this process — and any hook inheriting its env — never sees the
     app-facing name from the container; the server puts it in `hook.env` instead
-    (`with_studio_env`). The container half is not dead code: Harbor sets the
+    (`with_platform_env`). The container half is not dead code: Harbor sets the
     app-facing name directly as a per-task `[environment].env`, and Harbor is the
     caller queued to opt in next.
 
@@ -517,7 +517,7 @@ async def _gather_hook_results(
             run_lifecycle_hook(
                 h,
                 phase,
-                s3_env if h.name == "foundry_deepworld" else None,
+                s3_env if h.name == "s3_world_hook" else None,
             )
             for h in hooks
         ],
@@ -564,7 +564,7 @@ def _emit_phase_duration(phase: str, phase_start: float) -> None:
     quietly dropping out of the metric.
     """
     distribution(
-        "studio.trajectory.lifecycle_hooks_phase_seconds",
+        "harness.trajectory.lifecycle_hooks_phase_seconds",
         time.perf_counter() - phase_start,
         tags=[f"phase:{safe_tag_value(phase)}"],
     )
@@ -631,7 +631,7 @@ async def run_post_populate_hooks(
         for hook, error in failures:
             actor_email = _pinned_actor_email(hook)
             if actor_email is None and _sandbox_was_given_an_actor():
-                # If this fires, `with_studio_env` did not reach the hooks and
+                # If this fires, `with_platform_env` did not reach the hooks and
                 # EVERY one ran as nobody — logged because an unclassifiable
                 # failure is otherwise indistinguishable from a real one.
                 logger.error(
@@ -666,7 +666,7 @@ async def run_post_populate_hooks(
             # identical timestamps aggregate instead. Read it as `count:`;
             # `sum:` also works, since every point is 1.
             distribution(
-                "studio.trajectory.populate_app_unavailable",
+                "harness.trajectory.populate_app_unavailable",
                 1.0,
                 tags=[f"app:{safe_tag_value(hook.name)}"],
             )
@@ -692,7 +692,7 @@ async def _timed_marker_resolution(root: str, paths: list[Path]) -> None:
     elapsed = time.perf_counter() - start
     logger.info(f"marker resolution [{root}] took {elapsed:.1f}s")
     distribution(
-        "studio.trajectory.populate_marker_resolution_seconds",
+        "harness.trajectory.populate_marker_resolution_seconds",
         elapsed,
         tags=[f"root:{safe_tag_value(root)}"],
     )

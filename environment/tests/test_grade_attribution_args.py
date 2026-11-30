@@ -44,7 +44,7 @@ def test_the_established_attribution_still_travels() -> None:
     args = _attribution_args(
         _request(
             account_id="acct_1",
-            studio_actor_user_id="user_1",
+            actor_user_id="user_1",
             trajectory_batch_id="batch_1",
             campaign_id="camp_1",
             task_id="task_1",

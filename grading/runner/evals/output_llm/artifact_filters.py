@@ -20,7 +20,6 @@ from runner.helpers.snapshot_diff.types import ChangeType
 # These are high-level categories that map to specific file extensions
 
 
-# @apg_file_type_extensions:start
 class FileTypeCategory(StrEnum):
     """High-level file type categories for UI selection."""
 
@@ -83,7 +82,6 @@ FILE_TYPE_CATEGORY_TO_EXTENSIONS: dict[FileTypeCategory, list[str] | None] = {
     ),  # Use constant for all image types
     FileTypeCategory.ANY_FILES: [],  # Empty list means no filtering
 }
-# @apg_file_type_extensions:end
 
 
 # =============================================================================

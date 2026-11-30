@@ -232,7 +232,7 @@ class UnavailableApp(BaseModel):
     than settled: until the person-with-alias catalog can say which apps a
     persona was meant to reach, a run that names one should be treated as
     quarantined, not as a legitimately app-less world. The second cause is the
-    common one today, and ``studio.trajectory.populate_app_unavailable`` is
+    common one today, and ``harness.trajectory.populate_app_unavailable`` is
     tagged per app so the rate is watchable rather than only recorded.
 
     Tolerating it at all is still right. The alternative shipped for a long time

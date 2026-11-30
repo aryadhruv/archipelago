@@ -1283,7 +1283,7 @@ async def test_agent_deadline_fires_before_the_coordinator_kills_it(
     assert run_record["error"] == "Timed out after 3s"
     assert (run_dirs[0] / "output.json").exists()
     persona_tags = [
-        tags for metric, tags in emitted if metric == "studio.vca.persona.run"
+        tags for metric, tags in emitted if metric == "harness.vca.persona.run"
     ]
     assert persona_tags and "status:timed_out_salvaged" in persona_tags[0]
     # The event behind it must not be dragged down by the overrun.
@@ -1350,7 +1350,7 @@ async def test_invoke_agent_timeout_keeps_output_written_before_the_kill(
     assert json.loads((run_dirs[0] / "run.json").read_text())["status"] == "completed"
     assert (run_dirs[0] / "output.json").exists()
     persona_tags = [
-        tags for metric, tags in emitted if metric == "studio.vca.persona.run"
+        tags for metric, tags in emitted if metric == "harness.vca.persona.run"
     ]
     assert persona_tags and "status:timed_out_salvaged" in persona_tags[0]
     occurrence = json.loads((root / "event_occurrences/invoke_admin.json").read_text())
@@ -1417,7 +1417,7 @@ async def test_invoke_agent_timeout_does_not_salvage_a_self_reported_failure(
     assert json.loads((run_dirs[0] / "run.json").read_text())["status"] == "failed"
     assert (run_dirs[0] / "output.json").exists()
     persona_tags = [
-        tags for metric, tags in emitted if metric == "studio.vca.persona.run"
+        tags for metric, tags in emitted if metric == "harness.vca.persona.run"
     ]
     assert persona_tags and "status:timed_out" in persona_tags[0]
     assert "status:timed_out_salvaged" not in persona_tags[0]
@@ -1479,7 +1479,7 @@ async def test_invoke_agent_timeout_with_nothing_salvageable_still_fails(
     assert json.loads((run_dirs[0] / "run.json").read_text())["status"] == "failed"
     assert not (run_dirs[0] / "output.json").exists()
     persona_tags = [
-        tags for metric, tags in emitted if metric == "studio.vca.persona.run"
+        tags for metric, tags in emitted if metric == "harness.vca.persona.run"
     ]
     assert persona_tags and "status:timed_out" in persona_tags[0]
     occurrence = json.loads((root / "event_occurrences/invoke_admin.json").read_text())
@@ -2337,7 +2337,7 @@ def _assert_shadow_violation(
     assert v["agent_version"] == "3"
     assert len(metrics) == 1
     name, tags = metrics[0]
-    assert name == "studio.mcp.tool_authz.shadow_violation"
+    assert name == "harness.mcp.tool_authz.shadow_violation"
     assert "actor_kind:vca" in tags
     assert f"outcome:{outcome}" in tags
     # tool_name is unbounded/agent-controlled and must NOT be a metric tag.

@@ -21,7 +21,6 @@ from .spreadsheet_to_style_metadata.main import spreadsheet_to_style_metadata
 from .spreadsheet_to_text.main import spreadsheet_to_text
 from .spreadsheet_to_text_formulas.main import spreadsheet_to_text_formulas
 
-# @apg_transformation_registry:start
 TRANSFORMATION_REGISTRY: dict[ArtifactTransformationId, ArtifactTransformationDefn] = {
     ArtifactTransformationId.PDF_TO_TEXT: ArtifactTransformationDefn(
         transformation_id=ArtifactTransformationId.PDF_TO_TEXT,
@@ -138,7 +137,6 @@ TRANSFORMATION_REGISTRY: dict[ArtifactTransformationId, ArtifactTransformationDe
         transformation_impl=native_extraction,
     ),
 }
-# @apg_transformation_registry:end
 
 
 def get_transformation(

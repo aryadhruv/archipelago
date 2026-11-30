@@ -185,7 +185,7 @@ Closing it needs a snapshot-to-owner record.
 
 **The CAS producer token can write spend rows.** It is the Studio tenant's
 shared producer token, so a root agent that reads it can append or inflate
-`tenant=studio` CAS events until the token is rotated. It cannot read the
+`tenant=harness` CAS events until the token is rotated. It cannot read the
 ledger. Accepted for INFR-3584; scoping it needs a per-run or grading-only
 producer token.
 

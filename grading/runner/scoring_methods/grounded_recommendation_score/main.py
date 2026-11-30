@@ -40,7 +40,7 @@ def _resolve_hurdle_tag(verifier: Verifier, hurdle_custom_field_id: str | None) 
          scoring config opts in and the field is set. This is how a world gates
          verifiers of an eval type that has no hurdle_tag of its own — declare a
          Select field in verifier_custom_fields_schema and name it here.
-      2. verifier_values["hurdle_tag"], which ace_criterion_verifier declares.
+      2. verifier_values["hurdle_tag"], which grounded_recommendation_verifier declares.
       3. "Not", leaving the verifier ungated.
     """
     if hurdle_custom_field_id:
@@ -51,7 +51,7 @@ def _resolve_hurdle_tag(verifier: Verifier, hurdle_custom_field_id: str | None) 
     return (verifier.verifier_values or {}).get("hurdle_tag", "Not")
 
 
-async def ace_criterion_score_scoring(
+async def grounded_recommendation_score_scoring(
     verifier_results: list[VerifierResult],
     verifiers: list[Verifier],
     scoring_config_values: dict[str, Any],
@@ -163,7 +163,7 @@ async def ace_criterion_score_scoring(
         final_score = normalized_score
 
     logger.info(
-        f"[ACE_CRITERION_SCORE] "
+        f"[GROUNDED_RECOMMENDATION_SCORE] "
         f"total={total_score} | hurdle_adjusted={total_hurdle_score} | "
         f"pass={pass_count} fail_response={fail_response_count} fail_source={fail_source_count} | "
         f"hurdles={hurdle_pass_count}/{hurdle_count} ({_hurdle_state(hurdle_all_pass)})"

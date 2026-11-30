@@ -22,11 +22,11 @@ class ScoringMethodIds(StrEnum):
     DEEP_RESEARCH_WEIGHTED_AVERAGE_WITH_GATES = (
         "deep_research_weighted_average_with_gates"
     )
-    # Apex V1 Grade Score - simple pass/fail ratio scoring
-    APEX_V1_GRADE_SCORE = "apex_v1_grade_score"
+    # Pass Ratio - simple pass/fail ratio scoring
+    PASS_RATIO = "pass_ratio"
     CRITERIA_LEVEL_CLAMPED_AVERAGE = "criteria_level_clamped_average"
     # ACE Criterion Score - with hurdle logic for ACE grading
-    ACE_CRITERION_SCORE = "ace_criterion_score"
+    GROUNDED_RECOMMENDATION_SCORE = "grounded_recommendation_score"
     # Difficulty Weighted Average - reads `difficulty` (Low/Medium/High) from each
     # verifier and computes a weighted average. Weights are configurable
     # (defaults: Low=1, Medium=3, High=5).

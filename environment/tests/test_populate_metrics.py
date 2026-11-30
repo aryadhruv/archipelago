@@ -2,7 +2,7 @@
 
 `ObjectSummary.size` is a coroutine property under aioboto3. Reading it without
 awaiting yields a truthy coroutine that is never an `int`, so the byte total
-silently summed to 0: `studio.trajectory.populate_download_bytes` was never
+silently summed to 0: `harness.trajectory.populate_download_bytes` was never
 emitted (it is guarded on `total_bytes > 0`) and every populate was tagged
 `snapshot_size_bucket:lt500m` regardless of size.
 
@@ -163,12 +163,12 @@ async def test_populate_reports_real_bytes_and_size_bucket(
     )
 
     assert count == 2
-    assert recorder.value_for("studio.trajectory.populate_download_bytes") == float(
+    assert recorder.value_for("harness.trajectory.populate_download_bytes") == float(
         _SIX_HUNDRED_MB
     )
-    assert recorder.value_for("studio.trajectory.populate_download_files") == 2.0
+    assert recorder.value_for("harness.trajectory.populate_download_files") == 2.0
     assert "snapshot_size_bucket:500m-5g" in recorder.tags_for(
-        "studio.trajectory.populate_download_seconds"
+        "harness.trajectory.populate_download_seconds"
     )
 
 

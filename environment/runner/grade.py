@@ -557,7 +557,7 @@ class GradeRequest(BaseModel):
     # Spend attribution and the batch spend unit. Budget metering itself rides
     # in grading_settings_json.
     account_id: str = ""
-    studio_actor_user_id: str = ""
+    actor_user_id: str = ""
     trajectory_batch_id: str = ""
     task_id: str = ""
     world_id: str = ""
@@ -685,7 +685,7 @@ def _attribution_args(request: GradeRequest) -> list[str]:
     args: list[str] = []
     for flag, value in (
         ("--account-id", request.account_id),
-        ("--actor-user-id", request.studio_actor_user_id),
+        ("--actor-user-id", request.actor_user_id),
         ("--trajectory-batch-id", request.trajectory_batch_id),
         ("--campaign-id", request.campaign_id),
         ("--task-id", request.task_id),

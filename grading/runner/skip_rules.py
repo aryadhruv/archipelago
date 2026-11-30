@@ -145,7 +145,7 @@ _TRANSCRIPT_ONLY_EVAL_IDS: frozenset[str] = frozenset(
         "sparta_agentic_grading",  # reads trajectory.output keys; RAISES if missing
         "sparta_mcp_grading",  # reads trajectory.output keys; RAISES if missing
         "mcq_exact_match",  # extracts final assistant response; no fs
-        "ace_criterion_verifier",  # reads trajectory.output["ace_grounding"]; no fs
+        "grounded_recommendation_verifier",  # reads trajectory.output["grounding"]; no fs
         "response_tool_verifier",  # reads trajectory.output directly; no fs
         "mlebench_result",  # reads trajectory.output["grade"]; no fs
         "user_sim_judge",  # USER_SIM_JUDGE_RESULT helper reads trajectory.messages only
@@ -200,7 +200,7 @@ _OUTPUT_DEPENDENT_EVAL_IDS: frozenset[str] = frozenset(
         "sparta_mirror",  # trajectory.output["final_score"]; RAISES if missing
         "sparta_agentic_grading",  # trajectory.output keys; RAISES if missing
         "sparta_mcp_grading",  # problem_run_id/final_score/taiga_job_id; RAISES if missing
-        "ace_criterion_verifier",  # trajectory.output["ace_grounding"]
+        "grounded_recommendation_verifier",  # trajectory.output["grounding"]
         "mlebench_result",  # trajectory.output["grade"]
     }
 )

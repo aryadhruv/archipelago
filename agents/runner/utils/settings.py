@@ -87,15 +87,15 @@ class Settings(BaseSettings):
     COMPACTION_TRANSCRIPT_ENABLED: bool = False
 
     # RL Studio API
-    RL_STUDIO_API: str | None = None
-    RL_STUDIO_API_KEY: str | None = None
+    PLATFORM_API: str | None = None
+    PLATFORM_API_KEY: str | None = None
 
     # Webhook for saving results
     SAVE_WEBHOOK_URL: str | None = None
     SAVE_WEBHOOK_API_KEY: str | None = None
 
     # Persist trajectory logs via RL Studio internal API (requires
-    # RL_STUDIO_API + RL_STUDIO_API_KEY when enabled).
+    # PLATFORM_API + PLATFORM_API_KEY when enabled).
     API_LOGGING: bool = False
 
     # Dual-write trajectory logs to S3 (RLS-9434); peer of API_LOGGING. Gates BOTH the

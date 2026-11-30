@@ -39,7 +39,6 @@ TOOL_CALL_DISPATCH_NONCE_KEY = "dispatch_nonce"
 # -------------------------------------------------------------------------------------
 
 
-# @apg_agent_config_model:start
 class AgentConfig(BaseModel):
     """Agent configuration"""
 
@@ -48,10 +47,8 @@ class AgentConfig(BaseModel):
     agent_config_values: dict[str, Any]  # Agent-specific configuration values
 
 
-# @apg_agent_config_model:end
 
 
-# @apg_agent_run_input:start
 class AgentRunInput(BaseModel):
     """Input to an agent implementation."""
 
@@ -93,7 +90,6 @@ class AgentRunInput(BaseModel):
     rest_services: list[dict[str, Any]] = []
 
 
-# @apg_agent_run_input:end
 
 
 # -------------------------------------------------------------------------------------
@@ -101,7 +97,6 @@ class AgentRunInput(BaseModel):
 # -------------------------------------------------------------------------------------
 
 
-# @apg_vca_harness_config:start
 class VCAHarnessConfig(BaseModel):
     vca_harness_config_id: str
     vca_id: str
@@ -115,7 +110,6 @@ class VCAHarnessConfig(BaseModel):
     archived_at: datetime | None = None
 
 
-# @apg_vca_harness_config:end
 
 
 class VCAHarnessConfigEnriched(VCAHarnessConfig):

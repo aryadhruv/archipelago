@@ -150,7 +150,7 @@ def _request(url: str, **extra: Any) -> bytes:
     return json.dumps(
         {
             "url": url,
-            "headers": {"X-Studio-Signature": "sig"},
+            "headers": {"X-Harness-Signature": "sig"},
             "body": "{}",
             "credentials_json": CREDENTIALS,
             "timeout_s": 5,
@@ -198,7 +198,7 @@ def test_one_collect_runs_what_the_runner_prepared(
     assert collect.done
     assert sorted(p.name for p in work.iterdir()) == ["final.zip", "result.json"]
     ((headers, body),) = runner.requests
-    assert headers["X-Studio-Signature"] == "sig" and body == b"{}"
+    assert headers["X-Harness-Signature"] == "sig" and body == b"{}"
 
 
 @pytest.mark.usefixtures("engine")

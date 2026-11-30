@@ -75,7 +75,7 @@ except Exception as e:
     _counts_api = None
     _dists_api = None
 
-BASE_TAGS = [f"env:{settings.ENV.value}", "service:rl-studio-grading"]
+BASE_TAGS = [f"env:{settings.ENV.value}", "service:eval-harness-grading"]
 
 # Modal lane (function) name, set by each modal_labs.py entrypoint so every
 # metric can be split by lane in DD (lane:grading, lane:grading_v2, ...).

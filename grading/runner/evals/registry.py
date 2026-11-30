@@ -13,13 +13,13 @@ from runner.models import (
     VerifierResult,
 )
 
-from .ace_criterion_verifier import ace_criterion_verifier_eval
+from .grounded_recommendation_verifier import grounded_recommendation_verifier_eval
 from .adp import (
     adp_calculation_eval,
     adp_field_check_eval,
     adp_journal_entry_eval,
 )
-from .apex_v1_verifier import apex_v1_verifier_eval
+from .criterion_verifier import criterion_verifier_eval
 from .artifact_verifier import artifact_verifier_eval
 from .bamboohr import bamboohr_field_check_eval
 from .browsecomp_judge_2 import browsecomp_judge_2_eval
@@ -4641,13 +4641,13 @@ Example: Check that notes count equals 3, or that differential exists for encoun
             ),
         ],
     ),
-    # Apex V1 Verifier - Criterion-based evaluation with rich metadata
-    EvalIds.APEX_V1_VERIFIER: EvalDefn(
+    # Criterion Verifier - Criterion-based evaluation with rich metadata
+    EvalIds.CRITERION_VERIFIER: EvalDefn(
         verifier_export_fields=[
             "criterion_type",
         ],
-        eval_id=EvalIds.APEX_V1_VERIFIER,
-        eval_impl=apex_v1_verifier_eval,
+        eval_id=EvalIds.CRITERION_VERIFIER,
+        eval_impl=criterion_verifier_eval,
         helper_dependencies=[HelperIds.FINAL_ANSWER],
         eval_types=[EvalType.LLM_JUDGE],
         eval_config_fields=[],
@@ -8665,10 +8665,10 @@ Example: Check that job requisition count equals 10, or that application for can
             ),
         ],
     ),
-    EvalIds.ACE_CRITERION_VERIFIER: EvalDefn(
-        eval_id=EvalIds.ACE_CRITERION_VERIFIER,
-        eval_impl=ace_criterion_verifier_eval,
-        helper_dependencies=[],  # Uses trajectory.output["ace_grounding"] directly
+    EvalIds.GROUNDED_RECOMMENDATION_VERIFIER: EvalDefn(
+        eval_id=EvalIds.GROUNDED_RECOMMENDATION_VERIFIER,
+        eval_impl=grounded_recommendation_verifier_eval,
+        helper_dependencies=[],  # Uses trajectory.output["grounding"] directly
         eval_types=[EvalType.LLM_JUDGE],
         eval_config_fields=[],
         verifier_config_fields=[
@@ -9374,7 +9374,7 @@ Example: Check that job requisition count equals 10, or that application for can
     # ========================================================================
     # CRITERION OUTPUT VERIFIER
     # ========================================================================
-    # Criterion-based evaluation combining APEX V1 rubric structure with
+    # Criterion-based evaluation combining criterion rubric structure with
     # OUTPUT_LLM file-based grading capabilities.
     EvalIds.CRITERION_OUTPUT_VERIFIER: EvalDefn(
         verifier_export_fields=[
@@ -10897,7 +10897,7 @@ Example: Check that job requisition count equals 10, or that application for can
                 field_type=TaskFieldType.TEXT,
                 label="Snapshot S3 Prefix",
                 description="S3 prefix for golden snapshots",
-                default_value="s3://rl-studio-snapshots-prod/playgrounds/",
+                default_value="s3://example-snapshots/playgrounds/",
                 required=True,
             ),
             TaskFieldSchema(

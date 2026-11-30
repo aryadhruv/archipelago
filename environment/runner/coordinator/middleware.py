@@ -215,7 +215,7 @@ def _shadow_check_persona_tool_authz(
         # the tool may not even exist), so it is NOT a metric tag — only bounded dims
         # are. High-cardinality values (tool_name, agent_id/version) go to the log.
         increment(
-            "studio.mcp.tool_authz.shadow_violation",
+            "harness.mcp.tool_authz.shadow_violation",
             tags=["actor_kind:vca", f"outcome:{outcome}"],
         )
         logger.bind(

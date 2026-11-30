@@ -3,9 +3,9 @@
 When API_SIGNING_PUBLIC_KEY is set in settings, every non-exempt request must
 carry three headers signed by the studio server's private key:
 
-    X-Studio-Timestamp  Unix epoch seconds (integer string)
-    X-Studio-Nonce      Random 32-hex-char string
-    X-Studio-Signature  base64-encoded Ed25519 signature over the payload
+    X-Harness-Timestamp  Unix epoch seconds (integer string)
+    X-Harness-Nonce      Random 32-hex-char string
+    X-Harness-Signature  base64-encoded Ed25519 signature over the payload
 
 Signed payload (UTF-8 bytes):
     "{METHOD}\\n{path}\\n{timestamp}\\n{nonce}\\n{sha256_hex}"

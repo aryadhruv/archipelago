@@ -42,7 +42,7 @@ from tenacity import (
     wait_exponential,
 )
 
-from runner.utils.studio_http import is_retryable_studio_http_failure
+from runner.utils.platform_http import is_retryable_platform_http_failure
 
 # --- Wire contract (must match server s3_store.py) ----------------------------
 
@@ -80,7 +80,7 @@ def encode_part(records: list[dict[str, Any]]) -> bytes:
 @retry(
     stop=stop_after_attempt(4),
     wait=wait_exponential(multiplier=1, min=1, max=15),
-    retry=retry_if_exception(is_retryable_studio_http_failure),
+    retry=retry_if_exception(is_retryable_platform_http_failure),
     reraise=True,
 )
 async def _post_to_s3(

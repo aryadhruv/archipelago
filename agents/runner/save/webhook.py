@@ -14,7 +14,7 @@ from loguru import logger
 
 from runner.agents.models import AgentTrajectoryOutput
 from runner.utils.settings import get_settings
-from runner.utils.studio_http import studio_post_json
+from runner.utils.platform_http import platform_post_json
 
 
 def _recursive_serialize(value: Any) -> Any:
@@ -86,7 +86,7 @@ async def report_trajectory_result(
         "env_image_layer_s3_uri": env_image_layer_s3_uri,
     }
 
-    response = await studio_post_json(
+    response = await platform_post_json(
         url,
         payload,
         {"X-API-Key": api_key},
@@ -96,7 +96,7 @@ async def report_trajectory_result(
     # 404 = stale trajectory_id (deleted or discarded+respawned). Treat as
     # terminal so the k8s worker ACKs the SQS message instead of redriving
     # the same dead ID until DLQ. Every other 4xx (401 bad key, 422 bad
-    # payload) raises; 429/5xx are retried by studio_post_json before raising.
+    # payload) raises; 429/5xx are retried by platform_post_json before raising.
     if response.status_code == 404:
         logger.warning(
             f"Webhook 404 for trajectory_id={trajectory_id}; "

@@ -14,7 +14,7 @@ never learn about HTTP or server config.
 from loguru import logger
 
 from runner.utils.settings import get_settings
-from runner.utils.studio_http import studio_post_json
+from runner.utils.platform_http import platform_post_json
 
 settings = get_settings()
 
@@ -31,15 +31,15 @@ async def request_meter_hydration(budget_unit: str) -> None:
     Sends ONLY the cost unit: the cap is read from Postgres server-side and must never be
     supplied by a runner, or a compromised runner could raise its own spend limit.
     """
-    if not (settings.RL_STUDIO_API and settings.RL_STUDIO_API_KEY):
+    if not (settings.PLATFORM_API and settings.PLATFORM_API_KEY):
         logger.warning(
             f"budget_meter: cannot request rehydrate for {budget_unit} — "
-            "RL_STUDIO_API/RL_STUDIO_API_KEY unset"
+            "PLATFORM_API/PLATFORM_API_KEY unset"
         )
         return
-    await studio_post_json(
-        f"{settings.RL_STUDIO_API}{_HYDRATE_PATH}",
+    await platform_post_json(
+        f"{settings.PLATFORM_API}{_HYDRATE_PATH}",
         {"trajectory_batch_id": budget_unit},
-        {"X-API-Key": settings.RL_STUDIO_API_KEY},
+        {"X-API-Key": settings.PLATFORM_API_KEY},
         timeout=_HYDRATE_TIMEOUT_SECONDS,
     )

@@ -66,6 +66,6 @@ than dropped — an unreported gap would again read as absence.
 - Add a test for the case where nothing declares the value, asserting the
   output still says `inherited`/`auto` rather than a number.
 - Existing evals consume these dicts directly (`pptx_style_verifier`,
-  `docx_style_verifier_apex_v2`, `pptx_style_verifier_apex_v2`) as well as the
+  `docx_style_verifier`, `pptx_style_verifier`) as well as the
   generic `output_llm_multi_representation` judge, so a changed value reaches
   more than one grader.

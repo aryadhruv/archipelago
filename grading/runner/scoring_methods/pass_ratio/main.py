@@ -1,4 +1,4 @@
-"""Apex V1 Grade Score scoring method.
+"""Pass Ratio scoring method.
 
 Simple scoring that counts passed vs total criteria:
     score = passed_count / total_count
@@ -20,7 +20,7 @@ from runner.models import (
 from runner.scoring_methods.utils import format_verifier_errors
 
 
-async def apex_v1_grade_score_scoring(
+async def pass_ratio_scoring(
     verifier_results: list[VerifierResult],
     verifiers: list[Verifier],
     scoring_config_values: dict[str, Any],
@@ -87,7 +87,7 @@ async def apex_v1_grade_score_scoring(
         grade_score_percentage = final_score * 100
 
     logger.info(
-        f"[APEX_V1_GRADE_SCORE] "
+        f"[PASS_RATIO] "
         f"passed={passed_count}/{total_count} | "
         f"score={final_score:.4f} ({grade_score_percentage:.1f}%)"
     )

@@ -74,7 +74,7 @@ def populate_from_s3():
     populate_config = {
         "sources": [
             {
-                "url": "s3://rl-studio-snapshots-prod/worlds/snap_c9f0693abd924a32b480291608a09065/filesystem/",  # IB 201
+                "url": "s3://example-snapshots/worlds/<snapshot_id>/filesystem/",
                 "subsystem": "filesystem",
             }
         ]

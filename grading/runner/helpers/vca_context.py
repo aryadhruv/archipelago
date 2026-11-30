@@ -6,10 +6,7 @@ from pydantic import BaseModel, Field
 
 from runner.models import AgentTrajectoryOutput, EvaluationTarget
 
-# These mirror coordinator path constants defined in
-# environment/runner/coordinator/state/store.py under
-# @apg_environment_path_constants. They are duplicated here until that
-# environment-owned constants block is synced into the grading environment.
+# Mirrors the path constants in environment/runner/coordinator/state/store.py.
 COORDINATOR_PREFIXES = (
     ".apps_data/.coordinator/",
     "tools/runner/gateway/coordinator/",

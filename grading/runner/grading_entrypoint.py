@@ -113,7 +113,7 @@ async def run_grading(
         failed grade.
 
         NOT a save failure. Those are caught, counted on
-        ``studio.grading.save_results_errors``, logged, and swallowed, so a run
+        ``harness.grading.save_results_errors``, logged, and swallowed, so a run
         whose grade succeeded but whose save failed still exits 0. That is the
         lane's behaviour too, faithfully copied; the dead-container sweep is
         what catches such a run, since it reaps any exited sandbox whose row is
@@ -199,7 +199,7 @@ async def run_grading(
         work_unit_ctx,
     )
 
-    GRADING_PREFIX = "studio.grading"
+    GRADING_PREFIX = "harness.grading"
 
     def _base_tags(extra: list[str] | None = None) -> list[str]:
         # Per-run ids stay out of metric tags; logs and traces carry them.
@@ -229,11 +229,11 @@ async def run_grading(
 
     # Flow-scoped SLI ctxvars consumed by `@with_retry` in
     # runner/utils/decorators.py. Setting `flow_prefix_ctx` explicitly to
-    # "studio.grading" (also its default) makes the namespace contract
+    # "harness.grading" (also its default) makes the namespace contract
     # self-documenting at the call site — mirror of agents/modal_labs.py.
     flow_started_at_token = flow_started_at_ctx.set(run_grading_start)
     flow_tags_token = flow_tags_ctx.set(_base_tags())
-    flow_prefix_token = flow_prefix_ctx.set("studio.grading")
+    flow_prefix_token = flow_prefix_ctx.set("harness.grading")
     first_llm_seen_token = first_llm_state_ctx.set(FirstLLMState())
     triggered_by_token = triggered_by_ctx.set(None)
     pipeline_run_id_token = pipeline_run_id_ctx.set(None)
@@ -257,7 +257,7 @@ async def run_grading(
             setup_logger()
 
             distribution(
-                "studio.grading.runtime_boot_seconds",
+                "harness.grading.runtime_boot_seconds",
                 time.perf_counter() - run_grading_start,
                 tags=_base_tags(),
             )
@@ -316,12 +316,12 @@ async def run_grading(
                 # external-platform API calls (per-user rate-limit
                 # buckets). None when the run has no attributable user or
                 # the server is older than the field — attribution omitted.
-                actor_email_ctx.set(trajectory_metadata.studio_actor_email)
+                actor_email_ctx.set(trajectory_metadata.actor_email)
                 # Acting user's id — companion to actor_email_ctx above; CAS
                 # spend attribution needs the id, not just the email.
-                actor_user_id_ctx.set(trajectory_metadata.studio_actor_user_id)
+                actor_user_id_ctx.set(trajectory_metadata.actor_user_id)
                 # Acting user's IP for the x-biome-impersonate-user-ip header.
-                actor_ip_ctx.set(trajectory_metadata.studio_actor_ip)
+                actor_ip_ctx.set(trajectory_metadata.actor_ip)
                 # Backend-resolved (SPARTA_TAIGA_IMPERSONATION, per campaign)
                 # gate for whether Sparta/Taiga calls attach
                 # x-biome-impersonate-user. None → False (service-account,
@@ -377,12 +377,12 @@ async def run_grading(
             # Composite of the three fetches above; emitted directly because
             # it's not its own do-and-fail step.
             distribution(
-                "studio.grading.fetch_total_seconds",
+                "harness.grading.fetch_total_seconds",
                 time.perf_counter() - fetch_start,
                 tags=_base_tags(),
             )
             distribution(
-                "studio.grading.verifier_count",
+                "harness.grading.verifier_count",
                 float(len(verifiers)),
                 tags=_base_tags(),
             )
@@ -505,12 +505,12 @@ async def run_grading(
             )
 
             distribution(
-                "studio.grading.snapshot_download_total_seconds",
+                "harness.grading.snapshot_download_total_seconds",
                 time.perf_counter() - snapshot_dl_start,
                 tags=_base_tags(),
             )
             distribution(
-                "studio.grading.snapshot_download_total_bytes",
+                "harness.grading.snapshot_download_total_bytes",
                 float(
                     _file_size(world_snapshot_bytes)
                     + _file_size(trajectory_snapshot_bytes)
@@ -592,7 +592,7 @@ async def run_grading(
                 baseline_expected=baseline_expected(snapshot_ids),
             )
             distribution(
-                "studio.grading.evaluation_seconds",
+                "harness.grading.evaluation_seconds",
                 time.perf_counter() - eval_start,
                 tags=_base_tags([f"status:{grading_run_status.value}"]),
             )
@@ -651,13 +651,13 @@ async def run_grading(
                     budget_stop=(read_budget_stop or budget_stop_ctx.get)(),
                 )
                 distribution(
-                    "studio.grading.save_results_seconds",
+                    "harness.grading.save_results_seconds",
                     time.perf_counter() - save_start,
                     tags=_base_tags(),
                 )
             except Exception as save_error:
                 increment(
-                    "studio.grading.save_results_errors",
+                    "harness.grading.save_results_errors",
                     tags=_base_tags([f"exc:{type(save_error).__name__}"]),
                 )
                 logger.error(
@@ -674,23 +674,23 @@ async def run_grading(
                 summary_tags = _base_tags([f"status:{summary_status}"])
 
                 increment(
-                    "studio.grading.completed",
+                    "harness.grading.completed",
                     tags=summary_tags,
                 )
                 distribution(
-                    "studio.grading.total_seconds",
+                    "harness.grading.total_seconds",
                     time.perf_counter() - run_grading_start,
                     tags=summary_tags,
                 )
                 if verifier_results is not None:
                     distribution(
-                        "studio.grading.verifier_results_count",
+                        "harness.grading.verifier_results_count",
                         float(len(verifier_results)),
                         tags=summary_tags,
                     )
                 if final_score_value is not None:
                     distribution(
-                        "studio.grading.final_score",
+                        "harness.grading.final_score",
                         float(final_score_value),
                         tags=summary_tags,
                     )
@@ -702,7 +702,7 @@ async def run_grading(
                     peak_rss = peak_memory_bytes()
                     if peak_rss > 0:
                         distribution(
-                            "studio.grading.peak_rss_bytes",
+                            "harness.grading.peak_rss_bytes",
                             float(peak_rss),
                             tags=summary_tags,
                         )
@@ -758,8 +758,8 @@ async def run_grading(
 _REQUIRED_ENV = (
     "GRADING_RUN_ID",
     "TRAJECTORY_ID",
-    "RL_STUDIO_API",
-    "RL_STUDIO_API_KEY",
+    "PLATFORM_API",
+    "PLATFORM_API_KEY",
     "SAVE_WEBHOOK_URL",
     "SAVE_WEBHOOK_API_KEY",
 )

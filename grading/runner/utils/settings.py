@@ -92,15 +92,15 @@ class Settings(BaseSettings):
     ENV: Environment = Environment.LOCAL
 
     # RL Studio API (grading config fetch + grading_logs webhook transport)
-    RL_STUDIO_API: str | None = None
-    RL_STUDIO_API_KEY: str | None = None
+    PLATFORM_API: str | None = None
+    PLATFORM_API_KEY: str | None = None
 
     SAVE_WEBHOOK_URL: str | None = None
     SAVE_WEBHOOK_API_KEY: str | None = None
     SCORE_WEBHOOK_URL: str | None = None
 
     # Persist grading logs via RL Studio internal API (requires
-    # RL_STUDIO_API + RL_STUDIO_API_KEY when enabled).
+    # PLATFORM_API + PLATFORM_API_KEY when enabled).
     API_LOGGING: bool = False
 
     # Redis logging (live stream while grading run is active)

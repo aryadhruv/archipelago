@@ -28,7 +28,7 @@ what we removed.
   `EVAL_HARNESS_BASE_IMAGE`/`EVAL_HARNESS_APT_MIRROR`; grid container label
   `eval-harness.grid.owner`; the coordinator's per-VCA config dir `agent/`;
   `get_agents_cwd`; `REPO_DIR` in the examples; the env-var carrier prefix
-  `STUDIO_ENV__`; the stirrup wording option `default` (was the company name).
+  `PLATFORM_ENV__`; the stirrup wording option `default` (was the company name).
   `CITATION.cff` and the README's paper, disclaimer and dataset sections are
   gone.
   - Removed: the internal document-cache extractor (grading now tries Reducto,

@@ -53,7 +53,7 @@ def datadog_sink(message: loguru.Message):
         log_item = HTTPLogItem(
             ddtags=ddtags,
             message=json.dumps(msg, default=str),
-            service="rl-studio-grading",
+            service="eval-harness-grading",
         )
         _ = LogsApi(api_client=api_client).submit_log(body=HTTPLog([log_item]))
     except Exception as e:

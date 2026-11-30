@@ -12,8 +12,8 @@ from runner.models import (
 )
 from runner.utils.criterion_metadata import critical_criteria_metadata
 
-from .ace_criterion_score import ace_criterion_score_scoring
-from .apex_v1_grade_score import apex_v1_grade_score_scoring
+from .grounded_recommendation_score import grounded_recommendation_score_scoring
+from .pass_ratio import pass_ratio_scoring
 from .criteria_level_clamped_score import criteria_level_clamped_average_scoring
 from .deep_research_weighted_average import deep_research_weighted_average_scoring
 from .deep_research_weighted_average_with_gates import (
@@ -558,12 +558,12 @@ SCORING_METHOD_REGISTRY: dict[ScoringMethodIds, ScoringMethodDefn] = {
             ),
         ],
     ),
-    ScoringMethodIds.APEX_V1_GRADE_SCORE: ScoringMethodDefn(
-        scoring_method_id=ScoringMethodIds.APEX_V1_GRADE_SCORE,
-        scoring_method_name="Apex V1 Grade Score",
+    ScoringMethodIds.PASS_RATIO: ScoringMethodDefn(
+        scoring_method_id=ScoringMethodIds.PASS_RATIO,
+        scoring_method_name="Pass Ratio",
         scoring_method_description="Counts passed criteria (score >= 0.99) and returns the pass rate as the final score.",
         category=ScoringMethodCategory.CUSTOM,
-        scoring_method_impl=apex_v1_grade_score_scoring,
+        scoring_method_impl=pass_ratio_scoring,
         scoring_config_fields=[],
         scoring_output_fields=[
             TaskFieldSchema(
@@ -769,19 +769,19 @@ SCORING_METHOD_REGISTRY: dict[ScoringMethodIds, ScoringMethodDefn] = {
             ),
         ],
     ),
-    ScoringMethodIds.ACE_CRITERION_SCORE: ScoringMethodDefn(
-        scoring_method_id=ScoringMethodIds.ACE_CRITERION_SCORE,
+    ScoringMethodIds.GROUNDED_RECOMMENDATION_SCORE: ScoringMethodDefn(
+        scoring_method_id=ScoringMethodIds.GROUNDED_RECOMMENDATION_SCORE,
         scoring_method_name="ACE Criterion Score with Hurdle Logic",
         scoring_method_description=(
             "Converts each verifier score to +1/0/-1, then calculates sum "
             "divided by count. Hurdle failures set the score to 0. The hurdle "
             "tag is read from verifier_values['hurdle_tag'], which only "
-            "ace_criterion_verifier declares; set hurdle_custom_field_id to "
+            "grounded_recommendation_verifier declares; set hurdle_custom_field_id to "
             "gate verifiers of any other eval type through a world-level "
             "custom verifier metadata field whose value reads 'Hurdle'."
         ),
         category=ScoringMethodCategory.CUSTOM,
-        scoring_method_impl=ace_criterion_score_scoring,
+        scoring_method_impl=grounded_recommendation_score_scoring,
         scoring_config_fields=[
             TaskFieldSchema(
                 field_id="score_mode",

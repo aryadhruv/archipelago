@@ -149,7 +149,7 @@ def register(
     # its buffered tail is in Redis and the reconcile sweep rebuilds from there.
     if len(_state) >= _MAX_TRAJ_STATE and trajectory_id not in _state:
         del _state[next(iter(_state))]
-        increment("studio.trajectory.s3_log_state_evicted")
+        increment("harness.trajectory.s3_log_state_evicted")
     _state[trajectory_id] = _TrajState(policy=policy, refresh_fn=refresh_fn)
 
 
@@ -224,7 +224,7 @@ def _enqueue_part(trajectory_id: str, state: _TrajState) -> None:
             f"{item.part_number} ({len(records)} events) for {trajectory_id}; "
             f"Redis backstop holds and the reconcile sweep will rebuild it"
         )
-        increment("studio.trajectory.s3_log_part_dropped")
+        increment("harness.trajectory.s3_log_part_dropped")
         return
     state.next_part += 1
 
@@ -266,7 +266,7 @@ async def finalize(trajectory_id: str) -> None:
             f"{_FINALIZE_WAIT_TIMEOUT_SECONDS:.0f}s for {trajectory_id}; manifest may "
             f"be left unsealed (reconcile sweep will seal it)"
         )
-        increment("studio.trajectory.s3_log_finalize_timeout")
+        increment("harness.trajectory.s3_log_finalize_timeout")
 
 
 async def _worker_loop() -> None:
@@ -303,7 +303,7 @@ async def _handle_part(item: _PartItem) -> None:
         f"{item.trajectory_id}: {error!r}; Redis backstop holds and the reconcile "
         f"sweep will rebuild it"
     )
-    increment("studio.trajectory.s3_log_part_failed")
+    increment("harness.trajectory.s3_log_part_failed")
 
 
 async def _upload_part(state: _TrajState, item: _PartItem) -> BaseException | None:
@@ -329,7 +329,7 @@ async def _handle_finalize(item: _FinalizeItem) -> None:
                 f"[Trajectory Log S3] Leaving {item.trajectory_id} manifest "
                 f"unsealed after a shed/failed part; reconcile sweep will seal it"
             )
-            increment("studio.trajectory.s3_log_unsealed")
+            increment("harness.trajectory.s3_log_unsealed")
             return
         error = await _seal(state, item.trajectory_id)
         # The seal can land long after the last part (a quiet tail before the run
@@ -337,13 +337,13 @@ async def _handle_finalize(item: _FinalizeItem) -> None:
         if error is not None and await _remint(state, item.trajectory_id):
             error = await _seal(state, item.trajectory_id)
         if error is None:
-            increment("studio.trajectory.s3_log_sealed")
+            increment("harness.trajectory.s3_log_sealed")
         else:
             print(
                 f"[Trajectory Log S3] Failed to seal manifest for "
                 f"{item.trajectory_id}: {error!r}; reconcile sweep will seal it"
             )
-            increment("studio.trajectory.s3_log_seal_failed")
+            increment("harness.trajectory.s3_log_seal_failed")
     finally:
         item.done.set()
 
@@ -376,12 +376,12 @@ async def _remint(state: _TrajState, trajectory_id: str) -> bool:
     except Exception as exc:
         state.refresh_retry_after = _now() + _REFRESH_RETRY_COOLDOWN
         print(f"[Trajectory Log S3] Re-mint failed for {trajectory_id}: {exc!r}")
-        increment("studio.trajectory.s3_log_policy_refresh_failed")
+        increment("harness.trajectory.s3_log_policy_refresh_failed")
         return False
     if policy:
         state.policy = policy
         state.refresh_retry_after = None
-        increment("studio.trajectory.s3_log_policy_refreshed")
+        increment("harness.trajectory.s3_log_policy_refreshed")
         return True
     # Server declined (flag off) — back off, don't re-ask on the next part.
     state.refresh_retry_after = _now() + _REFRESH_RETRY_COOLDOWN

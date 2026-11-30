@@ -1,4 +1,4 @@
-"""Load a grid: grid.json, models.json and an inputs folder in the HF apex-agents layout.
+"""Load a grid: grid.json, models.json and an inputs folder in the HF task-dataset layout.
 
 The inputs folder holds the same files as the source task dataset:
 

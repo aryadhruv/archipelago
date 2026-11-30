@@ -43,7 +43,7 @@ async def test_request_credentials_reach_hook_subprocess(
         "assert {k: os.environ.get(k) for k in expected} == expected"
     )
     hook = LifecycleHook(
-        name="foundry_deepworld",
+        name="s3_world_hook",
         command=f"{shlex.quote(sys.executable)} -c {shlex.quote(script)}",
         env={"APP_SETTING": "preserved", "AWS_SESSION_TOKEN": "hook-token"},
     )
@@ -93,10 +93,10 @@ async def test_request_credentials_only_reach_deepworld(
         region="us-west-2",
     )
     hooks = []
-    for name in ("foundry_deepworld", "fineract", "foundry_deepworld_other"):
+    for name in ("s3_world_hook", "fineract", "s3_world_hook_other"):
         script = "import os; assert os.environ.get('APP_SETTING') == 'preserved'; " + (
             "assert os.environ['AWS_ACCESS_KEY_ID'] == 'request-key'"
-            if name == "foundry_deepworld"
+            if name == "s3_world_hook"
             else f"assert all(key not in os.environ for key in {keys!r})"
         )
         hooks.append(

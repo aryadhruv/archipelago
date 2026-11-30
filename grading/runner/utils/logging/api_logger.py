@@ -9,7 +9,7 @@ from uuid import uuid4 as uuid
 import loguru
 
 from runner.utils.settings import get_settings
-from runner.utils.studio_http import studio_post_json
+from runner.utils.platform_http import platform_post_json
 
 settings = get_settings()
 
@@ -27,7 +27,7 @@ def _generate_grading_log_id() -> str:
 
 
 def _api_enabled() -> bool:
-    return bool(settings.RL_STUDIO_API and settings.RL_STUDIO_API_KEY)
+    return bool(settings.PLATFORM_API and settings.PLATFORM_API_KEY)
 
 
 def _to_http_payload(log_data: dict[str, Any]) -> dict[str, Any]:
@@ -42,12 +42,12 @@ def _to_http_payload(log_data: dict[str, Any]) -> dict[str, Any]:
 
 async def _post_log_batch(batch: list[dict[str, Any]]) -> None:
     payload = {"logs": [_to_http_payload(log_data) for log_data in batch]}
-    url = f"{settings.RL_STUDIO_API}/internal/webhooks/grading-logs"
+    url = f"{settings.PLATFORM_API}/internal/webhooks/grading-logs"
     try:
-        await studio_post_json(
+        await platform_post_json(
             url,
             payload,
-            {"X-API-Key": settings.RL_STUDIO_API_KEY or ""},
+            {"X-API-Key": settings.PLATFORM_API_KEY or ""},
             timeout=_HTTP_TIMEOUT_SECONDS,
         )
     except Exception as e:

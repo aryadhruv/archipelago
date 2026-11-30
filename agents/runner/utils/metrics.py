@@ -89,7 +89,7 @@ def modal_placement() -> dict[str, str]:
 
 BASE_TAGS = [
     f"env:{settings.ENV.value}",
-    "service:rl-studio-agents",
+    "service:eval-harness-agents",
     *(f"{k}:{v}" for k, v in modal_placement().items()),
 ]
 
@@ -120,7 +120,7 @@ def _sandbox_active_tags(extra: list[str] | None = None) -> list[str]:
     tags = BASE_TAGS + (extra or [])
     # Mirror Modal's environment_name tag so Container Health dashboards can
     # filter with the same $env template variable as modal.* metrics.
-    tags.append(f"environment_name:rl-studio-{settings.ENV.value}")
+    tags.append(f"environment_name:eval-harness-{settings.ENV.value}")
     function_name = modal_function_ctx.get()
     if function_name:
         tags.append(f"function_name:{function_name}")

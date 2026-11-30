@@ -1,4 +1,4 @@
-"""Shared retry helpers for RL Studio internal API calls from the agents runner."""
+"""Shared retry helpers for RL Studio internal API calls from the grading runner."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ _RETRYABLE_GATEWAY_STATUS_CODES = frozenset({502, 503, 504})
 _RETRYABLE_TRANSIENT_4XX = frozenset({408, 429})
 
 
-def is_retryable_studio_http_failure(exc: BaseException) -> bool:
+def is_retryable_platform_http_failure(exc: BaseException) -> bool:
     """Return True for transient transport, gateway, rate-limit, and 5xx failures."""
     if isinstance(exc, httpx.TransportError):
         return True
@@ -30,18 +30,22 @@ def is_retryable_studio_http_failure(exc: BaseException) -> bool:
     return False
 
 
+# Back-compat alias used by modal_helpers tests.
+_is_retryable_platform_error = is_retryable_platform_http_failure
+
+
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=10),
-    retry=retry_if_exception(is_retryable_studio_http_failure),
+    retry=retry_if_exception(is_retryable_platform_http_failure),
     reraise=True,
 )
-async def studio_get_json(
+async def platform_get_json(
     url: str,
     params: dict[str, str],
     headers: dict[str, str],
     *,
-    timeout: httpx.Timeout | float = 300.0,
+    timeout: httpx.Timeout | float = 120.0,
 ) -> Any:
     """GET JSON from RL Studio, retrying transient failures."""
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
@@ -53,21 +57,18 @@ async def studio_get_json(
 @retry(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=1, max=10),
-    retry=retry_if_exception(is_retryable_studio_http_failure),
+    retry=retry_if_exception(is_retryable_platform_http_failure),
     reraise=True,
 )
-async def studio_post_json(
+async def platform_post_json(
     url: str,
     payload: dict[str, Any],
     headers: dict[str, str],
     *,
     timeout: httpx.Timeout | float = 300.0,
-    treat_404_as_success: bool = False,
 ) -> httpx.Response:
     """POST JSON to RL Studio, retrying transient failures."""
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(url, json=payload, headers=headers)
-        if treat_404_as_success and response.status_code == 404:
-            return response
         response.raise_for_status()
         return response

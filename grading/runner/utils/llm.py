@@ -925,7 +925,7 @@ async def _resolve_vertex_cache(
                 error=str(exc)[:500],
             ).warning("Vertex prompt cache create failed; sending uncached")
             increment(
-                "studio.grading.prompt_cache_vertex_create_failed",
+                "harness.grading.prompt_cache_vertex_create_failed",
                 tags=[f"model:{model}"],
             )
             registry.entries[key] = (None, now + _VERTEX_CACHE_RETRY_AFTER_S)
@@ -1552,7 +1552,7 @@ async def call_llm(
             event="prompt_cache_vertex_fallback", model=model, error=str(exc)[:500]
         ).warning("Vertex prompt cache failed; resending without cache markers")
         increment(
-            "studio.grading.prompt_cache_vertex_fallback", tags=[f"model:{model}"]
+            "harness.grading.prompt_cache_vertex_fallback", tags=[f"model:{model}"]
         )
         _invalidate_vertex_cache(
             named_cache_key, (kwargs.get("extra_body") or {}).get("cached_content")
@@ -1567,7 +1567,7 @@ async def call_llm(
             "Vertex named cache not applied; resending uncached"
         )
         increment(
-            "studio.grading.prompt_cache_vertex_unapplied", tags=[f"model:{model}"]
+            "harness.grading.prompt_cache_vertex_unapplied", tags=[f"model:{model}"]
         )
         _invalidate_vertex_cache(
             named_cache_key,

@@ -17,7 +17,6 @@ class TransformationOutput(BaseModel):
 TransformationImpl = Callable[[bytes, str], Awaitable[TransformationOutput]]
 
 
-# @apg_transformation_shared:start
 class OutputRepresentation(StrEnum):
     TO_TEXT = "to_text"
     TO_IMAGES = "to_images"
@@ -145,4 +144,3 @@ class ArtifactTransformationDefn(BaseModel):
         return INPUT_FILE_FAMILY_DEFNS[self.input_family].extensions
 
 
-# @apg_transformation_shared:end

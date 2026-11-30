@@ -104,7 +104,7 @@ def test_key_is_eligible_rejects_unsafe(key):
 
 
 def test_validate_bucket():
-    assert _validate_bucket("rl-studio-snapshots-prod")
+    assert _validate_bucket("example-snapshots")
     for bad in ["", "Bad_Bucket", "a", "x" * 100]:
         with pytest.raises(ValueError):
             _validate_bucket(bad)
@@ -138,12 +138,12 @@ def test_confine_rejects_escape(dest):
 async def test_download_prefix_rejects_bad_key():
     dl = S5cmdDownloader()
     with pytest.raises(ValueError):
-        await dl.download_prefix("rl-studio-snapshots-prod", "../evil", "/filesystem")
+        await dl.download_prefix("example-snapshots", "../evil", "/filesystem")
 
 
 async def test_download_prefix_rejects_unconfined_dest():
     dl = S5cmdDownloader()
     with pytest.raises(ValueError):
         await dl.download_prefix(
-            "rl-studio-snapshots-prod", "worlds/abc/filesystem", "/etc"
+            "example-snapshots", "worlds/abc/filesystem", "/etc"
         )

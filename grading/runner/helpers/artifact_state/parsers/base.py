@@ -3,12 +3,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-# @apg_parser_type:start
 ParserType = Literal["sexpr", "sql_inserts", "csv", "json"]
-# @apg_parser_type:end
 
 
-# @apg_table_mapping:start
 class TableMapping(BaseModel):
     """Maps parsed data to an ArtifactState table.
 
@@ -55,7 +52,6 @@ class TableMapping(BaseModel):
     )
 
 
-# @apg_table_mapping:end
 
 
 class BaseParser(ABC):

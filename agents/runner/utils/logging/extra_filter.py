@@ -83,7 +83,7 @@ def resolve_trajectory_log_id(record: Any) -> str:
         # lazy-sink convention in logging/main.py, and runs at most once per process.
         from runner.utils.metrics import increment  # import-check-ignore
 
-        increment("studio.trajectory.log_id_unstamped")
+        increment("harness.trajectory.log_id_unstamped")
     return mint_trajectory_log_id()
 
 

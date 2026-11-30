@@ -25,7 +25,6 @@ def prefixed_tool_name(server_name: str, configured_tool_name: str) -> str:
     return f"{server_name}_{configured_tool_name}"
 
 
-# @apg_environment_tool_names:start
 def tool_name_matches(
     configured_tool_name: str | None, observed_tool_name: str
 ) -> bool:
@@ -44,7 +43,6 @@ def tool_name_matches(
     )
 
 
-# @apg_environment_tool_names:end
 
 
 def tool_counts_by_server(

@@ -19,7 +19,6 @@ from ..events.models import (
 # Checkpoints
 # -------------------------------------------------------------------------------------
 
-# @apg_environment_checkpoint_models:start
 
 
 ToolCallCheckpointType = Literal["tool_call"]
@@ -155,4 +154,3 @@ class EventOccurrence(BaseModel):
     run_id: str | None = None
 
 
-# @apg_environment_checkpoint_models:end

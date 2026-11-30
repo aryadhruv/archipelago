@@ -109,7 +109,7 @@ async def test_hook_duration_is_emitted_not_just_returned(
 
     assert len(emitted) == 1, emitted
     metric, value, tags = emitted[0]
-    assert metric == "studio.trajectory.lifecycle_hook_seconds"
+    assert metric == "harness.trajectory.lifecycle_hook_seconds"
     assert value >= 0.0
     # Tagged by BOTH, or the metric cannot answer "which phase is the 405s in".
     assert "hook:campaign_database" in tags
@@ -189,7 +189,7 @@ async def test_the_phase_is_timed_even_when_a_hook_fails(
             [LifecycleHook(name="boom", command="exit 1")], phase="post_populate"
         )
 
-    assert "studio.trajectory.lifecycle_hooks_phase_seconds" in emitted
+    assert "harness.trajectory.lifecycle_hooks_phase_seconds" in emitted
 
 
 async def test_a_failing_hook_still_reports_the_clock_it_burned(

@@ -155,7 +155,7 @@ def _oversize_skip_marker(path: str, total_bytes: int) -> str:
     this routing exists to prevent.
     """
     ext = os.path.splitext(path)[1].lower() or "(noext)"
-    increment("studio.grading.snapshot_diff_skipped_oversize", tags=[f"ext:{ext}"])
+    increment("harness.grading.snapshot_diff_skipped_oversize", tags=[f"ext:{ext}"])
     logger.warning(
         f"[JUDGE][DIFF] Skipping diff for oversize artifact {path} "
         f"({total_bytes} bytes > {_MAX_TEXT_DIFF_BYTES} cap); emitting marker."

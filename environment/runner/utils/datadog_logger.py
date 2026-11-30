@@ -98,7 +98,7 @@ def _log_item(record: loguru.Record) -> HTTPLogItem:
     return HTTPLogItem(
         ddtags=ddtags,
         message=json.dumps(msg, default=str),
-        service="rl-studio-environment",
+        service="eval-harness-environment",
     )
 
 

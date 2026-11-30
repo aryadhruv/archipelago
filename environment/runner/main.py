@@ -149,9 +149,9 @@ def _is_signing_exempt(path: str) -> bool:
 async def verify_signature_middleware(request: Request, call_next):  # type: ignore[no-untyped-def]
     """Reject requests that lack a valid studio signature when signing is enabled."""
     if signing_enabled() and not _is_signing_exempt(request.url.path):
-        ts = request.headers.get("X-Studio-Timestamp", "")
-        nonce = request.headers.get("X-Studio-Nonce", "")
-        sig = request.headers.get("X-Studio-Signature", "")
+        ts = request.headers.get("X-Harness-Timestamp", "")
+        nonce = request.headers.get("X-Harness-Nonce", "")
+        sig = request.headers.get("X-Harness-Signature", "")
 
         # Include query string in the path so it matches the signed payload built
         # by sign_env_runner_request, which appends "?query" when one is present.

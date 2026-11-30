@@ -119,7 +119,7 @@ actor_email_ctx: ContextVar[str | None] = ContextVar("actor_email", default=None
 actor_user_id_ctx: ContextVar[str | None] = ContextVar("actor_user_id", default=None)
 
 # Acting user's originating IP, set at the grading worker entrypoint
-# from ``studio_actor_ip`` (captured at HTTP submission time). Read by
+# from ``actor_ip`` (captured at HTTP submission time). Read by
 # ``sparta_shared.taiga_logging`` to attach ``x-biome-impersonate-user-ip`` for
 # Anthropic's VPN/proxy enforcement. Default None → header omitted.
 actor_ip_ctx: ContextVar[str | None] = ContextVar("actor_ip", default=None)
@@ -149,14 +149,14 @@ grading_conversations_ctx: ContextVar[bool] = ContextVar(
 
 # Flow-scoped "time to first successful LLM" SLI — shared infra. Mirrors the
 # agents-side decorator (see agents/runner/utils/decorators.py).
-# Default prefix is "studio.grading" so a caller that sets only
+# Default prefix is "harness.grading" so a caller that sets only
 # `flow_started_at_ctx` (and forgets the prefix) still lands under the grading
 # namespace — backward-compat default for grading.
 flow_started_at_ctx: ContextVar[float | None] = ContextVar(
     "flow_started_at", default=None
 )
 flow_tags_ctx: ContextVar[list[str] | None] = ContextVar("flow_tags", default=None)
-flow_prefix_ctx: ContextVar[str] = ContextVar("flow_prefix", default="studio.grading")
+flow_prefix_ctx: ContextVar[str] = ContextVar("flow_prefix", default="harness.grading")
 
 
 @dataclass
@@ -206,7 +206,7 @@ probe_rate_limit_breaker_ctx: ContextVar[ProbeRateLimitBreaker | None] = Context
 
 
 def _flow_tags_from_prefix(prefix: str) -> list[str]:
-    """Derive (flow_type, mode) tags from a `studio.<flow>[.<mode>]` prefix.
+    """Derive (flow_type, mode) tags from a `harness.<flow>[.<mode>]` prefix.
 
     Physical duplicate of the agents-side helper at
     `agents/runner/utils/decorators.py::_flow_tags_from_prefix`.
@@ -218,13 +218,13 @@ def _flow_tags_from_prefix(prefix: str) -> list[str]:
     contract change MUST update both files AND both test sets in the same
     commit.
 
-        "studio.trajectory"   → ["flow_type:trajectory"]
-        "studio.grading"      → ["flow_type:grading"]
-        "studio.remix.sync"   → ["flow_type:remix", "mode:sync"]
-        "studio.remix.async"  → ["flow_type:remix", "mode:async"]
+        "harness.trajectory"   → ["flow_type:trajectory"]
+        "harness.grading"      → ["flow_type:grading"]
+        "harness.remix.sync"   → ["flow_type:remix", "mode:sync"]
+        "harness.remix.async"  → ["flow_type:remix", "mode:async"]
     """
     parts = prefix.split(".")
-    if len(parts) < 2 or parts[0] != "studio":
+    if len(parts) < 2 or parts[0] != "harness":
         return []
     tags = [f"flow_type:{parts[1]}"]
     if len(parts) >= 3:
@@ -310,7 +310,7 @@ def with_retry(
             attempts_used = 0
 
             # Auto-derive flow-axis tags (flow_type + optional mode) from the
-            # active flow prefix. Lets DD queries slice studio.grading.llm_*
+            # active flow prefix. Lets DD queries slice harness.grading.llm_*
             # by category without each entrypoint tagging by hand. Empty list
             # when the decorator runs outside a flow context (e.g. unit tests).
             flow_axis_tags: list[str] = (
@@ -341,7 +341,7 @@ def with_retry(
                         final_attempt_seconds = time.perf_counter() - attempt_start
                         final_status = "success"
                         distribution(
-                            "studio.grading.llm_attempt_seconds",
+                            "harness.grading.llm_attempt_seconds",
                             final_attempt_seconds,
                             tags=[
                                 f"func:{func.__name__}",
@@ -383,7 +383,7 @@ def with_retry(
                             or (retry_on is not None and not isinstance(e, retry_on))
                         )
                         distribution(
-                            "studio.grading.llm_attempt_seconds",
+                            "harness.grading.llm_attempt_seconds",
                             attempt_duration,
                             tags=[
                                 f"func:{func.__name__}",
@@ -436,36 +436,36 @@ def with_retry(
                         summary_tags.append(f"exc:{final_error_class}")
                     summary_tags.extend(flow_axis_tags)
                     distribution(
-                        "studio.grading.llm_total_seconds",
+                        "harness.grading.llm_total_seconds",
                         total_wall_seconds,
                         tags=summary_tags,
                     )
                     distribution(
-                        "studio.grading.llm_attempts",
+                        "harness.grading.llm_attempts",
                         float(attempts_used),
                         tags=summary_tags,
                     )
                     if total_backoff_seconds > 0:
                         distribution(
-                            "studio.grading.llm_backoff_seconds",
+                            "harness.grading.llm_backoff_seconds",
                             total_backoff_seconds,
                             tags=summary_tags,
                         )
                     if failed_attempt_seconds > 0:
                         distribution(
-                            "studio.grading.llm_failed_attempt_seconds",
+                            "harness.grading.llm_failed_attempt_seconds",
                             failed_attempt_seconds,
                             tags=summary_tags,
                         )
                     if attempts_used > 1:
                         increment(
-                            "studio.grading.llm_retries",
+                            "harness.grading.llm_retries",
                             value=attempts_used - 1,
                             tags=summary_tags,
                         )
                     if final_status != "success":
                         increment(
-                            "studio.grading.llm_errors",
+                            "harness.grading.llm_errors",
                             tags=summary_tags,
                         )
 

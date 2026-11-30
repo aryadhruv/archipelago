@@ -88,7 +88,7 @@ class HarnessDescriptors(BaseModel):
 class DescriptorCatalog(BaseModel):
     model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
 
-    format: Literal["studio.harness_descriptors.v1"] = "studio.harness_descriptors.v1"
+    format: Literal["harness_descriptors.v1"] = "harness_descriptors.v1"
     descriptors: dict[str, DescriptorDefinition]
     harnesses: dict[str, HarnessDescriptors] = Field(default_factory=dict)
 

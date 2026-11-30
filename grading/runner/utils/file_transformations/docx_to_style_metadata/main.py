@@ -1,7 +1,7 @@
 """Extract paragraph, font, numbering, and tracked-change metadata from a DOCX.
 
 The dict-returning extractor is a domain-specific utility used by the
-docx_style_verifier_apex_v2 eval. docx_to_style_metadata_output wraps it as a
+docx_style_verifier eval. docx_to_style_metadata_output wraps it as a
 registered transformation for the generic multi-representation judge, emitting
 a bounded run/table/chart style summary rather than the full dict.
 
@@ -900,7 +900,7 @@ def docx_to_style_metadata(
 
 # --- Registered transformation for the generic multi-representation judge ---
 #
-# The dict above is shaped for the docx_style_verifier_apex_v2 eval. What
+# The dict above is shaped for the docx_style_verifier eval. What
 # follows condenses the same document into a bounded XML block for the generic
 # judge, plus two things the dict does not carry: embedded chart fills and the
 # page background.

@@ -24,7 +24,7 @@ from runner.utils.metrics import phase
 
 # Redeclared rather than imported from `runner.main`, which imports this module.
 # `modal_labs.py` keeps its own copy for the same reason.
-GRADING_PREFIX = "studio.grading"
+GRADING_PREFIX = "harness.grading"
 
 # Evals that filter snapshot-diff artifacts purely by ``expected_file_type``.
 # For these, content outside the selected extensions is discarded before grading,

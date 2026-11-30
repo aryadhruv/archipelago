@@ -34,7 +34,6 @@ from pydantic import (
 # Helpers
 # -------------------------------------------------------------------------------------
 
-# @apg_environment_event_models:start
 
 ToolCallArgumentOperator = Literal["equals", "contains", "exists"]
 
@@ -241,4 +240,3 @@ class EventDefinition(BaseModel):
     actions: list[EventAction] = Field(default_factory=list)
 
 
-# @apg_environment_event_models:end

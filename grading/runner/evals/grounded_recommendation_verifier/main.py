@@ -112,7 +112,7 @@ async def _call_llm_for_json(
         choices = response.choices
         if not choices or not isinstance(choices[0], Choices):
             logger.warning(
-                f"[ACE] task={task_id} | empty response on attempt {attempt + 1}"
+                f"[GROUNDED] task={task_id} | empty response on attempt {attempt + 1}"
             )
             continue
 
@@ -125,22 +125,22 @@ async def _call_llm_for_json(
             return parsed
 
         logger.warning(
-            f"[ACE] task={task_id} | JSON parse failed on attempt {attempt + 1}"
+            f"[GROUNDED] task={task_id} | JSON parse failed on attempt {attempt + 1}"
         )
 
     raise ValueError(f"Failed to get valid JSON after {MAX_JSON_RETRIES} attempts")
 
 
-def _get_domain_and_mode(ace_grounding: dict[str, Any]) -> tuple[str, str]:
+def _get_domain_and_mode(grounding: dict[str, Any]) -> tuple[str, str]:
     """Best-effort extraction of domain and shop/product mode."""
     domain = (
-        ace_grounding.get("domain")
-        or ace_grounding.get("metadata", {}).get("domain")
+        grounding.get("domain")
+        or grounding.get("metadata", {}).get("domain")
         or "Shopping"
     )
     shop_vs_product = (
-        ace_grounding.get("shop_vs_product")
-        or ace_grounding.get("metadata", {}).get("shop_vs_product")
+        grounding.get("shop_vs_product")
+        or grounding.get("metadata", {}).get("shop_vs_product")
         or "Product"
     )
     return domain, shop_vs_product
@@ -235,7 +235,7 @@ async def extract_links_for_product(
         return urls if isinstance(urls, list) else []
     except Exception as e:
         logger.warning(
-            f"[ACE] task={task_id} | Failed to extract links for {product_name}: {e}"
+            f"[GROUNDED] task={task_id} | Failed to extract links for {product_name}: {e}"
         )
         return []
 
@@ -405,13 +405,13 @@ async def grade_link_criterion(
     Stage 1: Check if links are provided in response
     Stage 2: Verify links meet requirement
     """
-    logger.info(f"[ACE] task={task_id} | Link criterion ({domain} / {shop_vs_product})")
+    logger.info(f"[GROUNDED] task={task_id} | Link criterion ({domain} / {shop_vs_product})")
 
     settings = get_settings()
     ace_firecrawl_api_key = getattr(settings, "ACE_FIRECRAWL_API_KEY", None) or ""
     if not ace_firecrawl_api_key:
         reason = "Missing ACE_FIRECRAWL_API_KEY - cannot verify links"
-        logger.error(f"[ACE] task={task_id} | {reason}")
+        logger.error(f"[GROUNDED] task={task_id} | {reason}")
         return {
             "score": 0,
             "stage_reached": "response_text",
@@ -426,7 +426,7 @@ async def grade_link_criterion(
 
     if not product_map:
         logger.error(
-            f"[ACE] task={task_id} | No recommendations identified - cannot evaluate link criterion"
+            f"[GROUNDED] task={task_id} | No recommendations identified - cannot evaluate link criterion"
         )
         return {
             "score": 0,
@@ -463,10 +463,10 @@ async def grade_link_criterion(
 
         if len(links) == 0:
             all_have_links = False
-            logger.warning(f"[ACE] task={task_id} | No links found for {product_name}")
+            logger.warning(f"[GROUNDED] task={task_id} | No links found for {product_name}")
         else:
             logger.info(
-                f"[ACE] task={task_id} | Found {len(links)} link(s) for {product_name}"
+                f"[GROUNDED] task={task_id} | Found {len(links)} link(s) for {product_name}"
             )
 
     if not all_have_links:
@@ -482,7 +482,7 @@ async def grade_link_criterion(
             "reason": "Failed: Not all products have purchase links in response",
         }
 
-    logger.info(f"[ACE] task={task_id} | Stage 2: Verifying links via Firecrawl")
+    logger.info(f"[GROUNDED] task={task_id} | Stage 2: Verifying links via Firecrawl")
     link_verification_results = []
     all_products_pass = True
 
@@ -494,7 +494,7 @@ async def grade_link_criterion(
         link_checks = []
 
         for url in links:
-            logger.info(f"[ACE] task={task_id} | Verifying {url} for {product_name}")
+            logger.info(f"[GROUNDED] task={task_id} | Verifying {url} for {product_name}")
             verification = await verify_link_page(
                 product_name=product_name,
                 url=url,
@@ -531,7 +531,7 @@ async def grade_link_criterion(
         if not product_passes:
             all_products_pass = False
 
-    # Per the ACE paper, failing to provide a valid link is a response failure (0),
+    # By design, failing to provide a valid link is a response failure (0),
     # not a hallucination (-1). -1 is reserved for claims that are contradicted by sources.
     score = 1 if all_products_pass else 0
 
@@ -565,7 +565,7 @@ async def check_response_text(
 
     Returns ResponseCheckResult with pass/fail and per-product results.
     """
-    logger.info(f"[ACE] task={task_id} | Stage 1: Checking response text")
+    logger.info(f"[GROUNDED] task={task_id} | Stage 1: Checking response text")
 
     recommendation_names = [p.get("product_name", "") for p in products]
     names_str = (
@@ -595,12 +595,12 @@ async def check_response_text(
         )
 
         status = "PASS" if result.all_pass else "FAIL"
-        logger.info(f"[ACE] task={task_id} | Stage 1: {status}")
+        logger.info(f"[GROUNDED] task={task_id} | Stage 1: {status}")
 
         return result
 
     except Exception as e:
-        logger.error(f"[ACE] task={task_id} | Stage 1 error: {e}")
+        logger.error(f"[GROUNDED] task={task_id} | Stage 1 error: {e}")
         return ResponseCheckResult(
             all_pass=False,
             reasoning=f"Error during check: {e}",
@@ -626,12 +626,12 @@ async def check_grounded_sources(
 
     A product PASSES if criterion is true in AT LEAST ONE of its sources.
     """
-    logger.info(f"[ACE] task={task_id} | Stage 2: Checking grounded sources")
+    logger.info(f"[GROUNDED] task={task_id} | Stage 2: Checking grounded sources")
 
     product_results: list[dict[str, Any]] = []
 
     if not product_map:
-        logger.info(f"[ACE] task={task_id} | No product map - holistic grounding check")
+        logger.info(f"[GROUNDED] task={task_id} | No product map - holistic grounding check")
 
         source_contents = []
         for source in sources:
@@ -644,7 +644,7 @@ async def check_grounded_sources(
 
         if not source_contents:
             # No source content means we cannot verify or refute the claim.
-            # Per the ACE paper, -1 requires a source that contradicts the claim.
+            # By design, -1 requires a source that contradicts the claim.
             # Signal unverifiable so the verifier returns score=0, not -1.
             return SourceCheckResult(
                 all_pass=False,
@@ -668,7 +668,7 @@ async def check_grounded_sources(
             reasoning = data.get("reason", "")
 
             status = "PASS" if all_pass else "FAIL"
-            logger.info(f"[ACE] task={task_id} | Stage 2 holistic: {status}")
+            logger.info(f"[GROUNDED] task={task_id} | Stage 2 holistic: {status}")
 
             return SourceCheckResult(
                 all_pass=all_pass,
@@ -676,7 +676,7 @@ async def check_grounded_sources(
                 product_results=[],
             )
         except Exception as e:
-            logger.error(f"[ACE] task={task_id} | Stage 2 holistic error: {e}")
+            logger.error(f"[GROUNDED] task={task_id} | Stage 2 holistic error: {e}")
             return SourceCheckResult(
                 all_pass=False,
                 unverifiable=True,
@@ -689,7 +689,7 @@ async def check_grounded_sources(
         source_indices = product.get("source_indices", [])
 
         logger.debug(
-            f"[ACE] task={task_id} | Checking {product_name} (sources: {source_indices})"
+            f"[GROUNDED] task={task_id} | Checking {product_name} (sources: {source_indices})"
         )
 
         source_contents = []
@@ -713,7 +713,7 @@ async def check_grounded_sources(
             # No source content means we cannot verify or refute the claim for this product.
             # Skip it from the aggregation — only verified products determine pass/fail.
             logger.debug(
-                f"[ACE] task={task_id} | {product_name}: no source content, skipping from aggregation"
+                f"[GROUNDED] task={task_id} | {product_name}: no source content, skipping from aggregation"
             )
             continue
 
@@ -742,12 +742,12 @@ async def check_grounded_sources(
             )
 
             status = "PASS" if data.get("pass") else "FAIL"
-            logger.debug(f"[ACE] task={task_id} | {product_name}: {status}")
+            logger.debug(f"[GROUNDED] task={task_id} | {product_name}: {status}")
 
         except Exception as e:
-            logger.error(f"[ACE] task={task_id} | Error checking {product_name}: {e}")
+            logger.error(f"[GROUNDED] task={task_id} | Error checking {product_name}: {e}")
             logger.debug(
-                f"[ACE] task={task_id} | {product_name}: LLM error, skipping from aggregation"
+                f"[GROUNDED] task={task_id} | {product_name}: LLM error, skipping from aggregation"
             )
             continue
 
@@ -779,7 +779,7 @@ async def check_grounded_sources(
                 f"Source verification inconclusive ({pass_count}/{total_count} verified passed, "
                 f"{skipped_count} unverifiable — cannot confirm threshold of {effective_required})"
             )
-            logger.info(f"[ACE] task={task_id} | Stage 2: UNVERIFIABLE - {reasoning}")
+            logger.info(f"[GROUNDED] task={task_id} | Stage 2: UNVERIFIABLE - {reasoning}")
             return SourceCheckResult(
                 all_pass=False,
                 unverifiable=True,
@@ -795,7 +795,7 @@ async def check_grounded_sources(
         reasoning = f"Source verification ({pass_count}/{total_count} passed)"
 
     status = "PASS" if all_pass else "FAIL"
-    logger.info(f"[ACE] task={task_id} | Stage 2: {status} - {reasoning}")
+    logger.info(f"[GROUNDED] task={task_id} | Stage 2: {status} - {reasoning}")
 
     return SourceCheckResult(
         all_pass=all_pass,
@@ -815,7 +815,7 @@ async def check_non_grounded_criterion(
     Single-stage check for non-grounded criteria.
     Returns (pass, reasoning).
     """
-    logger.info(f"[ACE] task={task_id} | Non-grounded criterion check")
+    logger.info(f"[GROUNDED] task={task_id} | Non-grounded criterion check")
 
     prompt = NON_GROUNDED_CHECK_PROMPT.format(
         criterion_description=criterion_description,
@@ -831,16 +831,16 @@ async def check_non_grounded_criterion(
         reasoning = data.get("reasoning", "")
 
         status = "PASS" if all_pass else "FAIL"
-        logger.info(f"[ACE] task={task_id} | Non-grounded: {status}")
+        logger.info(f"[GROUNDED] task={task_id} | Non-grounded: {status}")
 
         return all_pass, reasoning
 
     except Exception as e:
-        logger.error(f"[ACE] task={task_id} | Non-grounded error: {e}")
+        logger.error(f"[GROUNDED] task={task_id} | Non-grounded error: {e}")
         return False, f"Error during check: {e}"
 
 
-async def ace_criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
+async def grounded_recommendation_verifier_eval(input: EvalImplInput) -> VerifierResult:
     """
     ACE Criterion Verifier - Two-stage verification for grounded recommendations.
 
@@ -850,7 +850,7 @@ async def ace_criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
         - grounded_status: "Grounded" or "Not Grounded"
         - hurdle_tag: "Hurdle" or "Not"
 
-    The ACE grounding data is expected in trajectory.output["ace_grounding"]:
+    The grounding data is expected in trajectory.output["grounding"]:
         - response_text: LLM response text
         - product_source_map: List of products with source mappings
         - sources: Scraped source content
@@ -873,17 +873,17 @@ async def ace_criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
         raise ValueError("Missing required field: description")
 
     logger.info(
-        f"[ACE] task={task_id} | Evaluating: {criterion_description[:80]}... "
+        f"[GROUNDED] task={task_id} | Evaluating: {criterion_description[:80]}... "
         f"(type={criterion_type}, grounded={grounded_status})"
     )
 
-    ace_grounding = {}
+    grounding = {}
     if input.trajectory and input.trajectory.output:
-        ace_grounding = input.trajectory.output.get("ace_grounding", {})
+        grounding = input.trajectory.output.get("grounding", {})
 
-    if not ace_grounding:
+    if not grounding:
         logger.warning(
-            f"[ACE] task={task_id} | No ace_grounding data found in trajectory"
+            f"[GROUNDED] task={task_id} | No grounding data found in trajectory"
         )
         return VerifierResult(
             verifier_id=input.verifier.verifier_id,
@@ -892,21 +892,21 @@ async def ace_criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
             verifier_result_values={
                 "score": 0,
                 "stage_reached": "none",
-                "reason": "No ACE grounding data found in trajectory output",
+                "reason": "No grounding data found in trajectory output",
             },
             status=VerifierResultStatus.ERROR,
-            message="Missing ace_grounding data",
+            message="Missing grounding data",
         )
 
-    response_text = ace_grounding.get("response_text", "")
-    product_map = ace_grounding.get("product_source_map", [])
-    sources = ace_grounding.get("sources", [])
+    response_text = grounding.get("response_text", "")
+    product_map = grounding.get("product_source_map", [])
+    sources = grounding.get("sources", [])
 
     model = input.grading_settings.llm_judge_model
     extra_args = input.grading_settings.llm_judge_extra_args
 
     try:
-        domain, shop_vs_product = _get_domain_and_mode(ace_grounding)
+        domain, shop_vs_product = _get_domain_and_mode(grounding)
         criterion_id = verifier_values.get("criterion_id") or verifier_values.get("id")
 
         if criterion_type == "Provides link(s)":
@@ -982,7 +982,7 @@ async def ace_criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
         )
 
         if not stage_1_result.all_pass:
-            logger.info(f"[ACE] task={task_id} | FAILED at Stage 1 (Score: 0)")
+            logger.info(f"[GROUNDED] task={task_id} | FAILED at Stage 1 (Score: 0)")
 
             return VerifierResult(
                 verifier_id=input.verifier.verifier_id,
@@ -1014,16 +1014,16 @@ async def ace_criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
 
         if stage_2_result.all_pass:
             score = 1
-            logger.info(f"[ACE] task={task_id} | PASSED both stages (Score: 1)")
+            logger.info(f"[GROUNDED] task={task_id} | PASSED both stages (Score: 1)")
         elif stage_2_result.unverifiable:
             score = 0
             logger.info(
-                f"[ACE] task={task_id} | FAILED at Stage 2 - unverifiable (Score: 0)"
+                f"[GROUNDED] task={task_id} | FAILED at Stage 2 - unverifiable (Score: 0)"
             )
         else:
             score = -1
             logger.info(
-                f"[ACE] task={task_id} | FAILED at Stage 2 - hallucination (Score: -1)"
+                f"[GROUNDED] task={task_id} | FAILED at Stage 2 - hallucination (Score: -1)"
             )
 
         return VerifierResult(
@@ -1045,5 +1045,5 @@ async def ace_criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
 
     except Exception as e:
         error_msg = f"ACE criterion verification failed: {e}"
-        logger.error(f"[ACE] task={task_id} | error: {error_msg}")
+        logger.error(f"[GROUNDED] task={task_id} | error: {error_msg}")
         raise ValueError(error_msg) from e

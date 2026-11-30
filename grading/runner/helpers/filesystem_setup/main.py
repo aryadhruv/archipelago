@@ -9,12 +9,12 @@ from loguru import logger
 from runner.models import AgentTrajectoryOutput
 from runner.utils.metrics import distribution
 
-# Emitted per layer so `studio.grading.helper_seconds{helper:filesystem_setup}`
+# Emitted per layer so `harness.grading.helper_seconds{helper:filesystem_setup}`
 # can be normalized. Time alone cannot separate "one huge file" from "200k tiny
 # ones", and the extract loop does per-member work (a `resolve()` and a
 # `zf.extract()` each), so the file count is the divisor that matters.
-_FILES_METRIC = "studio.grading.filesystem_setup_files"
-_BYTES_METRIC = "studio.grading.filesystem_setup_bytes"
+_FILES_METRIC = "harness.grading.filesystem_setup_files"
+_BYTES_METRIC = "harness.grading.filesystem_setup_bytes"
 
 
 def _snapshot_size(f: IO[bytes]) -> int:

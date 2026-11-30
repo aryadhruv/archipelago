@@ -30,7 +30,7 @@ class SnapshotStreamRequest(BaseModel):
         default_factory=list,
         description=(
             "fnmatch patterns tested against each file's archive name "
-            "(e.g. '.apps_data/svc/studio.fts.db'); matching files are "
+            "(e.g. '.apps_data/svc/app.fts.db'); matching files are "
             "excluded from the snapshot. fnmatch's '*' crosses '/'."
         ),
     )
@@ -93,7 +93,7 @@ class SnapshotRequest(BaseModel):
         default_factory=list,
         description=(
             "fnmatch patterns tested against each file's archive name "
-            "(e.g. '.apps_data/svc/studio.fts.db'); matching files are "
+            "(e.g. '.apps_data/svc/app.fts.db'); matching files are "
             "excluded from the snapshot. fnmatch's '*' crosses '/'."
         ),
     )

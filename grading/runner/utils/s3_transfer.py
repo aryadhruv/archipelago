@@ -179,7 +179,7 @@ def note_snapshot_read(source: SnapshotReadSource, s3_prefix: str) -> None:
     would inflate the walk side with reads that never happened.
     """
     increment(
-        "studio.grading.snapshot_read",
+        "harness.grading.snapshot_read",
         tags=[f"source:{source}", f"family:{snapshot_read_family(s3_prefix)}"],
     )
 

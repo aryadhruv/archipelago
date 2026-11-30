@@ -137,7 +137,7 @@ actor_email_ctx: ContextVar[str | None] = ContextVar("actor_email", default=None
 actor_user_id_ctx: ContextVar[str | None] = ContextVar("actor_user_id", default=None)
 
 # Acting user's originating IP, set at the worker entrypoint from
-# the agent-config's ``studio_actor_ip`` (captured at HTTP submission time).
+# the agent-config's ``actor_ip`` (captured at HTTP submission time).
 # Read by ``sparta_shared.taiga_logging`` to attach ``x-biome-impersonate-user-ip``
 # so Anthropic's VPN/proxy enforcement applies to the expert's IP. Default None
 # (no IP / older server) → header omitted.
@@ -168,9 +168,9 @@ sparta_gateway_enabled_ctx: ContextVar[bool] = ContextVar(
 # wrapped calls in the same flow don't re-emit.
 #
 # `flow_prefix_ctx` selects which namespace the SLI lands under:
-#   - "studio.trajectory"   (default — backward compat for existing trajectory call sites)
-#   - "studio.remix.sync"
-#   - "studio.remix.async"
+#   - "harness.trajectory"   (default — backward compat for existing trajectory call sites)
+#   - "harness.remix.sync"
+#   - "harness.remix.async"
 #
 # Outside a flow (e.g. grading, unit tests) `flow_started_at_ctx` is None and the SLI
 # emit is a no-op, so non-flow `with_retry` usages don't pollute any prefix's metrics.
@@ -179,7 +179,7 @@ flow_started_at_ctx: ContextVar[float | None] = ContextVar(
 )
 flow_tags_ctx: ContextVar[list[str] | None] = ContextVar("flow_tags", default=None)
 flow_prefix_ctx: ContextVar[str] = ContextVar(
-    "flow_prefix", default="studio.trajectory"
+    "flow_prefix", default="harness.trajectory"
 )
 
 
@@ -223,18 +223,18 @@ llm_terminal_exceptions_ctx: ContextVar[tuple[type[Exception], ...]] = ContextVa
 
 
 def _flow_tags_from_prefix(prefix: str) -> list[str]:
-    """Derive (flow_type, mode) tags from a `studio.<flow>[.<mode>]` prefix.
+    """Derive (flow_type, mode) tags from a `harness.<flow>[.<mode>]` prefix.
 
     Splits the namespace into category + optional variant so DD queries can
     pivot on either axis independently — `flow_type:remix by {mode}` cleanly
     compares sync vs async without wildcards or IN clauses.
 
-        "studio.trajectory"   → ["flow_type:trajectory"]
-        "studio.grading"      → ["flow_type:grading"]
-        "studio.remix.sync"   → ["flow_type:remix", "mode:sync"]
-        "studio.remix.async"  → ["flow_type:remix", "mode:async"]
+        "harness.trajectory"   → ["flow_type:trajectory"]
+        "harness.grading"      → ["flow_type:grading"]
+        "harness.remix.sync"   → ["flow_type:remix", "mode:sync"]
+        "harness.remix.async"  → ["flow_type:remix", "mode:async"]
 
-    Anything deeper than `studio.<flow>.<mode>` is ignored — the contract is
+    Anything deeper than `harness.<flow>.<mode>` is ignored — the contract is
     one optional sub-axis. If a flow ever needs a second axis, model it as a
     separate ctxvar rather than overloading the prefix.
 
@@ -249,7 +249,7 @@ def _flow_tags_from_prefix(prefix: str) -> list[str]:
     commit.
     """
     parts = prefix.split(".")
-    if len(parts) < 2 or parts[0] != "studio":
+    if len(parts) < 2 or parts[0] != "harness":
         return []
     tags = [f"flow_type:{parts[1]}"]
     if len(parts) >= 3:
@@ -313,7 +313,7 @@ def with_retry(
             attempts_used = 0
 
             # Auto-derive flow-axis tags (flow_type + optional mode) from the
-            # active flow prefix. Lets DD queries slice the shared studio.llm.*
+            # active flow prefix. Lets DD queries slice the shared harness.llm.*
             # metrics by category and variant without each entrypoint adding
             # tags by hand. Empty list when the decorator runs outside a flow
             # context (e.g. grading-with-unrefactored-decorator, unit tests) —
@@ -337,7 +337,7 @@ def with_retry(
                         final_attempt_seconds = time.perf_counter() - attempt_start
                         final_status = "success"
                         distribution(
-                            "studio.llm.attempt_seconds",
+                            "harness.llm.attempt_seconds",
                             final_attempt_seconds,
                             tags=[
                                 f"func:{func.__name__}",
@@ -363,7 +363,7 @@ def with_retry(
                             or (retry_on is not None and not isinstance(e, retry_on))
                         )
                         distribution(
-                            "studio.llm.attempt_seconds",
+                            "harness.llm.attempt_seconds",
                             attempt_duration,
                             tags=[
                                 f"func:{func.__name__}",
@@ -449,36 +449,36 @@ def with_retry(
                         summary_tags.append(f"exc:{final_error_class}")
                     summary_tags.extend(flow_axis_tags)
                     distribution(
-                        "studio.llm.total_seconds",
+                        "harness.llm.total_seconds",
                         total_wall_seconds,
                         tags=summary_tags,
                     )
                     distribution(
-                        "studio.llm.attempts",
+                        "harness.llm.attempts",
                         float(attempts_used),
                         tags=summary_tags,
                     )
                     if total_backoff_seconds > 0:
                         distribution(
-                            "studio.llm.backoff_seconds",
+                            "harness.llm.backoff_seconds",
                             total_backoff_seconds,
                             tags=summary_tags,
                         )
                     if failed_attempt_seconds > 0:
                         distribution(
-                            "studio.llm.failed_attempt_seconds",
+                            "harness.llm.failed_attempt_seconds",
                             failed_attempt_seconds,
                             tags=summary_tags,
                         )
                     if attempts_used > 1:
                         increment(
-                            "studio.llm.retries",
+                            "harness.llm.retries",
                             value=attempts_used - 1,
                             tags=summary_tags,
                         )
                     if final_status != "success":
                         increment(
-                            "studio.llm.errors",
+                            "harness.llm.errors",
                             tags=summary_tags,
                         )
 

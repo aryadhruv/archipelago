@@ -1,4 +1,4 @@
-"""Tests for the X-Studio-Signature request-signing middleware.
+"""Tests for the X-Harness-Signature request-signing middleware.
 
 Spins up the environment container with API_SIGNING_PUBLIC_KEY set and verifies
 that unsigned or tampered requests are rejected while correctly signed requests
@@ -54,9 +54,9 @@ def _sign(
     payload = f"{method.upper()}\n{path}\n{timestamp}\n{nonce}\n{body_hash}".encode()
     sig = key.sign(payload)
     return {
-        "X-Studio-Timestamp": timestamp,
-        "X-Studio-Nonce": nonce,
-        "X-Studio-Signature": base64.b64encode(sig).decode(),
+        "X-Harness-Timestamp": timestamp,
+        "X-Harness-Nonce": nonce,
+        "X-Harness-Signature": base64.b64encode(sig).decode(),
     }
 
 
@@ -247,9 +247,9 @@ class TestSignatureEnforcement:
         sig = base64.b64encode(key.sign(payload)).decode()
 
         headers = {
-            "X-Studio-Timestamp": old_ts,
-            "X-Studio-Nonce": nonce,
-            "X-Studio-Signature": sig,
+            "X-Harness-Timestamp": old_ts,
+            "X-Harness-Nonce": nonce,
+            "X-Harness-Signature": sig,
         }
         async with httpx.AsyncClient() as client:
             response = await client.post(

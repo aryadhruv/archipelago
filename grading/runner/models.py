@@ -84,15 +84,15 @@ class GradingRunTrajectoryMetadata(BaseModel):
     # outbound external-platform API calls are attributed to the acting
     # user (per-user rate-limit buckets). None (system runs / older server)
     # keeps today's unattributed behavior.
-    studio_actor_email: str | None = None
+    actor_email: str | None = None
 
-    # Acting user's id — companion to studio_actor_email; CAS spend
+    # Acting user's id — companion to actor_email; CAS spend
     # attribution needs the id, not just the email.
-    studio_actor_user_id: str | None = None
+    actor_user_id: str | None = None
 
-    # Acting user's IP — companion to studio_actor_email; threaded to the runtime
+    # Acting user's IP — companion to actor_email; threaded to the runtime
     # so its outbound calls can be attributed to the real user.
-    studio_actor_ip: str | None = None
+    actor_ip: str | None = None
     # S3 download backend selected server-side (GRADING_S3_TRANSFER_BACKEND
     # PostHog flag): "boto3" (default) or "s5cmd". The grading entrypoints set
     # the s3_backend_ctx ContextVar from this so the snapshot-download seam

@@ -64,7 +64,7 @@ def test_cas_ledger_config_passes_through():
     """Without it the grading engine's CAS client is disabled and inline judge spend never lands."""
     raw = (
         '{"CAS_ENDPOINT": "https://cas.example.com", "CAS_PRODUCER_TOKEN": "t",'
-        ' "CAS_TENANT": "studio", "CAS_SOURCE": "direct_litellm",'
+        ' "CAS_TENANT": "harness", "CAS_SOURCE": "direct_litellm",'
         ' "CAS_TAG_SCHEMA_VERSION": "6", "CAS_KEY_HMAC_SALT": "s"}'
     )
     assert set(_filter_grading_credentials(raw)) == {

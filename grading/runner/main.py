@@ -92,7 +92,7 @@ from .utils.verifier_display import build_display_positions
 
 # from .save.main import save
 
-GRADING_PREFIX = "studio.grading"
+GRADING_PREFIX = "harness.grading"
 
 
 settings = get_settings()
@@ -220,7 +220,7 @@ async def evaluate_verifier(
         # the verifier ran cleanly. Both are useful — `passed` for criterion
         # outcome, `status` for verifier-impl health.
         increment(
-            "studio.grading.verifier_results",
+            "harness.grading.verifier_results",
             tags=verifier_tags
             + [
                 f"passed:{result.score > 0}",
@@ -322,7 +322,7 @@ async def settle_level(
     prime = _should_prime_prefix_cache(len(tasks))
     if prime:
         increment(
-            "studio.grading.prefix_cache_primed",
+            "harness.grading.prefix_cache_primed",
             tags=[f"fanout_bucket:{_fanout_bucket(len(tasks))}"],
         )
     with prefix_cache_priming(enabled=prime):
@@ -517,7 +517,7 @@ async def main(
                     f"grading all {len(scope_candidates)} instead | "
                     f"verifier_ids={scope_ids}"
                 )
-                increment("studio.grading.repair_scope_fallback", tags=base_tags)
+                increment("harness.grading.repair_scope_fallback", tags=base_tags)
                 runnable_verifiers, scope_skipped = scope_candidates, {}
             if scope_skipped:
                 # Raises if any out-of-scope verifier is left uncarried, before any
@@ -572,7 +572,7 @@ async def main(
                 runnable_verifiers, satisfied_dependency_ids=set(verifier_results)
             )
             distribution(
-                "studio.grading.dependency_levels",
+                "harness.grading.dependency_levels",
                 float(len(levels)),
                 tags=base_tags,
             )

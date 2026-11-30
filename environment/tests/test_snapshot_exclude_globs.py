@@ -23,8 +23,8 @@ from runner.data.snapshot.utils import iter_paths
 @pytest.fixture
 def apps_tree(tmp_path: Path) -> Path:
     (tmp_path / "svc").mkdir()
-    (tmp_path / "svc" / "studio.db").write_bytes(b"main")
-    (tmp_path / "svc" / "studio.fts.db").write_bytes(b"fts")
+    (tmp_path / "svc" / "app.db").write_bytes(b"main")
+    (tmp_path / "svc" / "app.fts.db").write_bytes(b"fts")
     (tmp_path / "top.fts.db").write_bytes(b"fts-top")
     (tmp_path / "notes.txt").write_bytes(b"notes")
     return tmp_path
@@ -38,8 +38,8 @@ def _arcnames(root: Path, exclude_globs: list[str] | None) -> set[str]:
 
 def test_iter_paths_no_globs_yields_everything(apps_tree: Path) -> None:
     assert _arcnames(apps_tree, None) == {
-        ".apps_data/svc/studio.db",
-        ".apps_data/svc/studio.fts.db",
+        ".apps_data/svc/app.db",
+        ".apps_data/svc/app.fts.db",
         ".apps_data/top.fts.db",
         ".apps_data/notes.txt",
     }
@@ -48,7 +48,7 @@ def test_iter_paths_no_globs_yields_everything(apps_tree: Path) -> None:
 
 def test_iter_paths_excludes_sidecars_at_any_depth(apps_tree: Path) -> None:
     assert _arcnames(apps_tree, [".apps_data/*.fts.db"]) == {
-        ".apps_data/svc/studio.db",
+        ".apps_data/svc/app.db",
         ".apps_data/notes.txt",
     }
 
@@ -60,16 +60,16 @@ def test_trajectory_pattern_excludes_sqlite_journal_companions(
     # those without the DB would restore an orphaned WAL. The trajectory
     # pattern pair covers the DB and its journal companions.
     (tmp_path / "svc").mkdir()
-    (tmp_path / "svc" / "studio.db").write_bytes(b"main")
+    (tmp_path / "svc" / "app.db").write_bytes(b"main")
     for name in (
-        "studio.fts.db",
-        "studio.fts.db-wal",
-        "studio.fts.db-shm",
-        "studio.fts.db-journal",
+        "app.fts.db",
+        "app.fts.db-wal",
+        "app.fts.db-shm",
+        "app.fts.db-journal",
     ):
         (tmp_path / "svc" / name).write_bytes(b"x")
     assert _arcnames(tmp_path, [".apps_data/*.fts.db", ".apps_data/*.fts.db-*"]) == {
-        ".apps_data/svc/studio.db",
+        ".apps_data/svc/app.db",
     }
 
 
@@ -80,7 +80,7 @@ def test_iter_paths_glob_is_scoped_to_arc_prefix(apps_tree: Path) -> None:
 
 def test_iter_paths_multiple_globs(apps_tree: Path) -> None:
     assert _arcnames(apps_tree, ["*.txt", "*.fts.db"]) == {
-        ".apps_data/svc/studio.db",
+        ".apps_data/svc/app.db",
     }
 
 

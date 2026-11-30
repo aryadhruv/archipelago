@@ -3,9 +3,9 @@
 When API_SIGNING_PRIVATE_KEY is set in settings, outgoing calls to the
 environment runner are augmented with three authentication headers:
 
-    X-Studio-Timestamp  Unix epoch seconds (integer string)
-    X-Studio-Nonce      Random 32-hex-char string
-    X-Studio-Signature  base64-encoded Ed25519 signature over the payload
+    X-Harness-Timestamp  Unix epoch seconds (integer string)
+    X-Harness-Nonce      Random 32-hex-char string
+    X-Harness-Signature  base64-encoded Ed25519 signature over the payload
 
 Signed payload (UTF-8 bytes):
     "{METHOD}\\n{path}\\n{timestamp}\\n{nonce}\\n{sha256_hex}"
@@ -91,7 +91,7 @@ def validate_signing_keypair(
 
 
 def sign_env_runner_request(method: str, url: str, body: bytes = b"") -> dict[str, str]:
-    """Build X-Studio-* signing headers for an outgoing env-runner HTTP call.
+    """Build X-Harness-* signing headers for an outgoing env-runner HTTP call.
 
     Args:
         method: HTTP method (e.g. ``"POST"``).
@@ -102,8 +102,8 @@ def sign_env_runner_request(method: str, url: str, body: bytes = b"") -> dict[st
               requests with no body.
 
     Returns:
-        Dict with ``X-Studio-Timestamp``, ``X-Studio-Nonce``, and
-        ``X-Studio-Signature`` ready to be merged into the request headers,
+        Dict with ``X-Harness-Timestamp``, ``X-Harness-Nonce``, and
+        ``X-Harness-Signature`` ready to be merged into the request headers,
         or an empty dict when ``API_SIGNING_PRIVATE_KEY`` is not configured.
     """
     key = _get_private_key()
@@ -123,9 +123,9 @@ def sign_env_runner_request(method: str, url: str, body: bytes = b"") -> dict[st
     try:
         sig = key.sign(payload)
         return {
-            "X-Studio-Timestamp": timestamp,
-            "X-Studio-Nonce": nonce,
-            "X-Studio-Signature": base64.b64encode(sig).decode(),
+            "X-Harness-Timestamp": timestamp,
+            "X-Harness-Nonce": nonce,
+            "X-Harness-Signature": base64.b64encode(sig).decode(),
         }
     except Exception as exc:
         logger.warning("Failed to sign env runner request: {}", exc)

@@ -293,7 +293,7 @@ def scope_result_to_databases(
     }
     unmatched = [n for n in names if not any(_db_path_matches(p, n) for p in databases)]
     # A bare filename can legitimately match several connectors' databases
-    # (every Foundry app defaults to studio.db) — keep them all, but tell the
+    # (every Foundry app defaults to app.db) — keep them all, but tell the
     # judge/author the name was ambiguous so it gets connector-qualified.
     ambiguous = {}
     for n in names:

@@ -64,7 +64,7 @@ except Exception as e:
     _counts_api = None
     _dists_api = None
 
-BASE_TAGS = [f"env:{settings.ENV.value}", "service:rl-studio-environment-runner"]
+BASE_TAGS = [f"env:{settings.ENV.value}", "service:eval-harness-environment-runner"]
 
 # Strong refs for in-flight emits so they aren't GC'd mid-flight.
 _inflight: set[asyncio.Task[None]] = set()

@@ -80,12 +80,12 @@ ACTOR_BOUNDARY_BEFORE = r"(?<![A-Za-z0-9._%+-])"
 ACTOR_BOUNDARY_AFTER = r"(?![A-Za-z0-9-]|\.[A-Za-z0-9])"
 
 #: The address Studio pins per task; every app in the sandbox reads this name.
-ACTOR_EMAIL_VAR = "EXPERT_MODAL_ACTOR_EMAIL"
+ACTOR_EMAIL_VAR = "ACTOR_EMAIL"
 
 #: How the sandbox is HANDED that address, globally and per service. Mirrors
-#: ``STUDIO_ENV_CARRIER_PREFIX`` / ``service_carrier_name`` in the server's
-#: ``packages/islands/shared/studio_env.py``.
-_CARRIER_PREFIX = "STUDIO_ENV__"
+#: ``PLATFORM_ENV_CARRIER_PREFIX`` / ``service_carrier_name`` in the server's
+#: ``packages/islands/shared/platform_env.py``.
+_CARRIER_PREFIX = "PLATFORM_ENV__"
 _CARRIER_SERVICE_SEP = "__"
 
 #: Keep an operator-facing reason short enough to sit on a result payload.
@@ -100,18 +100,18 @@ def fold_service_name(service_name: str) -> str:
     return _NON_IDENT.sub("_", service_name.lower()).strip("_")
 
 
-def actor_email_for_app(app_name: str, studio_env: Mapping[str, str]) -> str:
+def actor_email_for_app(app_name: str, platform_env: Mapping[str, str]) -> str:
     """The address THIS app was handed: its own carrier, else the global one.
 
-    Same precedence as the sandbox's ``studio_env`` shell function, so a persona
+    Same precedence as the sandbox's ``platform_env`` shell function, so a persona
     that overrides one app is judged against the address that app actually got.
     """
     folded = fold_service_name(app_name)
-    per_app = studio_env.get(
+    per_app = platform_env.get(
         f"{_CARRIER_PREFIX}{folded.upper()}{_CARRIER_SERVICE_SEP}{ACTOR_EMAIL_VAR}", ""
     )
     return (
-        per_app or studio_env.get(f"{_CARRIER_PREFIX}{ACTOR_EMAIL_VAR}", "")
+        per_app or platform_env.get(f"{_CARRIER_PREFIX}{ACTOR_EMAIL_VAR}", "")
     ).strip()
 
 
@@ -207,7 +207,7 @@ def apps_that_rejected_the_actor(
     *,
     messages: Iterable[Any],
     app_names: Iterable[str],
-    studio_env: Mapping[str, str],
+    platform_env: Mapping[str, str],
 ) -> list[dict[str, str]]:
     """Apps every one of whose served tool calls refused the run's pinned actor.
 
@@ -240,7 +240,7 @@ def apps_that_rejected_the_actor(
         if app is None:
             continue
         served[app] = served.get(app, 0) + 1
-        actor_email = actor_email_for_app(app, studio_env)
+        actor_email = actor_email_for_app(app, platform_env)
         if not actor_email:
             continue
         if actor_email not in patterns:

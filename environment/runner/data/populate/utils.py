@@ -47,13 +47,13 @@ def _emit_populate_download_metrics(
         f"backend:{backend}",
         f"snapshot_size_bucket:{snapshot_size_bucket(total_bytes)}",
     ]
-    distribution("studio.trajectory.populate_download_seconds", elapsed, tags=tags)
+    distribution("harness.trajectory.populate_download_seconds", elapsed, tags=tags)
     distribution(
-        "studio.trajectory.populate_download_files", float(file_count), tags=tags
+        "harness.trajectory.populate_download_files", float(file_count), tags=tags
     )
     if total_bytes > 0:
         distribution(
-            "studio.trajectory.populate_download_bytes", float(total_bytes), tags=tags
+            "harness.trajectory.populate_download_bytes", float(total_bytes), tags=tags
         )
 
 

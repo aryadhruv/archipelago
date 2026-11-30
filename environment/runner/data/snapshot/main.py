@@ -938,7 +938,7 @@ def _keep_local_baseline(archive_path: str, max_bytes: int) -> KeptBaseline | No
     # is the silent outcome the caller reads as "the world is not in the
     # rollout".
     distribution(
-        "studio.trajectory.local_baseline_bytes",
+        "harness.trajectory.local_baseline_bytes",
         size,
         tags=[f"kept:{str(size <= max_bytes).lower()}"],
     )
@@ -1224,13 +1224,13 @@ async def handle_snapshot_s3_files(
             # bucket; never raises (fire-and-forget).
             wbucket = f"snapshot_size_bucket:{snapshot_size_bucket(total_bytes)}"
             distribution(
-                "studio.trajectory.snapshot.total_bytes", total_bytes, tags=[wbucket]
+                "harness.trajectory.snapshot.total_bytes", total_bytes, tags=[wbucket]
             )
             distribution(
-                "studio.trajectory.snapshot.file_count", files_uploaded, tags=[wbucket]
+                "harness.trajectory.snapshot.file_count", files_uploaded, tags=[wbucket]
             )
             distribution(
-                "studio.trajectory.snapshot.peak_memory_bytes",
+                "harness.trajectory.snapshot.peak_memory_bytes",
                 peak_memory_bytes(),
                 tags=[wbucket],
             )

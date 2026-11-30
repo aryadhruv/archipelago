@@ -243,7 +243,7 @@ class Coordinator:
             return
         drained = 0
         budget = _finish_actions_budget_seconds(config)
-        with record_latency("studio.vca.drain.duration_seconds"):
+        with record_latency("harness.vca.drain.duration_seconds"):
             for checkpoint in config.checkpoints:
                 if checkpoint.type == "periodic":
                     await self._check_for_event_occurrences(checkpoint, config.events)
@@ -254,7 +254,7 @@ class Coordinator:
                 if remaining <= 0:
                     stuck = {t for t in self._action_tasks if not t.done()}
                     increment(
-                        "studio.vca.drain.abandoned",
+                        "harness.vca.drain.abandoned",
                         tags=["reason:budget_exceeded"],
                         value=len(stuck),
                     )
@@ -275,7 +275,7 @@ class Coordinator:
                     )
                     if still_running:
                         increment(
-                            "studio.vca.drain.abandoned",
+                            "harness.vca.drain.abandoned",
                             tags=["reason:cancel_ignored"],
                             value=len(still_running),
                         )
@@ -295,7 +295,7 @@ class Coordinator:
                             f"Environment Coordinator action task {task.get_name()} "
                             f"raised: {exc!r}"
                         )
-        distribution("studio.vca.drain.tasks", float(drained))
+        distribution("harness.vca.drain.tasks", float(drained))
         # Last thing before the snapshot: nothing emitted above survives the
         # teardown that follows unless it has already been submitted.
         await flush_metrics(METRICS_FLUSH_SECONDS)
@@ -445,7 +445,7 @@ class Coordinator:
                     occurrence.status = "failed"
                     self.store.event_occurrences.write(occurrence)
                     increment(
-                        "studio.vca.event.completed",
+                        "harness.vca.event.completed",
                         tags=[
                             "status:failed",
                             f"trigger_type:{occurrence.trigger.type}",
@@ -467,7 +467,7 @@ class Coordinator:
                 self._requeued_events.add(occurrence.event.event_id)
                 if first_requeue:
                     increment(
-                        "studio.vca.event.completed",
+                        "harness.vca.event.completed",
                         tags=[
                             "status:requeued",
                             f"trigger_type:{occurrence.trigger.type}",
@@ -485,7 +485,7 @@ class Coordinator:
             occurrence.status = "failed"
             self.store.event_occurrences.write(occurrence)
             increment(
-                "studio.vca.event.completed",
+                "harness.vca.event.completed",
                 tags=["status:failed", f"trigger_type:{occurrence.trigger.type}"],
             )
             logger.bind(vca_event_status="failed").error(
@@ -496,7 +496,7 @@ class Coordinator:
         occurrence.status = "completed"
         self.store.event_occurrences.write(occurrence)
         increment(
-            "studio.vca.event.completed",
+            "harness.vca.event.completed",
             tags=["status:completed", f"trigger_type:{occurrence.trigger.type}"],
         )
         logger.bind(vca_event_status="completed").info(
@@ -516,8 +516,8 @@ class Coordinator:
             )
             try:
                 with record_latency_and_outcome(
-                    "studio.vca.action.duration_seconds",
-                    "studio.vca.action.completed",
+                    "harness.vca.action.duration_seconds",
+                    "harness.vca.action.completed",
                     [f"action_type:{action.type}"],
                 ) as t:
                     if isinstance(action, CallMCPToolAction):
@@ -689,7 +689,7 @@ class Coordinator:
         ):
             if not lock_acquired:
                 increment(
-                    "studio.vca.persona.run",
+                    "harness.vca.persona.run",
                     tags=[*_persona_base_tags(vca), "status:skipped"],
                 )
                 logger.bind(vca_run_status="skipped").info(
@@ -767,8 +767,8 @@ class Coordinator:
             else:
                 command = ["runuser", "-u", run_as_user, "--", *command]
         with record_latency_and_outcome(
-            "studio.vca.persona.duration_seconds",
-            "studio.vca.persona.run",
+            "harness.vca.persona.duration_seconds",
+            "harness.vca.persona.run",
             _persona_base_tags(vca),
         ) as t:
             stdout_path, stderr_path = self.store.agent_configs.run_stdio_paths(

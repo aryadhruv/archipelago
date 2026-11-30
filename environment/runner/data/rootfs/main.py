@@ -49,7 +49,7 @@ settings = get_settings()
 # build) so the path can't be pre-created or swapped for a symlink, and /run
 # is excluded from the layer anyway. Also excluded by basename as
 # belt-and-braces (see _build_tar_argv).
-BASELINE_MARKER_PATH = "/run/rlstudio/.rootfs_capture_baseline"
+BASELINE_MARKER_PATH = "/run/eval-harness/.rootfs_capture_baseline"
 
 CAPTURE_ROOT = "/"
 
@@ -239,8 +239,8 @@ async def handle_rootfs_capture(
         raise
 
     duration_s = time.monotonic() - start
-    distribution("studio.trajectory.rootfs_layer.total_bytes", size_bytes)
-    distribution("studio.trajectory.rootfs_layer.duration_seconds", duration_s)
+    distribution("harness.trajectory.rootfs_layer.total_bytes", size_bytes)
+    distribution("harness.trajectory.rootfs_layer.duration_seconds", duration_s)
     logger.info(
         f"Rootfs layer capture {snapshot_id} completed: {size_bytes} bytes in {duration_s:.1f}s -> {s3_uri}"
     )

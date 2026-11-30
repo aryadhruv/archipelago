@@ -1,6 +1,6 @@
 """Criterion Output Verifier
 
-combines apex v1 rubric structure with output_llm grading
+combines criterion rubric structure with output_llm grading
 
 Field mappings from the criterion schema to output_llm:
 - description -> criteria

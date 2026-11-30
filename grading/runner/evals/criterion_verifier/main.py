@@ -1,4 +1,4 @@
-"""Apex V1 Verifier - evaluates model response against a specific criterion using LLM"""
+"""Criterion Verifier - evaluates model response against a specific criterion using LLM"""
 
 import json
 import re
@@ -201,7 +201,7 @@ async def _call_llm_with_retry(
 
     for attempt in range(MAX_JSON_RETRIES):
         logger.info(
-            f"[APEX_V1] task={task_id} | attempt={attempt + 1}/{MAX_JSON_RETRIES}"
+            f"[CRITERION] task={task_id} | attempt={attempt + 1}/{MAX_JSON_RETRIES}"
         )
 
         response = await call_llm(
@@ -215,7 +215,7 @@ async def _call_llm_with_retry(
         if not choices or not isinstance(choices[0], Choices):
             last_error = ValueError("LLM returned empty response")
             logger.warning(
-                f"[APEX_V1] task={task_id} | empty response on attempt {attempt + 1}"
+                f"[CRITERION] task={task_id} | empty response on attempt {attempt + 1}"
             )
             continue
 
@@ -223,11 +223,11 @@ async def _call_llm_with_retry(
         if not raw_content:
             last_error = ValueError("LLM returned empty content")
             logger.warning(
-                f"[APEX_V1] task={task_id} | empty content on attempt {attempt + 1}"
+                f"[CRITERION] task={task_id} | empty content on attempt {attempt + 1}"
             )
             continue
 
-        logger.debug(f"[APEX_V1] task={task_id} | raw response:\n{raw_content}")
+        logger.debug(f"[CRITERION] task={task_id} | raw response:\n{raw_content}")
 
         # Try to extract and validate JSON
         try:
@@ -237,14 +237,14 @@ async def _call_llm_with_retry(
                     f"Could not extract JSON from response: {raw_content[:200]}"
                 )
                 logger.warning(
-                    f"[APEX_V1] task={task_id} | "
+                    f"[CRITERION] task={task_id} | "
                     f"JSON extraction failed on attempt {attempt + 1}"
                 )
                 continue
 
             validated = _validate_response(parsed_json)
             logger.info(
-                f"[APEX_V1] task={task_id} | "
+                f"[CRITERION] task={task_id} | "
                 f"successfully parsed on attempt {attempt + 1}"
             )
             return validated
@@ -252,7 +252,7 @@ async def _call_llm_with_retry(
         except ValidationError as e:
             last_error = e
             logger.warning(
-                f"[APEX_V1] task={task_id} | "
+                f"[CRITERION] task={task_id} | "
                 f"validation failed on attempt {attempt + 1}: {e}"
             )
             continue
@@ -260,7 +260,7 @@ async def _call_llm_with_retry(
         except json.JSONDecodeError as e:
             last_error = e
             logger.warning(
-                f"[APEX_V1] task={task_id} | "
+                f"[CRITERION] task={task_id} | "
                 f"JSON decode failed on attempt {attempt + 1}: {e}"
             )
             continue
@@ -272,9 +272,9 @@ async def _call_llm_with_retry(
     )
 
 
-async def apex_v1_verifier_eval(input: EvalImplInput) -> VerifierResult:
+async def criterion_verifier_eval(input: EvalImplInput) -> VerifierResult:
     """
-    Apex V1 Verifier - Evaluate model response against a specific criterion using LLM judge.
+    Criterion Verifier - Evaluate model response against a specific criterion using LLM judge.
 
     This verifier supports rich metadata fields:
     - description: The criterion description to evaluate against
@@ -298,7 +298,7 @@ async def apex_v1_verifier_eval(input: EvalImplInput) -> VerifierResult:
         raise ValueError("Missing required field: description")
 
     logger.info(
-        f"[APEX_V1] task={task_id} | evaluating: {criterion_description[:100]}..."
+        f"[CRITERION] task={task_id} | evaluating: {criterion_description[:100]}..."
     )
 
     try:
@@ -309,7 +309,7 @@ async def apex_v1_verifier_eval(input: EvalImplInput) -> VerifierResult:
         solution = input.helper_results.get(HelperIds.FINAL_ANSWER)
         if not solution:
             logger.warning(
-                f"[APEX_V1] task={task_id} | no solution found, failing criterion"
+                f"[CRITERION] task={task_id} | no solution found, failing criterion"
             )
             return VerifierResult(
                 verifier_id=input.verifier.verifier_id,
@@ -338,7 +338,7 @@ async def apex_v1_verifier_eval(input: EvalImplInput) -> VerifierResult:
         )
 
         logger.debug(
-            f"[APEX_V1] task={task_id} | prompt:\n"
+            f"[CRITERION] task={task_id} | prompt:\n"
             f"SYSTEM:\n{CRITERION_JUDGE_SYSTEM_PROMPT}\n\n"
             f"USER:\n{user_prompt}"
         )
@@ -356,7 +356,7 @@ async def apex_v1_verifier_eval(input: EvalImplInput) -> VerifierResult:
         score = 1.0 if passed else 0.0
 
         logger.info(
-            f"[APEX_V1] task={task_id} | "
+            f"[CRITERION] task={task_id} | "
             f"result: {'PASS' if passed else 'FAIL'} | "
             f"criterion: {criterion_description[:50]}..."
         )
@@ -372,6 +372,6 @@ async def apex_v1_verifier_eval(input: EvalImplInput) -> VerifierResult:
         )
 
     except Exception as e:
-        error_msg = f"Apex V1 verifier evaluation failed: {str(e)}"
-        logger.error(f"[APEX_V1] task={task_id} | error: {error_msg}")
+        error_msg = f"Criterion verifier evaluation failed: {str(e)}"
+        logger.error(f"[CRITERION] task={task_id} | error: {error_msg}")
         raise ValueError(error_msg) from e
