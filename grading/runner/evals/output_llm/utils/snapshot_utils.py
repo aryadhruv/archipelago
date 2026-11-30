@@ -102,7 +102,7 @@ def read_artifact_from_snapshot_zip(
     if data is not None:
         return data
 
-    # Legacy format: bare relative path stored from the pre-PR picker;
+    # Legacy format: bare relative path stored by the older picker;
     # files were always under filesystem/ then. Re-attempt with the
     # default base_dir so existing persisted selections keep resolving.
     if not normalized.startswith("filesystem/"):

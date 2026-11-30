@@ -78,7 +78,7 @@ def _mounted_prefix() -> str | None:
     """The staged tree beside this source, when there is one.
 
     None in a container of our own, even though the directory is there. The
-    image stages its tools at ``modal_labs.STAGED_TOOLS_IMAGE_ROOT`` (``/``
+    image stages its tools at the deploy entrypoint's ``STAGED_TOOLS_IMAGE_ROOT`` (``/``
     plus ``grading_tools``), so a STANDALONE boot -- mount root ``/`` -- would
     otherwise find that tree and resolve tools from the staged copies where the
     lane falls through to PATH.
@@ -117,7 +117,7 @@ _MOUNTED_BIN_DIRS = (
 )
 
 
-# Written into the mountable image only (modal_labs.MOUNTED_MARKER). Its
+# Written into the mountable image only (the deploy entrypoint's MOUNTED_MARKER). Its
 # presence is the difference between the two worlds this code runs in.
 _MOUNTED_MARKER = "mounted_grading_image"
 
@@ -126,9 +126,9 @@ def _owns_its_filesystem() -> bool:
     """This container is not sharing a filesystem with a world.
 
     True only for the STANDALONE layout: the mountable image copies the grading
-    source to its own root (``modal_labs.GRADING_IMAGE_ROOT``), so booted
+    source to its own root (the deploy entrypoint's ``GRADING_IMAGE_ROOT``), so booted
     directly this file is ``/runner/utils/tool_paths.py`` and the root below is
-    ``/``. A mount lands at ``modal_helpers._GRADING_MOUNT``, never ``/``, and
+    ``/``. A mount lands at the deploy entrypoint's ``_GRADING_MOUNT``, never ``/``, and
     the lane's image attaches its source without copying, so neither is ever
     at the root. Pinned by ``test_mountable_image_layout``.
 
@@ -150,9 +150,9 @@ def running_from_a_mount() -> bool:
     filesystem it fully owns as a world's.
 
     A root of ``/`` is that container. The mountable image copies the grading
-    source to its own root (``modal_labs.GRADING_IMAGE_ROOT``), so booted
+    source to its own root (the deploy entrypoint's ``GRADING_IMAGE_ROOT``), so booted
     directly this file is ``/runner/utils/tool_paths.py``; a mount lands at
-    ``modal_helpers._GRADING_MOUNT``, never ``/``, since mounting at the root
+    the deploy entrypoint's ``_GRADING_MOUNT``, never ``/``, since mounting at the root
     would bury the environment runner serving the grade. Pinned by
     ``test_mountable_image_layout``.
 

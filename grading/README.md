@@ -96,7 +96,7 @@ verdict still has to put a number on the row, and `0.0` is the only one
 available. Nothing else distinguishes that from a criterion the agent
 failed, so a missing helper result, an unparseable artifact or a judge
 exception all get scored as model failures. Those numbers reach leaderboards,
-customer reports and RL rewards, where they are indistinguishable from real
+reports and RL rewards, where they are indistinguishable from real
 ones.
 
 The convention has one invariant:

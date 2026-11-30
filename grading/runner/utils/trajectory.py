@@ -237,17 +237,15 @@ def apply_tool_remap(
     (unprefixed) name carries no such scope, so it is only matched when
     exactly one app ships aliases — with two or more, a bare name equal to a
     DIFFERENT app's alias would otherwise get rewritten to that other app's
-    canonical name (Devin: "Grading remaps a bare tool name to the wrong
-    app's canonical name").
+    canonical name.
     """
     if not remaps:
         return tool_calls
     # Longest app name first: when one app's name prefixes another's ("mail" vs
     # "mail_client"), dict order could otherwise let "mail" strip
     # "mail_client_send" down to "client_send" and remap it out of the WRONG
-    # app's map, handing verifiers a canonical name from a different service
-    # (Bugbot: "Remap app-prefix collision"). Mirrors the longest-first
-    # tie-break in tool_counts_by_server.
+    # app's map, handing verifiers a canonical name from a different service.
+    # Mirrors the longest-first tie-break in tool_counts_by_server.
     apps = sorted(remaps.items(), key=lambda kv: len(kv[0]), reverse=True)
     for tc in tool_calls:
         name = tc.get("tool_name") or ""

@@ -1,6 +1,6 @@
-"""ACE Criterion Score scoring method with hurdle logic.
+"""Grounded recommendation score scoring method with hurdle logic.
 
-Scoring logic per the ACE specification:
+Scoring logic:
 1. Check hurdles - if ANY hurdle criterion fails (score <= 0), final score = 0
 2. Non-grounded criteria: met = +1, not met = 0
 3. Grounded criteria:
@@ -57,7 +57,7 @@ async def grounded_recommendation_score_scoring(
     scoring_config_values: dict[str, Any],
 ) -> ScoringMethodResult:
     """
-    Calculate ACE score with hurdle logic.
+    Calculate grounded recommendation score with hurdle logic.
 
     Hurdle Logic:
     - If ALL hurdle criteria pass (score = 1), proceed with normal scoring
@@ -66,12 +66,12 @@ async def grounded_recommendation_score_scoring(
       hurdle_all_pass is None: nothing was required, so nothing passed
 
     Score Mapping:
-    - Verifier score >= 0.99 → ACE score = 1 (pass)
-    - Verifier score >= 0.0 and < 0.5 → ACE score = 0 (fail response text)
-    - Verifier score < 0.0 → ACE score = -1 (fail source verification / hallucination)
+    - Verifier score >= 0.99 → score = 1 (pass)
+    - Verifier score >= 0.0 and < 0.5 → score = 0 (fail response text)
+    - Verifier score < 0.0 → score = -1 (fail source verification / hallucination)
 
     Args:
-        verifier_results: Results from ACE criterion verifiers
+        verifier_results: Results from grounded recommendation verifiers
         verifiers: Verifier configs carrying the hurdle tag, see _resolve_hurdle_tag
         scoring_config_values: "score_mode" is "ratio" (default, hurdle-adjusted
             pass ratio) or "binary" (1.0 only when every hurdle passed);
@@ -81,7 +81,7 @@ async def grounded_recommendation_score_scoring(
         ScoringMethodResult with:
         - final_score: the pass ratio, 0 when a hurdle fails; in binary mode
           1.0 when every hurdle passed and 0.0 otherwise, ratio ignored
-        - total_score: Sum of all ACE criterion scores (before hurdle adjustment)
+        - total_score: Sum of all criterion scores (before hurdle adjustment)
         - Various counts and breakdown
     """
     hurdle_custom_field_id = scoring_config_values.get("hurdle_custom_field_id")

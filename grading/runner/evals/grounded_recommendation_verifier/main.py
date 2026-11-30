@@ -1,5 +1,5 @@
 """
-ACE Criterion Verifier
+Grounded recommendation verifier
 Evaluates criteria against:
 1. Stage 1: Response text (does the response claim to meet the criterion?)
 2. Stage 2: Grounded sources (is the claim verified in scraped content?)
@@ -350,13 +350,13 @@ async def verify_link_page(
     criterion_description: str,
     domain: str,
     shop_vs_product: str,
-    ace_firecrawl_api_key: str,
+    firecrawl_api_key: str,
     model: str,
     extra_args: dict[str, Any] | None,
     task_id: str,
 ) -> dict[str, Any]:
     """Scrape a URL then verify it against the link criterion."""
-    scraped = await _scrape_with_firecrawl(url, ace_firecrawl_api_key)
+    scraped = await _scrape_with_firecrawl(url, firecrawl_api_key)
     if not scraped.get("success"):
         return {
             "is_valid": False,
@@ -408,9 +408,9 @@ async def grade_link_criterion(
     logger.info(f"[GROUNDED] task={task_id} | Link criterion ({domain} / {shop_vs_product})")
 
     settings = get_settings()
-    ace_firecrawl_api_key = getattr(settings, "ACE_FIRECRAWL_API_KEY", None) or ""
-    if not ace_firecrawl_api_key:
-        reason = "Missing ACE_FIRECRAWL_API_KEY - cannot verify links"
+    firecrawl_api_key = getattr(settings, "FIRECRAWL_API_KEY", None) or ""
+    if not firecrawl_api_key:
+        reason = "Missing FIRECRAWL_API_KEY - cannot verify links"
         logger.error(f"[GROUNDED] task={task_id} | {reason}")
         return {
             "score": 0,
@@ -501,7 +501,7 @@ async def grade_link_criterion(
                 criterion_description=criterion.get("description", ""),
                 domain=domain,
                 shop_vs_product=shop_vs_product,
-                ace_firecrawl_api_key=ace_firecrawl_api_key,
+                firecrawl_api_key=firecrawl_api_key,
                 model=model,
                 extra_args=extra_args,
                 task_id=task_id,
@@ -842,7 +842,7 @@ async def check_non_grounded_criterion(
 
 async def grounded_recommendation_verifier_eval(input: EvalImplInput) -> VerifierResult:
     """
-    ACE Criterion Verifier - Two-stage verification for grounded recommendations.
+    Grounded recommendation verifier - two-stage verification for grounded recommendations.
 
     Input (verifier_values):
         - description: Criterion description to evaluate
@@ -1044,6 +1044,6 @@ async def grounded_recommendation_verifier_eval(input: EvalImplInput) -> Verifie
         )
 
     except Exception as e:
-        error_msg = f"ACE criterion verification failed: {e}"
+        error_msg = f"Grounded recommendation verification failed: {e}"
         logger.error(f"[GROUNDED] task={task_id} | error: {error_msg}")
         raise ValueError(error_msg) from e

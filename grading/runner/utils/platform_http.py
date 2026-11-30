@@ -30,7 +30,7 @@ def is_retryable_platform_http_failure(exc: BaseException) -> bool:
     return False
 
 
-# Back-compat alias used by modal_helpers tests.
+# Back-compat alias used by the deploy entrypoint's tests.
 _is_retryable_platform_error = is_retryable_platform_http_failure
 
 

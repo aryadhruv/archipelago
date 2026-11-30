@@ -73,7 +73,7 @@ def _tracked_change_part_names(
     followed; unreferenced ZIP entries are excluded; external targets are skipped.
 
     ``body_only`` restricts the scan to word/document.xml — used by a caller whose
-    downstream payload is body-only (the RedlineBench gate; see D22), so the gate
+    downstream payload is body-only (a redline validity gate), so the gate
     cannot pass on an edit that lives only in a header the judge never sees."""
     parts = [_DOCUMENT_XML_PATH] if _DOCUMENT_XML_PATH in zin.namelist() else []
     if body_only:
@@ -290,14 +290,13 @@ def extract_tracked_change_authors(
 
     ``body_paragraphs_only`` (meaningful only with ``body_only=True``) narrows the
     scope to the direct ``w:body/w:p`` children of ``word/document.xml``, matching
-    python-docx ``Document.paragraphs`` — which is what Crosby's in-container gate
-    walks (``redline_engine.document.DocumentView`` iterates ``doc.paragraphs`` and
-    its ``_enumerate_revisions`` searches each such paragraph's subtree). This
+    python-docx ``Document.paragraphs`` — which is what an in-container gate
+    walks. This
     EXCLUDES revisions inside table cells and block-level ``w:sdt`` containers, and,
-    like Crosby, counts only an element that carries a ``w:id``. The default
+    like that gate, counts only an element that carries a ``w:id``. The default
     (``False``) preserves the whole-part scan every other caller relies on.
 
-    Used by the RedlineBench validity gate to confirm a change is attributed to
+    Used by a redline validity gate to confirm a change is attributed to
     an expected author without spending a judge call. Deliberately returns the
     raw author strings (not prose like ``extract_tracked_changes_as_text``) so a
     gate can compare them directly.
@@ -318,7 +317,7 @@ def extract_tracked_change_authors(
         src.seek(0)
         with zipfile.ZipFile(src, "r") as zin:
             if body_paragraphs_only:
-                # Mirror redline_engine.document._enumerate_revisions: over the
+                # Mirror the in-container gate's revision walk: over the
                 # direct w:body/w:p children (upstream's doc.paragraphs), in
                 # document order and tag order, take only the FIRST supported
                 # element per integer w:id. Elements with no w:id or a non-integer
@@ -420,9 +419,9 @@ def extract_comment_authors(
     ``require_anchor`` (default ``True``) additionally requires each comment's id
     to be referenced from the document's reachable content, so a hand-added but
     un-anchored comment cannot let an otherwise UNCHANGED document satisfy a
-    redline author gate — the anti-gaming guard every non-RedlineBench caller
+    redline author gate — the anti-gaming guard every other caller
     keeps. When ``False``, every ``w:comment`` in the referenced part counts,
-    anchored or not, matching Crosby's in-container gate, which iterates
+    anchored or not, matching an in-container gate, which iterates
     ``doc.comments`` (python-docx ``Comments.__iter__`` over every comment in the
     part) and never filters on anchoring. The part is still resolved through the
     document relationship, so an unreferenced orphan ``comments.xml`` is excluded

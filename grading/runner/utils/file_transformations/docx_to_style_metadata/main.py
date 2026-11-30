@@ -496,7 +496,7 @@ def _extract_paragraph(p: Element, comments_by_id: dict[str, str]) -> dict[str, 
     # comment carries only a reference (no range), so it never reaches
     # `comment_refs` and would otherwise be anchored nowhere; a ranged comment's
     # end-reference lands here too, but the renderer treats as a point only an id
-    # with no range start anywhere in the document (D23).
+    # with no range start anywhere in the document.
     comment_ref_ids: list[str] = []
     for marker in p.iter(qn("w:commentReference")):
         cid = marker.get(qn("w:id"))
@@ -531,7 +531,7 @@ def _extract_paragraph(p: Element, comments_by_id: dict[str, str]) -> dict[str, 
         "segments": segments,
         "comment_ids": comment_refs,
         # Every `w:commentReference` in the paragraph; the renderer places a
-        # point comment (a ref with no range start anywhere) here (D23).
+        # point comment (a ref with no range start anywhere) here.
         "comment_ref_ids": comment_ref_ids,
     }
 
@@ -621,7 +621,7 @@ def _load_comments(
     the counterparty indistinguishable from one the graded model wrote.
 
     Parentage matters for the same reason authorship does, one step on: most
-    RedlineBench tasks are turns 2-4, whose rubrics are about *responding to* an
+    redline tasks are later turns, whose rubrics are about *responding to* an
     existing thread, and a flat list of bodies cannot say which comment answers
     which.
     """
@@ -676,7 +676,7 @@ def _enumerate_revisions(paragraphs_raw: list[Any]) -> list[dict[str, Any]]:
     """Every tracked change carrying an integer ``w:id``, once, in paragraph order.
 
     The input to upstream's ``## Tracked-change appendix`` — this mirrors
-    ``redline_engine._enumerate_revisions`` exactly: a revision with no ``w:id``
+    the in-container gate's revision walk exactly: a revision with no ``w:id``
     (or one that is not an integer) is skipped, an id is recorded once (at the
     first paragraph it appears in), within a paragraph the four element kinds
     are swept in the order ins, del, moveFrom, moveTo (not document order), text
@@ -835,7 +835,7 @@ def docx_to_style_metadata(
     paragraphs_out: list[dict[str, Any]] = []
     counts = {"insertions": 0, "deletions": 0, "move_from": 0, "move_to": 0}
     # `body.iter(w:p)` reaches every paragraph including a table cell's, which
-    # is what we want to render; upstream's `redline_engine.DocumentView`
+    # is what we want to render; the in-container gate
     # numbers only the body's DIRECT `w:p` children. Recording the direct-child
     # position separately lets a consumer cite upstream's coordinate system --
     # the one the redliner agent itself reads through -- without losing the

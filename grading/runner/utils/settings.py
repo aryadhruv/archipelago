@@ -279,8 +279,8 @@ class Settings(BaseSettings):
                 kwargs["extra_body"] = body
                 kwargs["timeout"] = call_timeout + DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S
 
-    # Scraping / web content (used by ACE link verification)
-    ACE_FIRECRAWL_API_KEY: str | None = None
+    # Scraping / web content (used by grounded recommendation link verification)
+    FIRECRAWL_API_KEY: str | None = None
 
     # claude_code judge attempt with no message for this long is stopped and retried; 0 disables.
     AGENTIC_VERIFIER_STALL_SECONDS: int = 600

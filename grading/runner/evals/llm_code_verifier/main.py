@@ -25,7 +25,7 @@ SECURITY MODEL (see also: ast_gate.py docstring)
   Layer 4 — Wall-clock timeout (load-bearing).
     ``asyncio.wait_for`` kills the subprocess if it runs past timeout_s.
 
-  Known gap (post-PR-1 work): the subprocess CAN still open network sockets
+  Known gap: the subprocess CAN still open network sockets
   because we don't apply a seccomp-bpf filter or unshare the network
   namespace. A determined attacker who bypasses the AST gate could reach
   cloud metadata endpoints. The grader image should run in a network

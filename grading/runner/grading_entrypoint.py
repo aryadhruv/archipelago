@@ -1,63 +1,7 @@
-"""Run one grade as a standalone PROCESS, for a Modal Sandbox to boot.
+"""Run one grade as a standalone process.
 
-`python -m runner.grading_entrypoint` takes `GRADING_RUN_ID` / `TRAJECTORY_ID`
-from the environment and grades, which is the shape a Sandbox can start and the
-shape `runner/k8s_worker.py` and the platform's Docker dispatch already use.
-
-`run_grading` here is a DELIBERATE COPY of the body in `modal_labs.py`
-----------------------------------------------------------------------
-Not an oversight, and not the end state. Two functions are now named
-`run_grading`, so be precise about which one is untouched: the one in
-`modal_labs.py` is byte-identical TO `origin/main` -- that file has a 0-line
-diff on this branch. The one in THIS file is the copy, and it is modified (see
-the divergences below). All 111 Modal Function lanes keep calling the
-`modal_labs.py` one, so nothing here can change a grade that dispatches as a
-Function.
-That surface is wide (101 verifiers, several reaching live external platforms)
-and largely untestable outside production, so it is not worth touching to save
-a duplicate. The sandbox path gets its canary from the `GRADING_SANDBOX_DISPATCH`
-flag instead, which rolls out one judge model at a time and falls back to the
-Function spawn.
-
-The copy costs the one bug this whole design exists to avoid: `k8s_worker.py`
-drifted from `run_grading` and silently lost ~15 context vars, taking
-LLM-Gateway priority routing, budget metering and spend attribution with it.
-`tests/test_grading_entrypoint_parity.py` makes that drift a CI failure rather
-than a silent divergence. **If you change one body, change both, and let that
-test tell you what you missed.**
-
-TODO: collapse the duplication -- **THIS FILE SURVIVES.** Delete the
-590-line body inside `modal_labs.py` and reduce its `run_grading` to a wrapper
-that delegates here (in-body import, never module scope). Do NOT delete this
-file: it is what a Sandbox boots, so removing it takes the sandbox path with it.
-The TRIGGER is `GRADING_SANDBOX_DISPATCH` reaching
-100% and holding for a few days -- at that point this body is already carrying
-all batch grading in prod, so pointing the remaining Function lanes at it is
-SAFER than leaving them on a body nothing else exercises. Doing it before then
-inverts that. `tests/test_grading_entrypoint_parity.py` goes in the same change,
-since one body cannot drift from itself.
-
-WHY THE BODY CANNOT SIMPLY BE IMPORTED FROM `modal_labs.py`
------------------------------------------------------------
-Importing that file builds an image definition and an App, and requires
-`modal` -- which a Sandbox has neither reason nor means to pay for. `modal
-deploy` also imports it LOCALLY on the deploy runner with only Modal tokens and
-no `.env`, which is why every grading import in it sits inside a function body
-behind `# import-check-ignore`.
-
-THIS MODULE MUST NOT IMPORT `modal`
------------------------------------
-`modal` is NOT a dependency of `grading`. CI injects it with
-`uv run --with modal`, and `pyproject.toml` excludes the three files that import
-it from type-checking for exactly that reason. A Function *container* is handed
-the Modal client by the platform whatever the image holds; a **Sandbox is not**,
-following from sandboxes being denied Modal credentials by design (confirmed by
-Modal, 2026-09-08). `modal_helpers` is already modal-free, so the only two
-couplings in this body were `current_function_call_id()` and two exception
-types, and both are arguments here. An `import modal` would break the sandbox
-at runtime and the type check at desk.
-
-Keep the in-body imports in-body, for the same reason they are in-body there.
+`python -m runner.grading_entrypoint` reads `GRADING_RUN_ID` / `TRAJECTORY_ID`
+from the environment, grades that trajectory and saves the result.
 """
 
 from __future__ import annotations
@@ -111,10 +55,8 @@ async def run_grading(
 
         NOT a save failure. Those are caught, counted on
         ``harness.grading.save_results_errors``, logged, and swallowed, so a run
-        whose grade succeeded but whose save failed still exits 0. That is the
-        lane's behaviour too, faithfully copied; the dead-container sweep is
-        what catches such a run, since it reaps any exited sandbox whose row is
-        still active. Fixing it means changing both bodies at once.
+        whose grade succeeded but whose save failed still exits 0; the
+        dead-container sweep catches such a run.
     """
     import asyncio  # import-check-ignore
     import time  # import-check-ignore
@@ -223,7 +165,7 @@ async def run_grading(
     # Flow-scoped SLI ctxvars consumed by `@with_retry` in
     # runner/utils/decorators.py. Setting `flow_prefix_ctx` explicitly to
     # "harness.grading" (also its default) makes the namespace contract
-    # self-documenting at the call site — mirror of agents/modal_labs.py.
+    # self-documenting at the call site.
     flow_started_at_token = flow_started_at_ctx.set(run_grading_start)
     flow_tags_token = flow_tags_ctx.set(_base_tags())
     flow_prefix_token = flow_prefix_ctx.set("harness.grading")
@@ -316,7 +258,7 @@ async def run_grading(
                 # Acting user's originating IP.
                 actor_ip_ctx.set(trajectory_metadata.actor_ip)
                 # Server-resolved S3 download backend (PostHog flag) for the
-                # snapshot-download seam in modal_helpers.
+                # snapshot-download seam in the deploy helpers.
                 s3_backend_ctx.set(trajectory_metadata.s3_transfer_backend)
                 # Backend-resolved gateway routing decision (per
                 # (judge_model, workload) PostHog rule). Worker cannot
@@ -389,12 +331,8 @@ async def run_grading(
                         tags=_base_tags(["kind:post_populate"]),
                     ) as p:
                         t0 = time.perf_counter()
-                        # Cast, exactly as `k8s_worker` does on this same
-                        # call: `snapshot_ids` is untyped JSON, so `.get` gives
-                        # `str` where `download_snapshot` wants the
-                        # `SnapshotPrefix` literal. Latent until now -- this body
-                        # lived in `modal_labs.py`, which `pyproject.toml`
-                        # excludes from type-checking.
+                        # `snapshot_ids` is untyped JSON; cast to the
+                        # `SnapshotPrefix` literal `download_snapshot` wants.
                         snapshot = await download_snapshot(
                             post_populate_id,
                             prefix=cast(
@@ -691,8 +629,8 @@ async def run_grading(
             except Exception as e:
                 logger.debug(f"Failed to emit grading summary metrics: {e}")
 
-            # Reset flow-scoped ctxvars set at run_grading entry. Mirror of
-            # agents/modal_labs.py — keeps the contract explicit even though
+            # Reset flow-scoped ctxvars set at run_grading entry. Keeps the
+            # contract explicit even though
             # containers are single-use (single_use_containers=True).
             try:
                 flow_tags_ctx.reset(flow_tags_token)
@@ -744,7 +682,7 @@ _REQUIRED_ENV = (
     "SAVE_WEBHOOK_API_KEY",
 )
 
-# Needed only ON MODAL. `modal_helpers._get_s3_session` exchanges these two for
+# Needed only ON MODAL. The deploy helpers' `_get_s3_session` exchanges these two for
 # short-lived AWS credentials, and a bare k8s/Docker run legitimately has
 # neither -- there it falls through to an ambient aioboto3 session, which is
 # why this is conditional rather than blanket.
@@ -767,7 +705,7 @@ _REQUIRED_ENV_ON_MODAL = ("MODAL_IDENTITY_TOKEN", "MODAL_OIDC_ROLE_ARN")
 # three are absent. None exists off Modal, so the k8s/Docker fallback is
 # untouched.
 # MODAL_IS_REMOTE is tested UNTRIMMED, exactly as `_get_s3_session` tests it
-# (`modal_helpers.py:173`). That is deliberate and it is the whole point: this
+# in the deploy helpers. That is deliberate and it is the whole point: this
 # preflight must never be LOOSER than the thing it protects. Trimming it made
 # a whitespace-only value read as off-Modal here while the consumer still read
 # it as on-Modal and raised -- so the grade started and died opaquely inside

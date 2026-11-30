@@ -43,13 +43,13 @@ from .golden_response_match import golden_response_match_eval
 from .greenhouse import greenhouse_field_check_eval
 from .hle_judge import hle_judge_eval
 from .jenkins import jenkins_field_check_eval
-from .jupiter_excel_content import excel_content_eval as jupiter_excel_content_eval
-from .jupiter_excel_formatting import (
-    excel_formatting_eval as jupiter_excel_formatting_eval,
+from .office_excel_content import excel_content_eval as office_excel_content_eval
+from .office_excel_formatting import (
+    excel_formatting_eval as office_excel_formatting_eval,
 )
-from .jupiter_pptx_content import pptx_content_eval as jupiter_pptx_content_eval
-from .jupiter_pptx_formatting import (
-    pptx_formatting_eval as jupiter_pptx_formatting_eval,
+from .office_pptx_content import pptx_content_eval as office_pptx_content_eval
+from .office_pptx_formatting import (
+    pptx_formatting_eval as office_pptx_formatting_eval,
 )
 from .llm_code_verifier import llm_code_verifier_eval
 from .llm_code_verifier.config import (
@@ -3093,7 +3093,7 @@ Used by: Order Count, Refund Count, Amount totals (when filtering by state).""",
                 field_type=TaskFieldType.TEXT,
                 label="Transaction ID",
                 description="""Order/refund ID from "transaction_id" or "param_transaction_id" column.
-Examples from Sunset CSV: SUN-1001, SUN-1002, REF-2001.
+Examples: SUN-1001, SUN-1002, REF-2001.
 Used by: Order Exists, Refund Exists, Order Field Value, Refund Field Value.""",
                 placeholder="SUN-1001",
                 required=False,
@@ -3123,7 +3123,7 @@ Used by: Nexus Region Code.""",
                 label="ZIP Code",
                 description="""5-digit ZIP from "to_zip" column in Orders/Refunds CSV,
 or "param_zip" column in Rates CSV.
-Examples from Sunset CSV: 90002 (LA), 92101 (SD), 94103 (SF).
+Examples: 90002 (LA), 92101 (SD), 94103 (SF).
 Used by: Order Count by ZIP, Amount by ZIP, Sales Tax by ZIP, Rate for ZIP.""",
                 placeholder="90002",
                 required=False,
@@ -3133,7 +3133,7 @@ Used by: Order Count by ZIP, Amount by ZIP, Sales Tax by ZIP, Rate for ZIP.""",
                 field_type=TaskFieldType.TEXT,
                 label="City Name",
                 description="""City name from "to_city" column in Orders/Refunds CSV.
-Examples from Sunset CSV: Los Angeles, San Diego, San Francisco.
+Examples: Los Angeles, San Diego, San Francisco.
 Case-insensitive matching. Used by: Order Count by City, Amount by City.""",
                 placeholder="Los Angeles",
                 required=False,
@@ -3979,8 +3979,8 @@ Example: Verify that Current Ratio equals 27 (acceptable range 26 to 28).""",
         ],
     ),
     # Text-Based Criterion - Simplified OUTPUT_LLM (only criteria field)
-    EvalIds.JUPITER_TEXT_BASED_CRITERION: EvalDefn(
-        eval_id=EvalIds.JUPITER_TEXT_BASED_CRITERION,
+    EvalIds.OFFICE_TEXT_BASED_CRITERION: EvalDefn(
+        eval_id=EvalIds.OFFICE_TEXT_BASED_CRITERION,
         eval_impl=llm_judge_eval,
         helper_dependencies=[
             HelperIds.SNAPSHOT_DIFF,
@@ -4050,9 +4050,9 @@ Example: Verify that Current Ratio equals 27 (acceptable range 26 to 28).""",
         ],
     ),
     # Excel Content - 75% weight (hardcoded)
-    EvalIds.JUPITER_EXCEL_CONTENT: EvalDefn(
-        eval_id=EvalIds.JUPITER_EXCEL_CONTENT,
-        eval_impl=jupiter_excel_content_eval,
+    EvalIds.OFFICE_EXCEL_CONTENT: EvalDefn(
+        eval_id=EvalIds.OFFICE_EXCEL_CONTENT,
+        eval_impl=office_excel_content_eval,
         helper_dependencies=[HelperIds.SNAPSHOT_DIFF],
         eval_types=[EvalType.LLM_JUDGE],
         eval_config_fields=[],
@@ -4111,9 +4111,9 @@ Example: Verify that Current Ratio equals 27 (acceptable range 26 to 28).""",
         ],
     ),
     # Excel Formatting - 25% weight (hardcoded)
-    EvalIds.JUPITER_EXCEL_FORMATTING: EvalDefn(
-        eval_id=EvalIds.JUPITER_EXCEL_FORMATTING,
-        eval_impl=jupiter_excel_formatting_eval,
+    EvalIds.OFFICE_EXCEL_FORMATTING: EvalDefn(
+        eval_id=EvalIds.OFFICE_EXCEL_FORMATTING,
+        eval_impl=office_excel_formatting_eval,
         helper_dependencies=[HelperIds.SNAPSHOT_DIFF],
         eval_types=[EvalType.LLM_JUDGE],
         eval_config_fields=[],
@@ -4151,9 +4151,9 @@ Example: Verify that Current Ratio equals 27 (acceptable range 26 to 28).""",
         ],
     ),
     # PowerPoint Content - 75% weight (hardcoded)
-    EvalIds.JUPITER_PPTX_CONTENT: EvalDefn(
-        eval_id=EvalIds.JUPITER_PPTX_CONTENT,
-        eval_impl=jupiter_pptx_content_eval,
+    EvalIds.OFFICE_PPTX_CONTENT: EvalDefn(
+        eval_id=EvalIds.OFFICE_PPTX_CONTENT,
+        eval_impl=office_pptx_content_eval,
         helper_dependencies=[HelperIds.SNAPSHOT_DIFF],
         eval_types=[EvalType.LLM_JUDGE],
         eval_config_fields=[],
@@ -4212,9 +4212,9 @@ Example: Verify that Current Ratio equals 27 (acceptable range 26 to 28).""",
         ],
     ),
     # PowerPoint Formatting - 25% weight (hardcoded)
-    EvalIds.JUPITER_PPTX_FORMATTING: EvalDefn(
-        eval_id=EvalIds.JUPITER_PPTX_FORMATTING,
-        eval_impl=jupiter_pptx_formatting_eval,
+    EvalIds.OFFICE_PPTX_FORMATTING: EvalDefn(
+        eval_id=EvalIds.OFFICE_PPTX_FORMATTING,
+        eval_impl=office_pptx_formatting_eval,
         helper_dependencies=[HelperIds.SNAPSHOT_DIFF],
         eval_types=[EvalType.LLM_JUDGE],
         eval_config_fields=[],
@@ -9613,7 +9613,7 @@ Example: Check that job requisition count equals 10, or that application for can
         eval_id=EvalIds.BASIC_LLM_JUDGE,
         # Not in verifier_config_fields below (this eval declares only
         # ``criteria``), but verifiers of this type carry the value in practice —
-        # 187 of the 208 on one Makros Law task. Declared here so the dominant
+        # on most real tasks. Declared here so the dominant
         # LLM-judge type isn't silently excluded from rubric metadata export.
         verifier_export_fields=[
             "criteria_explanation",

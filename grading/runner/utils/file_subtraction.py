@@ -17,7 +17,7 @@ The ``RULE_VECTORS`` table is duplicated beside each copy, so a rule that change
 in one place fails a test instead of shipping a phantom deletion.
 
 WHETHER a grade resolves markers at all is decided before any of this runs, by
-``_resolves_markers`` in ``modal_helpers``: an authored ``tasks/`` overlay, which
+``_resolves_markers`` in the deploy entrypoint: an authored ``tasks/`` overlay, which
 is the same condition populate arms on. That is the ARMING rule, mirrored three
 ways just like the marker rule here, and it has its own vectors table for the
 same reason.

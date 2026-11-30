@@ -77,7 +77,7 @@ except Exception as e:
 
 BASE_TAGS = [f"env:{settings.ENV.value}", "service:eval-harness-grading"]
 
-# Modal lane (function) name, set by each modal_labs.py entrypoint so every
+# Modal lane (function) name, set by each deploy entrypoint so every
 # metric can be split by lane in DD (lane:grading, lane:grading_v2, ...).
 # A per-call ContextVar rather than a BASE_TAGS entry because BASE_TAGS is
 # computed once at import time; ContextVars propagate to asyncio child tasks,

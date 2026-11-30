@@ -10,7 +10,7 @@ handling (single-flight, shielding, loop-binding) lives in one place rather
 than being duplicated per format.
 
 The module-level dicts are deliberately unlocked. Grading starts exactly one
-event loop per process (asyncio.run in runner.main and runner.k8s_worker), so
+event loop per process (asyncio.run in runner.main and the deploy entrypoint), so
 all access is from a single thread and the check-then-insert on _INFLIGHT
 cannot interleave. If grading ever ran concurrent loops in separate threads of
 one process, that check would become racy — the consequence being a duplicated

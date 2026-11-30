@@ -1032,8 +1032,8 @@ class SnapshotDiffGenerator:
 
     # Derived index sidecars (``.fts.db`` FTS DBs, ``workspace_docvec_*.db`` vector
     # indexes, + journal / `.srcmeta` provenance companions). Trajectory captures exclude them at
-    # source; these patterns mirror ``_SNAPSHOT_EXCLUDE_GLOBS`` (agents'
-    # modal_helpers.py) relative to ``.apps_data/`` so masking both zip
+    # source; these patterns mirror ``_SNAPSHOT_EXCLUDE_GLOBS`` (the agents'
+    # deploy entrypoint) relative to ``.apps_data/`` so masking both zip
     # listings keeps a baseline-only sidecar from reading as an agent
     # deletion.
     _DERIVED_SIDECAR_GLOBS = (

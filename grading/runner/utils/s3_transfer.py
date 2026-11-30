@@ -8,7 +8,7 @@ Design:
   * :class:`S3Downloader` is the interface. ``download_object`` fetches a single
     object to a local path; ``download_prefix`` fetches every object under a
     prefix into a local directory.
-  * The default backend is the in-place ``boto3`` code in ``modal_helpers`` (its
+  * The default backend is the in-place ``boto3`` code in the deploy entrypoint (its
     battle-tested parallel byte-range primitives) — it is *not* wrapped here, to
     avoid a circular import and avoid duplicating its retry logic. This module
     only owns the **s5cmd** implementation plus the **selection** logic and

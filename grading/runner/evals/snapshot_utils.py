@@ -233,7 +233,7 @@ def load_snapshot_tool_aliases(input: EvalImplInput) -> dict[str, dict[str, str]
     rewrite its own ``tool_aliases.json`` to empty the remap, leaving
     trajectory names aliased so canonical matching silently fails: the
     ``expect_absent`` guard would pass while the forbidden tool was in fact
-    called (Bugbot: "Grading trusts mutable final snapshot").
+    called.
 
     Falls back to the final snapshot only when there is no initial snapshot at
     all, since normalizing from a tamperable source still beats not

@@ -1161,7 +1161,7 @@ def _estimate_call_cost_usd(
     except Exception:
         in_tokens = max(1, len(str(messages)) // 4)
     # Honor both output-cap keys (max_tokens / max_completion_tokens) so the
-    # reservation isn't under-sized (BugBot).
+    # reservation isn't under-sized.
     max_out = (
         kwargs.get("max_tokens") or kwargs.get("max_completion_tokens") or default_max
     )
@@ -1175,7 +1175,7 @@ def _actual_call_cost_usd(
     cache-writes bill at different rates than fresh input (~0.1x / ~1.25x, or
     ~2x for a 1-hour write).
     Returns ``None`` when usage is missing/unreadable so the caller can settle at
-    the reserved estimate rather than $0 — real spend is never counted free (BugBot).
+    the reserved estimate rather than $0 — real spend is never counted free.
 
     ``creation_ttl`` is the TTL the request's cache markers actually carried.
     Both existing rate paths land on the 5-minute figure — ``lookup_model_rates``
@@ -1325,17 +1325,17 @@ async def call_llm(
             hdrs.setdefault("work_unit", work_unit)
         if grading_run_id:
             hdrs.setdefault("grading_run_id", grading_run_id)
-        # Spend-attribution tags for the Spend V2 dashboard: campaign / world /
+        # Spend-attribution tags for the spend dashboard: campaign / world /
         # trajectory ids let grading LiteLLM cost rows be sliced per-campaign,
         # per-project (world), and per-trajectory. All three are already in the
         # proxy's `extra_spend_tag_headers` allowlist; each is threaded via a ContextVar set in
-        # `modal_labs.run_grading`. Omitted when unset (older server / task-scoped
+        # the deploy entrypoint's `run_grading`. Omitted when unset (older server / task-scoped
         # verifier with no world). `setdefault` keeps any caller-supplied value.
         campaign_id = campaign_id_ctx.get()
         if campaign_id:
             hdrs.setdefault("campaign_id", campaign_id)
         # task_id: the graded trajectory's owning task, threaded onto
-        # task_id_ctx at the grading worker entrypoint (modal_labs.run_grading)
+        # task_id_ctx at the grading worker entrypoint (run_grading)
         # from GradingConfig.task_id — same universal-key attribution
         # trajectory/autoqc/synthetic already emit for CAS's task_id
         # drill-down. None (older server, or a trajectory with no owning

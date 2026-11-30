@@ -28,7 +28,7 @@ gate does NOT catch:
 If the gate is your only defense, you have no defense. The kernel layer is
 what enforces; the gate is what produces useful authoring-time feedback.
 
-TODO (post-PR-1): tighten the subprocess further with a seccomp-bpf filter
+Known gap: tighten the subprocess further with a seccomp-bpf filter
 blocking ``socket(2)`` and a network namespace via ``unshare -n``. rlimits
 alone do not prevent network egress.
 """

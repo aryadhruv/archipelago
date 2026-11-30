@@ -25,7 +25,7 @@ class ScoringMethodIds(StrEnum):
     # Pass Ratio - simple pass/fail ratio scoring
     PASS_RATIO = "pass_ratio"
     CRITERIA_LEVEL_CLAMPED_AVERAGE = "criteria_level_clamped_average"
-    # ACE Criterion Score - with hurdle logic for ACE grading
+    # Grounded recommendation score - with hurdle logic
     GROUNDED_RECOMMENDATION_SCORE = "grounded_recommendation_score"
     # Difficulty Weighted Average - reads `difficulty` (Low/Medium/High) from each
     # verifier and computes a weighted average. Weights are configurable

@@ -771,7 +771,7 @@ SCORING_METHOD_REGISTRY: dict[ScoringMethodIds, ScoringMethodDefn] = {
     ),
     ScoringMethodIds.GROUNDED_RECOMMENDATION_SCORE: ScoringMethodDefn(
         scoring_method_id=ScoringMethodIds.GROUNDED_RECOMMENDATION_SCORE,
-        scoring_method_name="ACE Criterion Score with Hurdle Logic",
+        scoring_method_name="Grounded Recommendation Score with Hurdle Logic",
         scoring_method_description=(
             "Converts each verifier score to +1/0/-1, then calculates sum "
             "divided by count. Hurdle failures set the score to 0. The hurdle "
@@ -838,7 +838,7 @@ SCORING_METHOD_REGISTRY: dict[ScoringMethodIds, ScoringMethodDefn] = {
                 field_id="total_score",
                 field_type=TaskFieldType.NUMBER,
                 label="Total Score",
-                description="Sum of all ACE criterion scores (before hurdle adjustment)",
+                description="Sum of all criterion scores (before hurdle adjustment)",
             ),
             TaskFieldSchema(
                 field_id="total_hurdle_score",

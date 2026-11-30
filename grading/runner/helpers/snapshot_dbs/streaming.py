@@ -849,8 +849,7 @@ def _extract_table_names_from_code(code: str) -> set[str]:
         # `` `public.users` `` went from yielding `users` to yielding nothing.
         # That is worse than a phantom: if the filter also holds one real table,
         # the filtered load succeeds, the unfiltered retry never runs, and the
-        # dotted table is simply absent when the verifier queries it. Raised by
-        # Bugbot on the first revision of this change.
+        # dotted table is simply absent when the verifier queries it.
         r"FROM\s+`(?:[\w -]+\.)?([\w -]+)`",
         r'FROM\s+"(?:[\w -]+\.)?([\w -]+)"',
         r"FROM\s+'(?:[\w -]+\.)?([\w -]+)'",

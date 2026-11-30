@@ -145,7 +145,7 @@ CALCULATION_TYPES: dict[str, dict[str, Any]] = {
         "filters": ["date_range", "state"],
         "required_params": ["growth_rate"],
     },
-    # ZIP/City-based calculations (for Sunset Boards rubric)
+    # ZIP/City-based calculations (ZIP/city-based rubrics)
     "Net Taxable Sales by ZIP": {
         "description": "Net taxable sales for orders shipped to a specific ZIP code. Uses 'to_zip' column.",
         "operation": "net_taxable_by_zip",

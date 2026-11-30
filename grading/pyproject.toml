@@ -98,13 +98,6 @@ ignore = [
 reportUnusedCallResult = "none"
 failOnWarnings = false
 exclude = [
-    # modal is not a dependency of this package; CI injects it with
-    # `uv run --with modal`, so anything importing it cannot type-check here.
-    "modal_labs.py",
-    "modal_helpers.py",
-    "modal_codeartifact.py",
-    "build_mountable_image.py",
-    "record_grading_image.py",
     ".venv",
     ".git",
     ".tmp",

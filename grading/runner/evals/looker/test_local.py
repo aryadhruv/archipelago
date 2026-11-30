@@ -75,7 +75,7 @@ def create_mock_looker_db() -> bytes:
             train_data + test_data,
         )
 
-        # Create sensor_readings table (MI41 task)
+        # Create sensor_readings table
         cursor.execute("""
             CREATE TABLE sensor_readings (
                 reading_id INTEGER PRIMARY KEY,

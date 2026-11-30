@@ -40,7 +40,7 @@ def xml_escape(value: str) -> str:
 # extractor, braced in the spreadsheet one — and the vendored bundle
 # concatenates all three extractors into a single module, so one definition
 # silently shadowed the other. Because the values differed, lookups quietly
-# returned nothing instead of raising, and it took a real customer workbook to
+# returned nothing instead of raising, and it took a real workbook to
 # notice. One constant, one spelling, one definition.
 PKG_RELS_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
 OFFICE_RELS_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"

@@ -389,7 +389,7 @@ async def main(
     start_vertex_cache_registry(bool(grading_settings.vertex_prompt_cache_ttl))
     # Before anything grades, and here because both paths reach it. The lane
     # sets no prefix so this is a no-op there, and an inline grade runs this
-    # module off the mount and cannot import modal_labs at all.
+    # module off the mount and cannot import the deploy entrypoint.
     verify_staged_tools()
 
     # Per-run ids stay out of metric tags; logs and traces carry them.
@@ -621,7 +621,7 @@ async def main(
             # NEUTRAL 0.0 results don't deflate the score (kept in
             # verifier_results_list so they still surface in judge_grades).
             # Single-sourced with the filtered-recompute path
-            # (modal_labs.run_scoring) — see
+            # (the deploy entrypoint's run_scoring) — see
             # exclude_skipped_from_scoring in runner/skip_rules.py for the full
             # rationale, including the gate/critical-value semantics.
             scored_results, scored_verifiers = exclude_skipped_from_scoring(

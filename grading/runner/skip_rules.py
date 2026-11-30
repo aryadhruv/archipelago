@@ -636,7 +636,7 @@ def exclude_skipped_from_scoring(
     skipped rows into a scoring method would deflate the final score. Excluding
     them here keeps the score identical between the initial grading run
     (``runner.main``) and a filtered recompute
-    (``modal_labs.run_scoring``), and is a no-op for normal runs
+    (the deploy entrypoint's ``run_scoring``), and is a no-op for normal runs
     (which have no skipped rows).
 
     INTENTIONAL SEMANTIC re: gate / critical-value verifiers — a verifier is only
@@ -689,7 +689,7 @@ def exclude_agentic_from_scoring(
 
     Unlike ``exclude_skipped_from_scoring`` this runs only in the initial grading
     run (``runner.main``): the filtered recompute
-    (``modal_labs.run_scoring``) has no ``eval_configs`` to resolve the
+    (the deploy entrypoint's ``run_scoring``) has no ``eval_configs`` to resolve the
     eval type, so it still relies on the verifier's ``numerical_weight`` (agentic
     verifiers should carry ``numerical_weight = 0``) to stay out of the score.
 

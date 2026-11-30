@@ -1,6 +1,5 @@
 """
-ACE Criterion Verifier - LLM Prompts
-Ported from ACE harness autograder.py
+Grounded recommendation verifier - LLM prompts
 """
 
 # =============================================================================

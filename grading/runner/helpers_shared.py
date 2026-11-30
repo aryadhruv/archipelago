@@ -23,13 +23,12 @@ from runner.models import AgentTrajectoryOutput, GradingSettings, Verifier
 from runner.utils.metrics import phase
 
 # Redeclared rather than imported from `runner.main`, which imports this module.
-# `modal_labs.py` keeps its own copy for the same reason.
 GRADING_PREFIX = "harness.grading"
 
 # Evals that filter snapshot-diff artifacts purely by ``expected_file_type``.
 # For these, content outside the selected extensions is discarded before grading,
 # so it is safe to skip materializing it in the shared SNAPSHOT_DIFF helper. Other
-# SNAPSHOT_DIFF consumers (file_diff_check, content_length_check, jupiter_*,
+# SNAPSHOT_DIFF consumers (file_diff_check, content_length_check, office_*,
 # browsing variants, account-specific verifiers, etc.) may need any file's
 # content, so their presence disables the optimization entirely.
 #

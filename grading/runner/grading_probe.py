@@ -228,7 +228,7 @@ def build_candidate_snapshot(
         # A golden may carry BOTH an artifact (in the filesystem) and a text
         # answer: overlay the text as answer.txt so output_llm / FINAL_ANSWER
         # verifiers grade it while file verifiers still see the golden files.
-        # Byte-identical to the prior behavior for a file-only golden (no text).
+        # Same as the prior behavior for a file-only golden (no text).
         if text:
             members[ANSWER_PATH] = text.encode("utf-8")
             return write_stored_zip(members), text

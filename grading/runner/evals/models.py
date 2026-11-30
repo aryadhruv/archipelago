@@ -15,9 +15,9 @@ class EvalType(StrEnum):
     LLM_JUDGE = "llm_judge"
     PROGRAMMATIC = "programmatic"
     # A single agent grading the whole task, rather than one criterion checked
-    # by a judge call. Kept distinct from LLM_JUDGE on purpose: the Obi export
-    # gate derives its allowlist from LLM_JUDGE membership, so reusing that type
-    # would silently ship this verifier to a customer.
+    # by a judge call. Kept distinct from LLM_JUDGE on purpose: a downstream
+    # export allowlist keys on LLM_JUDGE membership, so reusing that type would
+    # export this verifier.
     AGENTIC = "agentic"
 
 class EvalIds(StrEnum):
@@ -51,12 +51,12 @@ class EvalIds(StrEnum):
     # Looker domain-specific verifiers
     LOOKER_FIELD_CHECK = "looker_field_check"
     LOOKER_CONTENT_CHECK = "looker_content_check"
-    # For Jupiter
-    JUPITER_TEXT_BASED_CRITERION = "jupiter_text_based_criterion"
-    JUPITER_EXCEL_CONTENT = "jupiter_excel_content"
-    JUPITER_EXCEL_FORMATTING = "jupiter_excel_formatting"
-    JUPITER_PPTX_CONTENT = "jupiter_pptx_content"
-    JUPITER_PPTX_FORMATTING = "jupiter_pptx_formatting"
+    # Office-document (Excel/PPTX) verifiers
+    OFFICE_TEXT_BASED_CRITERION = "office_text_based_criterion"
+    OFFICE_EXCEL_CONTENT = "office_excel_content"
+    OFFICE_EXCEL_FORMATTING = "office_excel_formatting"
+    OFFICE_PPTX_CONTENT = "office_pptx_content"
+    OFFICE_PPTX_FORMATTING = "office_pptx_formatting"
     # PPTX style verifier - multi-criteria style grading for slide decks
     PPTX_STYLE_VERIFIER = "pptx_style_verifier"
     # Deep Research verifier
@@ -88,7 +88,7 @@ class EvalIds(StrEnum):
     GREENHOUSE_FIELD_CHECK = "greenhouse_field_check"
     # Workday HCM domain-specific verifiers
     WORKDAY_FIELD_CHECK = "workday_field_check"
-    # ACE criterion verifier
+    # Grounded recommendation verifier
     GROUNDED_RECOMMENDATION_VERIFIER = "grounded_recommendation_verifier"
     # [CUSTOM VERIFIER] Response tool verifier - grades agent response and tool artifacts
     RESPONSE_TOOL_VERIFIER = "response_tool_verifier"

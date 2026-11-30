@@ -40,7 +40,7 @@ try:
 except ModuleNotFoundError:
     import aioboto3
 
-    logger.info("modal_helpers not available, using default aioboto3.Session()")
+    logger.info("Deploy helpers not available, using default aioboto3.Session()")
 
     def _get_s3_session() -> aioboto3.Session:
         return aioboto3.Session()
@@ -48,8 +48,8 @@ except ModuleNotFoundError:
     def _transcode_tar_zst_to_zip(
         tar_zst_path: str, zip_path: str, chunk_size: int = S3_CHUNK_SIZE
     ) -> None:
-        """Fallback mirror of ``modal_helpers._transcode_tar_zst_to_zip`` for
-        environments where ``modal_helpers`` isn't importable.
+        """Fallback mirror of the deploy entrypoint's ``_transcode_tar_zst_to_zip``
+        for environments where it isn't importable.
         """
         dctx = zstandard.ZstdDecompressor()
         with (
@@ -367,7 +367,7 @@ async def download_s3_prefix_as_zip(
             pass
 
     zip_spool.seek(0)
-    # This module is a near-duplicate of the `modal_helpers` download stack, so
+    # This module is a near-duplicate of the deploy entrypoint's download stack, so
     # it has to count its own reads or the `source` breakdown silently omits
     # verifier-configured prefixes (mostly `playgrounds/`) and reads as a higher
     # prebuilt hit rate than grading actually gets. Gated on `file_count` for the
