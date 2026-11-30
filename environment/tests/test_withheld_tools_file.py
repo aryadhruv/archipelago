@@ -1,8 +1,8 @@
 """Per-tool withholding: ``app:tool`` lines in the shipped disabled_mcp_servers.txt.
 
-The delivery half of tool disabling. The .config configs tested in
-``test_tool_disabling.py`` never reach the customer — the Nexus tar excludes
-``.apps_data/`` wholesale — so a delivered world could neither show which tools
+The export half of tool disabling. The .config configs tested in
+``test_tool_disabling.py`` never leave the platform — the export tar excludes
+``.apps_data/`` wholesale — so an exported world could neither show which tools
 it withheld nor let the recipient change the set. ``tools/disabled_mcp_servers.txt``
 carries them beside the whole-app lines, armed by ``--disable_optional_mcp``, and
 ``--serve_tools`` subtracts from it per run.

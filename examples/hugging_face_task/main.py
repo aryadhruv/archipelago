@@ -3,9 +3,9 @@
 Run a task from a HuggingFace task dataset (set HF_DATASET to its repo id).
 
 Usage:
-    ./run.sh              # Run task index 0
     ./run.sh 42           # Run task index 42
     ./run.sh task_abc123  # Run task by ID
+    HF_TASK=42 ./run.sh   # Same, via env var
 """
 
 import json
@@ -34,10 +34,8 @@ GRADING_DIR = Path(os.environ.get("GRADING_DIR", REPO_DIR / "grading"))
 ENV_PORT = os.environ.get("ENV_PORT") or "8080"
 ENV_URL = os.environ.get("ENV_URL", f"http://localhost:{ENV_PORT}")
 HF_DATASET = os.environ.get("HF_DATASET", "")
+HF_TASK = os.environ.get("HF_TASK", "")
 SUBSYSTEMS = ["filesystem", ".apps_data"]
-
-# Default task: Investment Banking World 221 - BBDC/TVPG accretion/dilution sensitivity analysis
-DEFAULT_TASK = "task_9ba58a6197114140877a1df1754d2993"
 
 
 def log(msg: str):
@@ -151,10 +149,12 @@ def tar_gz_to_zip(tar_gz_path: Path) -> Path:
 
 
 def main():
-    # Parse task selector from command line (index, task ID, or use default)
+    # Task selector: index or task ID, from argv or HF_TASK
     if not HF_DATASET:
         sys.exit("Set HF_DATASET to the HuggingFace dataset repo id.")
-    task_selector = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_TASK
+    task_selector = sys.argv[1] if len(sys.argv) > 1 else HF_TASK
+    if not task_selector:
+        sys.exit("Pass a task index or id as the first argument, or set HF_TASK.")
 
     # Load task and world data from HuggingFace
     log("Downloading task data from HuggingFace...")
@@ -232,7 +232,7 @@ def main():
 
     # Configure MCP servers using the all-servers config
     log("Configuring MCP servers...")
-    with open(EXAMPLE_DIR / "mcp_config_all_oss_servers.json") as f:
+    with open(EXAMPLE_DIR / "mcp_config_all_servers.json") as f:
         mcp_config = json.load(f)
     log(f"  Servers: {list(mcp_config['mcpServers'].keys())}")
 

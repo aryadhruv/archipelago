@@ -1,4 +1,4 @@
-# Rls Docs MCP Server
+# Docs MCP Server
 
 A Python-based framework for rapidly developing Model Context Protocol (MCP) servers
 

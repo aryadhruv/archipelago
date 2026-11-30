@@ -2231,7 +2231,7 @@ async def _run_persona_tool_call_capturing_shadow(
     origin: str | None = None,
 ) -> tuple[ToolResult | None, list[dict[str, Any]], list[tuple[str, list[str]]]]:
     """Drive one persona tool call through the middleware and return
-    (result, shadow-violation records, shadow metric calls). Shadow authz.
+    (result, shadow-violation records, shadow metric calls).
 
     Asserts the telemetry CONTRACT, not rendered log prose: ``violations`` are the
     ``record["extra"]`` dicts of ``message_type == "tool_authz_shadow_violation"`` logs,

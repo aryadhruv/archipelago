@@ -42,8 +42,6 @@ reportUnusedCallResult = "none"
 failOnWarnings = false
 exclude = ["scripts", 
     "packages",
-    "modal_labs.py",
-    "modal_helpers.py",
     ".venv",
     ".git",
     ".tmp",

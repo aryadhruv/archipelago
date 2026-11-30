@@ -1,4 +1,4 @@
-# Rls Chat MCP Server
+# Chat MCP Server
 
 A Python-based framework for rapidly developing Model Context Protocol (MCP) servers
 

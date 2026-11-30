@@ -187,7 +187,7 @@ def _transcode_archive_to_zip(src: Path, dest: Path) -> None:
         tarfile.open(fileobj=reader, mode="r|") as tf,  # streaming tar (no seek)
         # ZIP_STORED, not DEFLATE: the source is already zstd-compressed and this zip is a transient
         # artifact the grader reads once — recompressing wastes CPU in the sandbox for a temporary
-        # size win. Mirrors the lane's transcode (modal_helpers) + the grading-probe zip.
+        # size win. Mirrors the deploy entrypoint's transcode + the grading-probe zip.
         zipfile.ZipFile(dest, "w", zipfile.ZIP_STORED) as zf,
     ):
         for member in tf:

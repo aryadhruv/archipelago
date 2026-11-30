@@ -1,4 +1,4 @@
-# Rls Slides MCP Server
+# Slides MCP Server
 
 A Python-based framework for rapidly developing Model Context Protocol (MCP) servers
 

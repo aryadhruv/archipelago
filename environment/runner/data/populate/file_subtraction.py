@@ -34,8 +34,7 @@ attached to it. Consequences of that choice, all deliberate:
 
 MIRRORS the server's file subtraction module, and the two
 copies are deliberate — the runner and the server are separate deployables that
-reach each other over HTTP, the same reason ``WorldMount`` is defined twice (see
-``agents/modal_models.py``). They are not the same function anyway:
+reach each other over HTTP, the same reason ``WorldMount`` is defined twice. They are not the same function anyway:
 the server copy parses S3 KEYS to PREDICT what materialization will produce, so
 the grading diff can exclude those paths; this copy walks a FILESYSTEM to ENFORCE
 it. Same rules, different substrate.
@@ -66,8 +65,7 @@ alone, and no surface puts one into a world.
 
 The route usually raised against that — a playground promoted back to a world —
 DOES NOT EXIST. A playground's only promote target is its own task
-(``POST /playgrounds/task/{task_id}/promote-snapshot``, gated on
-``snapshot_belongs_to_task``), and ``apply-to-world`` belongs to pipeline runs,
+(the platform's snapshot-promotion step), and ``apply-to-world`` belongs to pipeline runs,
 copying a run's snapshot rather than a playground's. Nothing writes a ``worlds/``
 prefix from a ``playgrounds/`` one.
 

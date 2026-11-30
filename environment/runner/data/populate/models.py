@@ -175,8 +175,8 @@ class PopulateRequest(BaseModel):
     s3_transfer_backend: str = Field(
         default="boto3",
         description=(
-            "S3 download backend to use: 'boto3' (default) or 's5cmd'. Resolved "
-            "server-side from the TRAJECTORY_S3_TRANSFER_BACKEND PostHog flag. "
+            "S3 download backend to use: 'boto3' (default) or 's5cmd'. Set by a "
+            "server-side flag. "
             "Unknown values and a missing s5cmd binary fall back to boto3."
         ),
     )

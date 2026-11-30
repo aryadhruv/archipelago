@@ -61,8 +61,6 @@ reportImplicitRelativeImport = "none"
 reportCallIssue = "warning"
 exclude = ["scripts", 
     "packages",
-    "modal_labs.py",
-    "modal_helpers.py",
     ".venv",
     ".git",
     ".tmp",

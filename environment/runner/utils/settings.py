@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     API_SIGNING_PUBLIC_KEY: str | None = None
     """Base64-encoded Ed25519 public key for verifying platform request signatures.
     When set, all non-exempt incoming requests must carry a valid X-Harness-Signature header.
-    Omit to disable signature enforcement (local / delivery mode)."""
+    Omit to disable signature enforcement (local mode)."""
 
 
 @cache

@@ -3,7 +3,7 @@
 The world-file half of tool disabling. A platform mounting two apps that overlap
 (Filesystem and Stirrup Code Execution both expose ``read_image_file``) can
 withhold one of them without touching the other, and the config rides the same
-snapshot files aliasing already uses — so it reaches every delivery path
+snapshot files aliasing already uses — so it reaches every export path
 without any per-path export code.
 """
 
@@ -217,8 +217,8 @@ class TestScopingToOneApp:
     @pytest.mark.asyncio
     async def test_a_name_matching_nothing_withholds_nothing(self, tmp_path) -> None:
         """Warning only. An unknown name hides nothing, which is the direction
-        that cannot surprise anyone — and this code runs inside delivered
-        bundles, where raising would take the customer's world down."""
+        that cannot surprise anyone — and this code runs inside exported
+        bundles, where raising would take the whole world down."""
         _write_config(tmp_path, "filesystem", disabled=["renamed_since_authoring"])
         server = _two_app_gateway()
         disable_mw = _DisabledToolsMiddleware()

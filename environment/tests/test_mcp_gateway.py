@@ -1,7 +1,6 @@
 """Tests for MCP gateway functionality.
 
 Verifies the MCP gateway can be configured and accessed via FastMCPClient.
-Replicates the functionality from upstream tests/no_servers/smoke_test.py
 """
 
 import httpx
@@ -18,8 +17,6 @@ from runner.gateway.gateway import (
 
 class TestMCPGatewayEmptyServers:
     """Tests for MCP gateway with zero servers configured.
-
-    Replicates: upstream tests/no_servers/smoke_test.py
 
     Verifies:
     1. The /apps endpoint accepts an empty mcpServers configuration
@@ -411,7 +408,7 @@ async def test_allow_zero_tools_server_probed_directly_but_still_aggregated(
     assert "allow_zero_tools" not in aggregated["keys"]["withholdable"]
     # Attribution spans BOTH servers, so the one-server shortcut in
     # tool_counts_by_server cannot credit the flagged app's tools to the
-    # strict one (Bugbot: "Subset check misattributes server readiness").
+    # strict one.
     assert warm_gateway_servers == [["strict_svc", "withholdable"]]
     # Only the unflagged server is REQUIRED to contribute a tool.
     assert warm_gateway_required == [["strict_svc"]]
@@ -421,8 +418,7 @@ async def test_allow_zero_tools_server_probed_directly_but_still_aggregated(
     # The alias/disable layer must see the FULL server list. A flagged app
     # missing from it names "no live MCP server", so _install_tool_aliases
     # drops its config and SERVES the tools the world withheld — the feature
-    # breaking exactly the apps it exists for (Bugbot: "Filtered names skip
-    # tool disables").
+    # breaking exactly the apps it exists for.
     assert alias_server_names == [["strict_svc", "withholdable"]]
 
 
@@ -432,11 +428,10 @@ async def test_allow_zero_tools_without_url_is_unverified_not_fatal(
 ) -> None:
     """A stdio flagged server has no URL, so it is covered only in aggregate.
 
-    This is the delivered-bundle shape (harbor emits stdio servers). It is not
+    This is the exported-bundle shape (harbor emits stdio servers). It is not
     unverified — the aggregated list_tools() still has to succeed, and that
     connects to this backend — but a failure will not name it, which is the
-    residual gap the warning logs (Devin: "Harbor readiness contract is
-    weakened").
+    residual gap the warning logs.
     """
     import importlib
     from typing import Any

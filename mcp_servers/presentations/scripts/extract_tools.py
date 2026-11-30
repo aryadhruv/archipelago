@@ -9,25 +9,8 @@ from pathlib import Path
 
 # GUI_ENABLED and USE_INDIVIDUAL_TOOLS are set per-pass in main()
 
-# Set offline mode for all services to avoid API key requirements
+# Offline mode, so no API keys are needed
 os.environ["OFFLINE_MODE"] = "true"
-os.environ["TERRAPIN_OFFLINE"] = "1"
-os.environ["DATAGOV_OFFLINE_MODE"] = "true"
-os.environ["XERO_OFFLINE_MODE"] = "true"
-os.environ["CANVAS_OFFLINE"] = "true"
-os.environ["EDGAR_OFFLINE_MODE"] = "true"
-os.environ["FMP_OFFLINE_MODE"] = "true"
-os.environ["COURT_LISTENER_OFFLINE"] = "true"
-
-# Set dummy API keys to prevent startup failures (won't be used in offline mode)
-os.environ.setdefault("TERRAPIN_API_KEY", "dummy_key_for_extraction")
-os.environ.setdefault("FMP_API_KEY", "dummy_key_for_extraction")
-os.environ.setdefault("XERO_CLIENT_ID", "dummy_client_id")
-os.environ.setdefault("XERO_CLIENT_SECRET", "dummy_secret")
-os.environ.setdefault("CANVAS_API_KEY", "dummy_key")
-os.environ.setdefault("DATAGOV_API_KEY", "dummy_key")
-os.environ.setdefault("SEARCH_MCP_GOOGLE_API_KEY", "dummy_key_for_extraction")
-os.environ.setdefault("SEARCH_MCP_GOOGLE_CSE_ID", "dummy_cse_id_for_extraction")
 
 # Set database URLs to in-memory to avoid file system dependencies
 os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite:///:memory:")

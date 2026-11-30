@@ -301,7 +301,7 @@ _UPLOAD_MAX_RETRIES = 3
 # error after the first upload pass. A snapshot with thousands of tiny files
 # (e.g. a uv/pip cache) issues thousands of PUTs, so even a low per-file
 # transient-failure rate leaves a few stragglers that would otherwise fail the
-# whole bundle (RLS / Alchemist world_ed64088d…). Retrying them across several
+# whole bundle. Retrying them across several
 # backed-off passes rides out a transient S3 degradation window without
 # dropping any files. Tunable via SNAPSHOT_UPLOAD_RETRY_PASSES.
 _UPLOAD_RETRY_PASSES = int(os.getenv("SNAPSHOT_UPLOAD_RETRY_PASSES") or 4)

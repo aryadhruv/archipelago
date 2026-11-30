@@ -2,19 +2,6 @@
 
 Run tasks from a HuggingFace task dataset. Set `HF_DATASET` to its repo id. The dataset must hold `tasks_and_rubrics.json`, `world_descriptions.json` and `world_files_zipped/`.
 
-## Task
-
-The default task is an Investment Banking challenge from World 221. The prompt is:
-
-> Calculate the accretion / dilution of both BBDC and TVPG shareholders, sensitized for different Cash consideration and Bid Premium.
->
-> Edit the existing merger model and add two sensitivity analyses: one showing BBDC accretion/dilution and one showing TVPG accretion/dilution, each sensitized to bid premium (10% and 20%) and cash consideration (10% and 15%).
->
-> Assume an increase of EBIT Synergies by 480bps and a 210bps decrease in post-deal bidder share price downside. All output values should be in %, rounded to 2 decimal places.
-
-
-
-
 ## Quick Start
 
 ```bash
@@ -28,7 +15,7 @@ export GOOGLE_API_KEY=...      # or
 export ANTHROPIC_API_KEY=...   # or
 export OPENAI_API_KEY=...
 
-./run.sh
+./run.sh 0    # task index or id (or set HF_TASK)
 ```
 
 The script will:
@@ -43,14 +30,14 @@ The script will:
 ## Running Different Tasks
 
 ```bash
-# Run default task (Investment Banking - BBDC/TVPG accretion/dilution)
-./run.sh
-
-# Run task at a specific index (0-479)
+# Run task at a specific index
 ./run.sh 42
 
 # Run task by ID
-./run.sh task_9ba58a6197114140877a1df1754d2993
+./run.sh task_abc123
+
+# Or pass it via env var
+HF_TASK=42 ./run.sh
 ```
 
 ## Output
@@ -99,7 +86,7 @@ Edit `orchestrator_config.json`:
 
 ### Using Fewer MCP Servers
 
-The default `mcp_config_all_oss_servers.json` starts all 9 servers. For faster startup, you can create a custom config with only the servers your task needs. Check the world description in the HuggingFace dataset to see which apps are required.
+The default `mcp_config_all_servers.json` starts all 9 servers. For faster startup, you can create a custom config with only the servers your task needs. Check the world description in the HuggingFace dataset to see which apps are required.
 
 ## Available MCP Servers
 

@@ -1,4 +1,4 @@
-# Rls Filesystem MCP Server
+# Filesystem MCP Server
 
 Filesystem MCP server
 

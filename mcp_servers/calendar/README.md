@@ -1,4 +1,4 @@
-# Rls Calendar MCP Server
+# Calendar MCP Server
 
 A Python-based framework for rapidly developing Model Context Protocol (MCP) servers
 

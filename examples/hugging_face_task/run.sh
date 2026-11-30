@@ -5,7 +5,6 @@
 #
 # Usage:
 #   cd examples/hugging_face_task
-#   ./run.sh                    # Run default task (Investment Banking)
 #   ./run.sh 42                 # Run task at index 42
 #   ./run.sh task_abc123        # Run task by ID
 #

@@ -1,4 +1,4 @@
-# Rls Sheets MCP Server
+# Sheets MCP Server
 
 A Python-based framework for rapidly developing Model Context Protocol (MCP) servers
 

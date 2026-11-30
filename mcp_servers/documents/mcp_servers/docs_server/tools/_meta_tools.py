@@ -141,7 +141,7 @@ class HelpResponse(GeminiBaseModel):
 
 # ============ Result Models ============
 # All output models inherit from GeminiBaseModel so their JSON schemas are flat
-# (no $defs/$ref/anyOf) — required for the delivery sanitize_schema to accept them.
+# (no $defs/$ref/anyOf) — required for the export sanitize_schema to accept them.
 # All fields are required (no Optional[X] = None) so the flat schema does not
 # need a `nullable: true` annotation that mcp's jsonschema.validate would reject.
 

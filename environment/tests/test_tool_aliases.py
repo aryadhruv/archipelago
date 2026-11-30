@@ -225,8 +225,7 @@ class TestToolMetadataScrub:
 class TestSchemaProseScrub:
     """The schemas carry prose of their own, served in the same list_tools
     payload: a nested model's docstring and a Field(description=...) both land
-    inside `parameters`, at arbitrary depth (Devin: "Canonical name can leak
-    through parameter schema text"). Only prose is rewritten — argument names
+    inside `parameters`, at arbitrary depth. Only prose is rewritten — argument names
     and validated values are the call contract, not display text.
     """
 
@@ -344,8 +343,7 @@ class TestNameRewriter:
         """TOOL_ALIAS_NAME_RE admits `-`, which is NOT a word character — so
         `\\b` would place a boundary right after it and let `get-user` rewrite
         inside the UNALIASED `get-user-profile`, turning a real tool into one
-        that does not exist (Bugbot: "Hyphenated names break rewriter
-        boundaries"). Sibling prose survives; the standalone mention still
+        that does not exist. Sibling prose survives; the standalone mention still
         goes."""
         rewrite = _name_rewriter({"get-user": "fetch_person"}, [])
         assert rewrite("use get-user-profile, not get-user") == (
@@ -387,8 +385,7 @@ class TestNameRewriter:
         strip `mail_client_` to recover the bare `send` an app author writes
         in a description. Stripping `mail_` instead registers `client_send`
         — a form nobody writes — and leaves the real bare mention unscrubbed,
-        leaking the canonical name (Bugbot: "Rewriter prefix collision
-        leak").
+        leaking the canonical name.
         """
         rewrite = _name_rewriter(
             {"mail_client_send": "mail_client_dispatch"}, ["mail", "mail_client"]
@@ -439,7 +436,7 @@ class TestGatewayMiddlewareOrder:
         Both now run before the gateway is published (see
         test_mount_is_published_after_alias_install), so an alias raise can no
         longer strand a live gateway that never got _AllowedToolsMiddleware
-        (Bugbot: "Alias failure skips allowlist middleware") — it unwinds to
+        — it unwinds to
         the `if not published` path instead. The order is kept and asserted
         anyway: it costs nothing, and it keeps the allowlist unconditionally
         ahead of aliasing if the publish point ever moves back up. Asserted on
@@ -520,8 +517,7 @@ async def test_allowlist_and_aliasing_compose_in_both_directions() -> None:
     elsewhere; this exercises it. The stack is assembled exactly as
     swap_mcp_app assembles it — alias layer in the CONSTRUCTOR, allowlist
     add_middleware'd afterwards — so the test fails if fastmcp's outbound
-    order ever stops being the mirror of its inbound order (Devin:
-    "Allowlist + alias ordering on list_tools is untested together").
+    order ever stops being the mirror of its inbound order.
 
     Inbound: the alias->canonical rewrite runs first, so the allowlist keeps
     matching the CANONICAL names it was configured with. Outbound: the
@@ -614,7 +610,7 @@ class TestResolveToolAliasMap:
         assert resolved == {}
 
     def test_suffix_does_not_steal_unrelated_tool(self) -> None:
-        """Canonical "read" must NOT claim "mark_read" (Bugbot 54724cec).
+        """Canonical "read" must NOT claim "mark_read".
         Single-server gateways serve unprefixed names, so only bare
         equality matches — none of these tools IS "read"."""
         spec = ToolAliasSpec(aliases={"read": "fetch"})
@@ -628,7 +624,7 @@ class TestResolveToolAliasMap:
     def test_multi_server_bare_name_does_not_collide(self) -> None:
         """Multi-server observed names are ALL {server}_-prefixed, so a
         canonical like "email_read" must NOT bind bare to server email's
-        tool "read" (Bugbot multi-server bare-name collision) — while
+        tool "read" — while
         canonical "read" still binds via the exact prefix form."""
         observed = ["email_read", "docs_email_read"]
         servers = ["email", "docs"]
@@ -879,7 +875,7 @@ class TestValidateResolvedAliasMap:
 
     def test_rejects_alias_shadowing_live_tool(self) -> None:
         """A served alias equal to an unaliased live tool's name would hijack
-        calls meant for that tool (Bugbot 92661daa)."""
+        calls meant for that tool."""
         with pytest.raises(ValueError, match="shadows"):
             _validate_resolved_alias_map(
                 {"read_document_content": "create_document"},

@@ -1,4 +1,4 @@
-# Rls Mail MCP Server
+# Mail MCP Server
 
 A Python-based framework for rapidly developing Model Context Protocol (MCP) servers
 

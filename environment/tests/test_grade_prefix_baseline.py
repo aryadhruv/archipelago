@@ -220,7 +220,8 @@ def test_the_two_halves_are_armed_independently() -> None:
 async def test_the_task_half_is_assembled_from_its_own_prefix(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """The task overlay has the same two sources as the world half: a URL when the platform has an"""
+    """The task overlay has the same two sources as the world half: a URL when the platform has one,
+    otherwise a download from the task's own prefix."""
     fake = _FakeDownload(count=1, layout={"filesystem/authored.txt": "task"})
     monkeypatch.setattr(grade_mod, "download_objects", fake)
     dest = tmp_path / "task.zip"

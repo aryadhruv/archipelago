@@ -119,8 +119,7 @@ def _name_rewriter(
     ``(?![\\w-])`` rather than ``\\b`` because ``TOOL_ALIAS_NAME_RE`` admits
     hyphens and ``-`` is NOT a word character — ``\\bget-user\\b`` happily
     matches inside ``get-user-profile``, rewriting an unaliased sibling into a
-    tool that does not exist (Bugbot: "Hyphenated names break rewriter
-    boundaries"). The character class is exactly the name alphabet, so a
+    tool that does not exist. The character class is exactly the name alphabet, so a
     boundary here means "not in the middle of a name". Alternatives are
     ordered longest-first so a ``{server}_``-prefixed form wins over its own
     bare suffix.
@@ -144,7 +143,7 @@ def _name_rewriter(
     # (-> `client_send`). Taking the short one registers a bare form nothing
     # writes and never registers the real one, so the bare `send` an app
     # author actually put in a description stays unscrubbed and leaks the
-    # canonical name (Bugbot: "Rewriter prefix collision leak"). Requiring
+    # canonical name. Requiring
     # the alias to carry the same prefix keeps this exact: a shorter prefix
     # only wins when the longer one does not fit BOTH sides.
     servers_longest_first = sorted(server_names, key=len, reverse=True)
@@ -182,8 +181,7 @@ def _rewrite_schema_prose(node: Any, rewrite: Callable[[str], str]) -> Any:
         properties.opts.anyOf[0].description
         properties.opts.anyOf[0].properties.mode.description
 
-    — so this recurses rather than checking the top level (Devin: "Canonical
-    name can leak through parameter schema text").
+    — so this recurses rather than checking the top level.
 
     Structure is untouched: no reshaping, no key rewriting, so a client that
     validates arguments against this schema sees the same contract. Returns
@@ -386,7 +384,7 @@ class _DisabledToolsMiddleware(Middleware):
     The other half of ``.apps_data/<app>/.config/tool_aliases*.json``. Aliasing
     changes the name a tool is served under; this removes it from the surface
     altogether, for the case where two apps on one platform overlap and the
-    customer wants only one of them answering.
+    world should have only one of them answering.
 
     Hiding alone would not be enough. A golden recorded before the tool was
     disabled, or a model that simply guesses the name, still reaches a tool
@@ -464,10 +462,10 @@ def _alias_prefix_for(
     equality matches. A multi-server gateway prefixes EVERY tool with
     ``{server}_``, so only exact ``{server}_{canonical}`` forms match —
     never bare equality, which would let canonical "email_read" bind to
-    server email's tool "read" (Bugbot multi-server bare-name collision).
+    server email's tool "read".
     Deliberately stricter than the allowlist's tool_name_matches, whose
-    any-suffix rule would also let canonical "read" steal tool "mark_read"
-    (Bugbot 54724cec). Returns None when observed is not this canonical.
+    any-suffix rule would also let canonical "read" steal tool "mark_read".
+    Returns None when observed is not this canonical.
 
     ``scope_server`` narrows which server prefix may match — each alias
     config belongs to ONE app, so without it two apps that both expose a
@@ -535,9 +533,9 @@ _TOOL_DESCRIPTION_FILENAMES = ("tool_descriptions.world.json", "tool_description
 # the file arrives from outside the container.
 _APP_DIR_NAME_RE = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 
-# Per-tool withholding for DELIVERED worlds, as `app:tool` lines in the SAME
+# Per-tool withholding for exported worlds, as `app:tool` lines in the SAME
 # file and behind the SAME flag as the whole-app opt-out. Unlike the .config
-# files above this one ships (the delivery tar excludes .apps_data/ wholesale),
+# files above this one ships (the export tar excludes .apps_data/ wholesale),
 # so it is the only place a recipient can see or change what a world withholds.
 #
 # Two readers, one file: start.sh consumes the bare `app` lines to skip launches
@@ -1116,13 +1114,13 @@ async def _install_tool_aliases(
 
     A config that matches no live tool is a WARNING, not a raise. The names
     are free-form text authored per task, so a tool renamed since authoring
-    is a routine slip — and this same code runs inside delivered bundles,
-    where raising here would take the customer's whole world down rather
+    is a routine slip — and this same code runs inside exported bundles,
+    where raising here would take the whole world down rather
     than degrade one rollout to canonical names. Genuinely ambiguous routing
     still fails closed via _validate_resolved_alias_map.
 
     Withholding has two sources and is resolved from their union: the .config
-    layers here, and the shipped ``app:tool`` file the delivered world arms with
+    layers here, and the shipped ``app:tool`` file the exported world arms with
     ``--disable_optional_mcp`` (see ``_effective_withheld_by_app``). Aliases only ever
     come from the .config layers, so a world can arrive with a withhold set and
     no configs at all — which is why the early return below tests both.
@@ -1162,9 +1160,7 @@ async def _install_tool_aliases(
         # alias under THAT server's prefix, and grading's apply_tool_remap
         # keys on this config's own app name — so the trajectory would never
         # normalize back to canonical and the rollout would grade against
-        # names that don't exist. Skip it loudly instead (Devin: "Alias
-        # normalization can diverge when config dir name is not the server
-        # name").
+        # names that don't exist. Skip it loudly instead.
         #
         # The same skip has to cover disables, and for the same reason: an
         # unscoped match would withhold whichever server happened to expose
@@ -1274,7 +1270,7 @@ async def _install_tool_aliases(
 def _validate_resolved_alias_map(
     resolved: dict[str, str], observed_names: Sequence[str]
 ) -> None:
-    """Reject a resolved map with ambiguous routing (Bugbot 92661daa).
+    """Reject a resolved map with ambiguous routing.
 
     Two failure modes, both fail-closed because a silently-shadowed tool
     would corrupt the rollout while looking healthy:
@@ -1927,8 +1923,7 @@ async def warm_and_check_gateway(
     ``tool_counts_by_server`` attributes every tool to the sole entry when it
     is given a one-element list, so handing it a narrowed list in a world with
     other serving apps would credit their tools to that one server and call it
-    ready while it served nothing (Bugbot: "Subset check misattributes server
-    readiness").
+    ready while it served nothing.
 
     With an empty ``required_servers`` this still performs one successful
     list_tools() before returning, so a proxy that cannot reach its backends
@@ -2047,7 +2042,7 @@ def _probe_client_config(name: str, server: MCPServerConfig) -> dict[str, Any]:
     server that is actually healthy as never-ready — the aggregated proxy, which
     is built from the full config, connects to it fine. Carrying the whole
     per-server config keeps the probe equivalent to how the gateway itself
-    connects (Devin: "Authenticated zero-tool servers fail readiness").
+    connects.
 
     Gateway-only keys are stripped for the same reason ``_serving_config_dict``
     strips them: FastMCP's config parser rejects fields outside its schema.
@@ -2223,8 +2218,7 @@ async def swap_mcp_app(config: MCPSchema, app: FastAPI) -> FastMCP:
             # live server, and reads len() to decide whether tools are served
             # {server}_-prefixed at all).
             #
-            # Filtering allow_zero_tools out of THIS list was the bug Bugbot
-            # caught as "Filtered names skip tool disables": a flagged app
+            # Filtering allow_zero_tools out of THIS list was a past bug: a flagged app
             # looked like no live server, so _install_tool_aliases dropped its
             # config — and the tools the world meant to withhold were served.
             # The very apps this flag exists for were the ones it broke.
@@ -2335,7 +2329,7 @@ async def swap_mcp_app(config: MCPSchema, app: FastAPI) -> FastMCP:
             # that now unwinds to the `if not published` path, which tears the
             # new app down and leaves the PREVIOUS gateway mounted and intact.
             # It can no longer strand a live gateway serving every tool
-            # unfiltered (Bugbot: "Alias failure skips allowlist middleware").
+            # unfiltered.
             #
             # Disables are installed inside, BEFORE the alias map resolves, so
             # that same abort path cannot leave a rollout serving a tool the
@@ -2374,9 +2368,7 @@ async def swap_mcp_app(config: MCPSchema, app: FastAPI) -> FastMCP:
             # disconnect (uvicorn cancels the `/apps` handler) would unwind
             # with the mount already pointing at the new app but `published`
             # still False — and the handler below would then reap the very
-            # gateway `/mcp` is serving, leaving a dead mount. Bugbot and Devin
-            # both caught exactly that when the old-lifespan teardown still sat
-            # in the middle of this block.
+            # gateway `/mcp` is serving, leaving a dead mount.
             current_mount = get_mcp_mount()
             if current_mount is None:
                 app.mount("/mcp", new_app)
