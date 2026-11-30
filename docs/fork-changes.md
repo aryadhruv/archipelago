@@ -40,8 +40,11 @@ differs from upstream as follows.
     `EvalHarness-ResearchAgent/1.0`.
   - Grading ids: `criterion_verifier`, `pass_ratio` (scoring),
     `grounded_recommendation_verifier`/`grounded_recommendation_score`
-    (reads `trajectory.output["grounding"]`), `pluggable_rubric`. Configs
-    that use the old ids must be updated.
+    (reads `trajectory.output["grounding"]`; its link check reads
+    `FIRECRAWL_API_KEY`), `pluggable_rubric`, and the office verifiers
+    `office_text_based_criterion`, `office_excel_content`,
+    `office_excel_formatting`, `office_pptx_content`,
+    `office_pptx_formatting`. Configs that use the old ids must be updated.
   - Other names: `get_agents_cwd`; `REPO_DIR` in the examples; the
     coordinator's per-VCA config dir `agent/`; the stirrup wording option
     `default`; the populate hook that receives S3 credentials is
@@ -52,19 +55,25 @@ differs from upstream as follows.
     code (gateway-routing and impersonation context, three trajectory-metadata
     flags now ignored if sent, a code-harness settings block and eval, a
     model-alias routing branch, per-model retry and family special cases,
-    harness declarations with no module); the old-layout container cleanup
+    harness declarations with no module, the direct-provider and
+    evaluation-gateway clients only those used, and settings nothing read);
+    env vars for removed servers in the MCP `extract_tools.py` scripts; empty
+    `psp_seed/` dirs; the old-layout container cleanup
     in the examples; the per-server deployment docs and `smoke_test/` suites
     (they needed an untracked manifest); `Dockerfile.doc-tools-test`; the
     vendored shared package's CI, migration, UI-generator and unused
     sub-packages; two upstream-internals docs; `CITATION.cff` and the
     README's paper, disclaimer and dataset sections.
-  - `examples/hugging_face_task` needs `HF_DATASET` set to the dataset repo id.
+  - `examples/hugging_face_task` needs `HF_DATASET` set to the dataset repo id
+    and a task (first argument or `HF_TASK`); its all-servers config is
+    `mcp_config_all_servers.json`.
   - Environment test fixtures start servers from the in-image venvs.
   - Upgrading: stop any stack started before the rename (`docker compose ls`,
     then `docker compose -p <old project> down`), since it keeps holding the
     port and the new project name can't reach it; rename any
     `*_BASE_IMAGE`/`*_APT_MIRROR` overrides to the `EVAL_HARNESS_` names
-    (old ones are ignored); rebuild the environment image (old tags and grid
+    and grading's Firecrawl key to `FIRECRAWL_API_KEY` (old ones are
+    ignored); rebuild the environment image (old tags and grid
     rows that name them aren't migrated); re-run `uv sync --locked` in every
     project.
 
