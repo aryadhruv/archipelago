@@ -43,8 +43,8 @@ from loguru import logger
 
 from runner.utils.sandbox_files import upload_archive_to_filesystem
 
-# The runner builds the gateway URL as f"{sandbox_url}/mcp/" (agents/
-# modal_labs.py and runner/k8s_worker.py). AgentRunInput carries no sandbox
+# The deploy entrypoint builds the gateway URL as f"{sandbox_url}/mcp/".
+# AgentRunInput carries no sandbox
 # URL of its own, so the origin is recovered by stripping that suffix rather
 # than by widening a model shared with every other agent.
 _GATEWAY_SUFFIX = "/mcp/"

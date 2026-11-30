@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings
 # Backend-resolved LLM Gateway routing decision for this trajectory's
 # orchestrator-model + workload tuple. Set at the worker entrypoint from
 # the agent-config response. Read by `Settings.is_gateway_routed` so the
-# worker doesn't need PostHog connectivity. Defaults to None which the
+# worker doesn't need flag-service connectivity. Defaults to None which the
 # gate treats as False (fail-closed) — keeps traffic on LiteLLM when an
 # older server omits the field. Lives in this module (not decorators.py)
 # because decorators imports from metrics which imports from settings —
@@ -31,7 +31,7 @@ DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S = 30
 # `Settings.resolve_priority` so the worker doesn't need to mirror the
 # server-side workload → priority dict (the server is the single source of
 # truth). Server also runs
-# the LLM_GATEWAY_PRIORITY_OVERRIDE PostHog emergency-lane check, so the int
+# the LLM_GATEWAY_PRIORITY_OVERRIDE server-side flag check, so the int
 # threaded here already reflects any active override. Defaults to None,
 # which the resolver treats as P3 (middle) — matches the previous
 # "unknown workload" behavior when an older server omits the field.
@@ -99,8 +99,8 @@ class Settings(BaseSettings):
 
     # Dual-write trajectory logs to S3; peer of API_LOGGING. Gates BOTH the
     # s3_log_sink registration (logging/main.py) AND the register()/finalize() wiring
-    # (modal_labs), so the two can't diverge — no empty manifest is ever sealed when off.
-    # Independent of the server-side TRAJECTORY_LOGS_S3_WRITE PostHog flag, which controls
+    # (deploy entrypoint), so the two can't diverge — no empty manifest is ever sealed when off.
+    # Independent of the server-side TRAJECTORY_LOGS_S3_WRITE flag, which controls
     # per-campaign policy minting; both must be on to actually write.
     S3_LOGGING: bool = False
 
@@ -128,7 +128,7 @@ class Settings(BaseSettings):
     # Upstream LLM gateway (priority queue + backend abstraction in front of
     # the LiteLLM proxy). Active in DEV and PROD when secrets are present —
     # see is_gateway_routed. The backend resolves the per-(model, workload)
-    # PostHog rule and threads the decision via gateway_routing_enabled_ctx.
+    # server-side flag and threads the decision via gateway_routing_enabled_ctx.
     LLM_GATEWAY_API_BASE: str | None = None
     LLM_GATEWAY_API_KEY: str | None = None
 
@@ -145,7 +145,7 @@ class Settings(BaseSettings):
           3. ``LLM_GATEWAY_API_BASE`` starts with ``https://`` — rejects
              plaintext + placeholder shapes seen in telemetry.
           4. ``gateway_routing_enabled_ctx.get() is True`` — backend-resolved
-             PostHog decision for this trajectory's
+             server-side flag decision for this trajectory's
              (orchestrator_model, workload) tuple. ``None`` (older server)
              or ``False`` (kill switch on) both fall through to LiteLLM.
 
@@ -162,7 +162,7 @@ class Settings(BaseSettings):
     def priority_for_workload(self, workload: str | None) -> int:
         """Resolve the X-Priority bucket (0..5) applied to gateway-bound calls.
 
-        The backend runs the full resolution (PostHog override → workload
+        The backend runs the full resolution (server-side flag override → workload
         dict → default P3) once per dispatch and threads the int here via
         `priority_ctx`. `workload` is retained in the signature for call-site
         parity with the metric tags but is not used for lookup — the dict
@@ -196,8 +196,8 @@ class Settings(BaseSettings):
 
         X-Priority resolution order:
           1. Explicit `priority` kwarg (0..5) — caller override wins locally
-          2. Backend-threaded `priority_ctx` value (already includes PostHog
-             LLM_GATEWAY_PRIORITY_OVERRIDE emergency-lane resolution)
+          2. Backend-threaded `priority_ctx` value (already includes the
+             LLM_GATEWAY_PRIORITY_OVERRIDE server-side flag)
           3. Default P3 (middle — older server / unset ctx)
 
         `workload` is forwarded as the observability-only `X-Workload` header so
@@ -264,17 +264,6 @@ class Settings(BaseSettings):
                 body.setdefault("timeout", int(call_timeout))
                 kwargs["extra_body"] = body
                 kwargs["timeout"] = call_timeout + DIRECT_PROXY_CLIENT_RESPONSE_BUFFER_S
-
-    # Retained for the deploy secret pipeline only. EAP (`anthropic_eap/*`)
-    # models now use the standard ANTHROPIC_API_KEY via the LiteLLM /anthropic
-    # passthrough, so this key is no longer read for model routing; the field
-    # stays so the injected env var still validates.
-    ANTHROPIC_EAP_API_KEY: str | None = None
-
-    # Distinct credential for claude-fable-5 (gated to a workspace with data
-    # retention enabled). Same rationale as the EAP key: the direct-Anthropic
-    # backend uses it for `anthropic/claude-fable-5`.
-    ANTHROPIC_FABLE_5_API_KEY: str | None = None
 
     # Scraping / web content
     ACE_FIRECRAWL_API_KEY: str | None = None

@@ -8,7 +8,7 @@ from typing import Any
 
 # Answer material in a Harbor bundle, relative to its root. Long-horizon tasks keep a
 # reference and verifier per step (steps/<n>/solution, steps/<n>/tests), and a root
-# golden patch is a reference the AutoQC resolver also recognises. The populate filter
+# golden patch is a reference QA tooling also recognises. The populate filter
 # and the in-sandbox probe in harbor_answer_isolation apply this same rule.
 _ANSWER_DIRS = frozenset({"solution", "tests"})
 _ROOT_ANSWER_FILES = frozenset({"golden.patch", "golden_patch"})

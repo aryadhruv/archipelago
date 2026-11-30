@@ -81,7 +81,7 @@ def setup_logger() -> None:
         # same ephemeral filter. Gated on its OWN toggle (not API_LOGGING) so S3 keeps
         # working once PG logging is turned off. No-op unless the server also minted a
         # policy for the trajectory (s3_log_writer.is_enabled); register()/finalize() are
-        # gated on the same S3_LOGGING toggle (modal_labs) so no empty manifest is sealed.
+        # gated on the same S3_LOGGING toggle (deploy entrypoint) so no empty manifest is sealed.
         from .s3_log_writer import s3_log_sink  # import-check-ignore
 
         logger.add(
@@ -162,7 +162,7 @@ async def teardown_logger(trajectory_id: str | None = None) -> None:
 
     The CAS ledger drains first, on *every* call rather than once per container.
     This is the only seam every exit path shares -- the CLI reaches it through
-    ``run_and_persist``, and modal_labs / k8s_worker / harbor call it directly --
+    ``run_and_persist``, and the deploy entrypoint and harbor call it directly --
     so anywhere else would leave production draining nothing. Draining per
     trajectory rather than behind the ref-count is deliberate: a sibling still
     running is no reason to sit on this trajectory's events while the container

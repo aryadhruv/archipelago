@@ -96,7 +96,7 @@ BASE_TAGS = [
 # Modal batch lane (function) name, set at run_agent entry so environment-sandbox
 # metrics can be split by parent batch function. Modal 1.4.x exposes no
 # current-function-name accessor, so run_agent resolves the @app.function
-# entrypoint from the call stack (batch_baseten, agent, remix_agent, ...).
+# entrypoint from the call stack.
 modal_function_ctx: ContextVar[str | None] = ContextVar(
     "modal_function_ctx", default=None
 )

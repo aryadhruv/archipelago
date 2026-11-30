@@ -67,8 +67,7 @@ from runner.utils.sandbox_files import (
     upload_archive_to_filesystem,
 )
 
-# Twin of scripted_turns_agent.constants.FILESYSTEM_ROOT; that package is outside
-# the published agent set, so it cannot be imported here.
+# Sandbox filesystem mount root.
 FILESYSTEM_ROOT = "/filesystem"
 
 _BYTES_PER_MB = 1024 * 1024
@@ -284,8 +283,8 @@ def build_turn_archive(
 def sandbox_url_from_gateway(mcp_gateway_url: str | None) -> str:
     """Derive the sandbox root from the MCP gateway URL.
 
-    The gateway URL is built as ``f"{sandbox_url}/mcp/"`` in every launch path
-    (`modal_labs.py`, `runner/k8s_worker.py`), and the sandbox root is not passed
+    The gateway URL is built as ``f"{sandbox_url}/mcp/"`` by the deploy
+    entrypoint, and the sandbox root is not passed
     to agents separately — so trimming that suffix is how an agent addresses the
     runner's own API without widening `AgentRunInput`.
     """
@@ -312,8 +311,7 @@ async def upload_turn_archive(
     """Upload one turn's archive into the sandbox filesystem; return files added.
 
     Thin wrapper over the shared ``upload_archive_to_filesystem``. The body
-    moved to ``runner/utils`` so the published agents can reuse it without
-    importing this package; the translation back to ``TurnFileStagingError``
+    moved to ``runner/utils`` so other agents can reuse it; the translation back to ``TurnFileStagingError``
     keeps this agent's failure handling (`main.py`'s `except`) unchanged.
     """
     try:

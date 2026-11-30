@@ -37,8 +37,8 @@ from runner.utils.settings import get_settings
 def _trajectory_llm_target_kwargs() -> dict[str, Any]:
     """Resolve the LLM Gateway workload + campaign_id for Files API calls.
 
-    These helpers all run inside a trajectory worker (modal_labs sets the
-    ContextVars at the worker entrypoint), so file uploads + deletions
+    These helpers all run inside a trajectory worker (the deploy entrypoint
+    sets the ContextVars), so file uploads + deletions
     should ride on the same X-Priority bucket as the actual chat-completion
     call. Without this, file ops land at P3 default while the corresponding
     inference call gets P0/P1 — one trajectory mixes priority classes.

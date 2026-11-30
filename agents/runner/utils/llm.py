@@ -1485,7 +1485,7 @@ def _estimate_call_cost_usd(
         in_tokens = max(1, len(str(messages)) // 4)  # ~4 chars/token fallback
     # Different call shapes cap output under different keys: max_tokens (chat),
     # max_completion_tokens (newer chat), max_output_tokens (Responses API).
-    # Honor all three so the reservation isn't under-sized (BugBot).
+    # Honor all three so the reservation isn't under-sized.
     max_out = (
         kwargs.get("max_tokens")
         or kwargs.get("max_completion_tokens")
@@ -1520,7 +1520,7 @@ def compute_call_cost_usd(
     chat-completions shape (prompt/completion_tokens) and the Responses-API shape
     (input/output_tokens). Returns ``None`` when usage is missing/unreadable, so
     the caller can settle at the reserved worst-case instead of $0 — real spend
-    must never be counted as free (BugBot). `rate_overrides` (caller-supplied)
+    must never be counted as free. `rate_overrides` (caller-supplied)
     wins over the model_rates_ctx/heuristic cache rates below, same as it wins
     inside `_model_rates` for input/output."""
     if response is None:
@@ -1667,7 +1667,7 @@ def _build_cas_spend_headers(
     Used both as LiteLLM ``extra_headers`` (when a proxy/gateway ``api_base`` is
     set) and as the ledger tag source for ``record_cas_success``. Attribution
     must not depend on routing config — without a proxy we still know the
-    campaign / trajectory from ContextVars (see ``cas_direct_emit._spend_tags``).
+    campaign / trajectory from ContextVars.
     """
     hdrs = dict(existing or {})
     hdrs.pop("triggered_by", None)
@@ -2003,7 +2003,7 @@ async def generate_response(
         cas_call_id, cas_attempt = correlation_from_spend_headers(spend_headers)
         # `kwargs["api_key"]` is the shared proxy/gateway credential
         # `apply_llm_target` authenticated with; dropping it once took
-        # trajectory attribution from 100% to 0%, because this file bypasses CasBridge and
+        # trajectory attribution from 100% to 0%, because this file bypasses the proxy bridge and
         # so has no response-header fallback. See `shared_credential_fields`.
         #
         # Gateway/proxy keys are CAS-denylisted, so they are not derived.
@@ -2187,7 +2187,7 @@ async def call_responses_api(
         cas_call_id, cas_attempt = correlation_from_spend_headers(spend_headers)
         # `kwargs["api_key"]` is the shared proxy/gateway credential
         # `apply_llm_target` authenticated with; dropping it once took
-        # trajectory attribution from 100% to 0%, because this file bypasses CasBridge and
+        # trajectory attribution from 100% to 0%, because this file bypasses the proxy bridge and
         # so has no response-header fallback. See `shared_credential_fields`.
         #
         # Gateway/proxy keys are CAS-denylisted, so they are not derived.

@@ -115,12 +115,9 @@ CONTEXT_WINDOW_TOKENS: dict[str, int] = {
     # Provider-specific caps that differ from the model's home API go here as
     # "provider/model" keys; they win over the bare id.
     "vllm/nemotron-3.5-super": 262_144,  # max_model_len; vllm/ is per route, not a lane
-    "deepcogito/vg-super35": 262_144,
-    "deepcogito/vg-rl-super35-step100": 262_144,
     "openrouter/nvidia/nemotron-3.5-super-vl": 262_144,
     "vercel/nvidia/nemotron-3.5-super-vl": 262_144,
     "baseten/nvidia/nvidia-nemotron-3.5-super-vl-120b-a12b": 262_144,
-    "baseten/nvidia/nvidia-nemotron-3.5-bolt-74b-a9b-24gb": 262_144,
     # Reflection Beam: 1_048_576 is input plus output; output max is 131_072.
     "reflection/beam-501b-a23b": 917_504,
     "openrouter/reflection/beam-1.0-501b-a23b": 917_504,

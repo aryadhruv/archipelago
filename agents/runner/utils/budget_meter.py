@@ -312,7 +312,7 @@ async def set_budget_total(
     A real cap is written unconditionally — the DB is authoritative. The sentinel is
     written **NX**, i.e. it may only fill an ABSENT key: hydration can run from a stale
     durable read (respawn arming, runner-triggered repair), and overwriting a live cap
-    with "unenforced" would silently disable gating for the whole batch (bugbot). Losing
+    with "unenforced" would silently disable gating for the whole batch. Losing
     that race the other way just means Redis briefly keeps a cap the DB no longer has,
     which errs toward enforcing.
 
@@ -323,7 +323,7 @@ async def set_budget_total(
     both directions — it cannot replace the sentinel a sampling batch already wrote
     (leaving it ungated), and an unconditional write would clobber a live budget with
     0 and deny the batch until the TTL lapsed, since the rehydrate check repairs
-    None-vs-set but not 0-vs-positive (bugbot).
+    None-vs-set but not 0-vs-positive.
 
     ``replace`` writes the sentinel over whatever is there. Only for a batch whose
     durable row says the platform must not cap it at all (CAS is its only meter), so a
@@ -521,8 +521,8 @@ async def hydrate_if_stale(
     Cost to the one worker that wins the lock: it awaits the request, bounded hard by
     ``HYDRATE_REQUEST_TIMEOUT_SECONDS``. That bound lives here rather than in the caller
     because the injected callback may retry internally (the runner's HTTP helper does),
-    which would otherwise stretch a "quick" repair into tens of seconds on the LLM path
-    (bugbot). Every other worker returns immediately at the lock.
+    which would otherwise stretch a "quick" repair into tens of seconds on the LLM path.
+    Every other worker returns immediately at the lock.
 
     ``request_hydration`` is injected so this module keeps its runner-safe dependency set
     (redis/pydantic/loguru) — it must never learn about HTTP or server config.

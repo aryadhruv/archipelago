@@ -452,12 +452,11 @@ class StirrupAgent:
             default=SUMMARIZE_FLATTENED,
         )
         # AA GDPval-AA v2's sixth tool. Default off: handing every model a
-        # give-up tool would change the toolbelt for existing GDPval and
-        # RedlineBench worlds, so parity is opt-in per world.
+        # give-up tool would change the toolbelt for existing worlds, so parity is opt-in per world.
         self.enable_abandon_task: bool = _coerce_bool(
             config.get("enable_abandon_task"), default=False
         )
-        # Opt-in: AutoQC and judges render trajectory_output whole into prompts.
+        # Opt-in: QA tooling and judges render trajectory_output whole into prompts.
         self.record_tool_declarations: bool = _coerce_bool(
             config.get("record_tool_declarations"), default=False
         )
@@ -2143,7 +2142,7 @@ class StirrupAgent:
             elif self._budget_final_turn_taken and self.cost_accounting_active:
                 # Accounting-mode exhaustion stays FAILED even under
                 # complete_on_budget_exhausted (that flag is about the wall clock
-                # and turn cap; RedlineBench uses no accounting mode).
+                # and turn cap).
                 logger.error(
                     f"Not finished after exhausting cost budget of "
                     f"${self.cost_budget_usd:.4f}"
