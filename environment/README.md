@@ -58,13 +58,12 @@ A headless RL environment gateway designed to run in a Docker container. It serv
    started afterwards run the new code. To keep a batch of runs on one build,
    tag it and set `ENV_IMAGE` (e.g. `ENV_IMAGE=eval-harness-environment:<sha>`),
    always with `--no-build`: building with `ENV_IMAGE` set overwrites that tag.
-   The examples read `ENV_PORT` and skip their build when `ENV_IMAGE` is set.
    If you set `ENV_URL` instead, its port must match `ENV_PORT`.
 
    Pitfalls:
    - Set `ENV_PORT` and `ENV_IMAGE` in the shell, not in `environment/.env`.
      Compose reads that file for its own variables too, so a port there
-     applies to every environment, and the examples don't see it.
+     applies to every environment, and the runners don't see it.
    - Leave `COMPOSE_PROJECT_NAME` unset (or pass `-p eval-harness-<port>`). It
      overrides the per-port project name, so every environment would share
      one project and `down` in one would stop them all.

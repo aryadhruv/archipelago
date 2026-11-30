@@ -77,7 +77,7 @@ def compose_env(port: int, image: str) -> dict[str, str]:
 
 
 def ensure_env_file() -> None:
-    """Compose reads environment/.env; create it like the examples do."""
+    """Compose reads environment/.env; create it if missing."""
     env_file = ENVIRONMENT_DIR / ".env"
     if env_file.exists():
         return

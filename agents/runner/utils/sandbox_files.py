@@ -58,7 +58,7 @@ async def upload_archive_to_filesystem(
 
     Retrying is safe: `/data/populate` extracts to fixed paths, so a repeat writes
     the same bytes to the same places. Same posture as the rest of the repo —
-    callers own their retry loops (see CLAUDE.md on LLM retry ownership).
+    callers own their retry loops.
 
     Never logs the bearer token or the archive body — only counts and byte totals,
     which is what a run being debugged actually needs.

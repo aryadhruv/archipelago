@@ -7,14 +7,14 @@ grid resumes where it left off.
 ```bash
 cd grid
 uv sync --locked
-uv run --locked python -m grid validate ../examples/grid/grid_text.json
-uv run --locked python -m grid run ../examples/grid/grid_text.json
-uv run --locked python -m grid status ../examples/grid/grid_text.json
-uv run --locked python -m grid serve ../examples/grid/grid_text.json   # dashboard API on 127.0.0.1:7070 (not 7000: macOS AirPlay listens there)
+uv run --locked python -m grid validate <grid.json>
+uv run --locked python -m grid run <grid.json>
+uv run --locked python -m grid status <grid.json>
+uv run --locked python -m grid serve <grid.json>   # dashboard API on 127.0.0.1:7070 (not 7000: macOS AirPlay listens there)
 ```
 
 `agents/.env` and `grading/.env` need the provider keys for the models and the
-judge, as for the examples. Each runner reads its own file, and so does the
+judge. Each runner reads its own file, and so does the
 simulated human (`human`, below), from `agents/.env`. The grid itself never
 reads keys. `validate` asks each runner whether its keys are present and
 prints only the key names that are missing. For `openrouter/` models it also
@@ -84,7 +84,7 @@ Keep real inputs and outputs outside the repository. Point `inputs` and
 | `port_base` | 8100 | Ports are taken from here up, skipping busy ones |
 | `judge` | required | `{"model": ..., "extra_args": ...}` |
 | `agent_config` | `defaults/agent_config.json` | react_toolbelt_agent, 50 steps, 1 h wall clock, append-only scratchpad on (a custom `agent_config` turns it off unless it sets `"scratchpad": true`) |
-| `system_prompt` | `defaults/system_prompt.md` | The prompt from the examples with a short "Working on your own" section (text messages aren't read until `final_answer`, so ask with a tool if one is given; files are in the filesystem; save files with a tool), plus `defaults/scratchpad_prompt.md` when the scratchpad is on |
+| `system_prompt` | `defaults/system_prompt.md` | A task prompt with a short "Working on your own" section (text messages aren't read until `final_answer`, so ask with a tool if one is given; files are in the filesystem; save files with a tool), plus `defaults/scratchpad_prompt.md` when the scratchpad is on |
 | `mcp_config` | `defaults/mcp_config.json` | All nine servers, each with its own venv Python over stdio |
 | `eval_configs`, `scoring_config` | `defaults/` | `output_llm` criteria, plain average |
 | `env_image` | built from the checked-out `environment/` and `mcp_servers/` | Pin an existing image |
@@ -289,5 +289,3 @@ left out of the score and reported as `gave_up`, and `errors` counts the extra
 attempts, so a flaky provider is visible without lowering the score. A run
 passes at `pass_score`.
 
-How every dashboard number is calculated and aggregated, with its caveats:
-[`docs/grid-analytics.md`](../docs/grid-analytics.md).
