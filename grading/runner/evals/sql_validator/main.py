@@ -10,8 +10,6 @@ async def sql_validator_eval(input: EvalImplInput) -> VerifierResult:
     Execute SQL query on snapshot database and compare with expected result.
 
     Validates that SQL query returns expected value.
-
-    Port of: verifier/runner/verification/verifiers/config/sql_verifier.py
     """
     try:
         # Validate helper results

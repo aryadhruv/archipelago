@@ -91,8 +91,6 @@ def no_deliverable_result(
     case can be found later, for example to separate a genuinely empty attempt
     from one where the environment gave the agent nothing to work with.
 
-    Lifted from `agentic_verifier._no_deliverable`.
-
     Raises:
         ValueError: if ``values`` carries a score key or an ungradeable marker.
             This row is scored and is not ungradeable, so both are this

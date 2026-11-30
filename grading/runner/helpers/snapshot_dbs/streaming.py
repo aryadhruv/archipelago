@@ -829,9 +829,8 @@ def _extract_table_names_from_code(code: str) -> set[str]:
         # its first space: Frappe/ERPNext DocType tables are all `tab<DocType>`,
         # so ``FROM `tabJournal Entry` `` resolved to `tabjournal` — a name no
         # snapshot contains. The filtered load then matched nothing and
-        # `db_code_verifier` returned ERROR against a healthy snapshot. That was
-        # 454 of 1,131 such errors over three days (40%), from six verifiers,
-        # against snapshots demonstrably holding `tabJournal Entry` and hundreds
+        # `db_code_verifier` returned ERROR against a healthy snapshot, one
+        # holding `tabJournal Entry` and hundreds
         # of its siblings. `"Sales Invoice"` -> `sales` was the same defect.
         #
         # `db_code_verifier` now recovers that case by reloading unfiltered, so

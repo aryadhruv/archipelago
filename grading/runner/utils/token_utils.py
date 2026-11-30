@@ -67,8 +67,7 @@ def _context_lookup_provider(model: str) -> str | None:
 # We apply a conservative multiplier to avoid exceeding context limits.
 CONSERVATIVE_TOKEN_MULTIPLIER_MODELS = {
     "gemini": 1.9,  # Gemini tokenizer seems to produce atleast ~50% more tokens than tiktoken
-    # Billed prompt_tokens for claude-sonnet-5-5 judge calls ran ~1.6x litellm's
-    # cl100k estimate (up to ~1.9x), measured on prod grading runs in Oct 2026.
+    # Billed prompt_tokens for Claude judge calls run ~1.6x litellm's cl100k estimate (up to ~1.9x).
     "claude": 1.9,
 }
 

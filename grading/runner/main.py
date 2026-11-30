@@ -9,11 +9,6 @@ from loguru import logger
 from pydantic import TypeAdapter
 
 from runner.concurrency import _get_eval_semaphore, _get_global_semaphore
-
-try:
-    from runner.evals.agentic_verifier.live_apps import release as release_live_apps
-except ImportError:  # local builds ship without the agentic verifier
-    release_live_apps = None
 from runner.evals.models import EvalConfig, EvalImplInput
 from runner.helpers.db_diff.main import cleanup_source_files
 from runner.helpers.models import HelperIds
@@ -725,8 +720,6 @@ async def main(
             # next run's age sweep, so disk on a warm grading container is
             # bounded by one run's snapshots.
             cleanup_source_files(helper_results.get(HelperIds.DB_DIFF))
-            if release_live_apps is not None:
-                await release_live_apps(grading_run_id)
 
         logger.info(
             f"[GRADING][END] Finished grading run {grading_run_id}: "

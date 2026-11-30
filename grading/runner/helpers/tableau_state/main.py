@@ -37,7 +37,7 @@ TABLEAU_DB_PATHS = [
     # Note: Do NOT include generic "data.db" - it would match other apps' databases
 ]
 
-# Schema definitions matching the tableau server's mcp_servers/tableau/db/models.py
+# Schema definitions matching the Tableau app's database models
 TABLE_SCHEMAS: dict[str, list[str]] = {
     "sites": [
         "id",

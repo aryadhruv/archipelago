@@ -1380,9 +1380,7 @@ async def call_llm(
         hdrs.pop("root_pipeline_run_id", None)
         if root_pipeline_run_id := root_pipeline_run_id_ctx.get():
             hdrs["root_pipeline_run_id"] = root_pipeline_run_id
-        # Rides the existing `purpose` tag, overwriting any value already
-        # there: for synth spend the delivery/R&D split is the slice that
-        # has to survive into billing.
+        # Overwrites the `purpose` tag: the purpose tag must survive into cost attribution.
         if (synth_spend_purpose := synth_spend_purpose_ctx.get()) and (
             hdrs["service"] == "synthetic" or triggered_by_ctx.get() == "synth"
         ):

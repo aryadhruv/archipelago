@@ -512,8 +512,7 @@ def _extract_paragraph(p: Element, comments_by_id: dict[str, str]) -> dict[str, 
         # Upstream's own predicates, deliberately NOT derived from `segments`
         # or `comment_ids`: a paragraph whose MARK was inserted or deleted
         # carries `w:ins` under `w:pPr/w:rPr` and produces no segment at all
-        # (48 of 328 paragraphs on a real turn-2 contract; the document-level
-        # `revisions` list still carries it), and a point comment leaves a
+        # (the document-level `revisions` list still carries it), and a point comment leaves a
         # `w:commentReference` with no range to record.
         "has_revisions": _has_descendant(p, _REVISION_TAGS),
         "has_comments": _has_descendant(p, _COMMENT_TAGS),
@@ -646,9 +645,8 @@ def _load_comments(
         # EVERY paragraph of the body, not just the first: Word keys
         # `w15:commentEx` off the comment's LAST paragraph, so indexing only
         # the first silently drops the parentage of every multi-paragraph
-        # comment (2 of 30 on a real turn-3 contract, taking 2 of its 3
-        # replies with them). paraIds are document-unique, so the wider index
-        # cannot collide.
+        # comment and its replies. paraIds are document-unique, so the wider
+        # index cannot collide.
         for body_para in c.iter(qn("w:p")):
             para_id = body_para.get(f"{{{_W14_NS}}}paraId")
             if para_id is not None:

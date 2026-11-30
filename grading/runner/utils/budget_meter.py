@@ -1,11 +1,6 @@
-"""Per-cost-unit LLM spend meter, backed by Redis — the shared guardrail core.
+"""Shared Redis spend meter; a copy of agents/runner/utils/budget_meter.py.
 
-CANONICAL SOURCE — vendored verbatim into the agents and grading runners by
-``scripts/vendor_budget_meter.py`` (parity-tested); edit only this file.
-Client-injected: every op takes an async Redis client (or ``None``) so the three
-consumers (server, agents runner, grading runner) pass their own.
-
-Model: the Postgres ``budget_state`` column is the source of truth; Redis is a 2-day cache.
+Model: a durable store is the source of truth; Redis is a 2-day cache.
 ``budget_total:{unit}`` holds the cap, ``tc:<lane>:{unit}`` accrues real cost per settled
 call for each lane in ``LANES`` (mirrored to Postgres via GREATEST),
 ``est:untracked:{unit}`` is a side ledger for unreadable-usage calls,

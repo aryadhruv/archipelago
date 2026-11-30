@@ -268,7 +268,7 @@ def apply_tool_remap(
 
 
 # Platform gateway CLI: CLI-style agents (codex / cursor / claude_code / opencode /
-# gemini_cli / toolbelt / antigravity, etc.) invoke MCP tools via a shell command
+# gemini_cli / toolbelt, etc.) invoke MCP tools via a shell command
 # `mcp_cli --method=execute --connector=<c> --tool=<NAME> --params=<JSON>` instead of a
 # native tool call (grammar documented in agents/runner/agents/registry.py).
 # Without unwrapping, the recorded tool call is the shell runner (e.g. run_command) and

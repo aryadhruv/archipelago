@@ -217,7 +217,7 @@ def baseline_removal(
     governs. For a continuation the practical effect is small and the reason is
     worth stating exactly, because the obvious one is wrong: a continuation row
     carries `world_snapshot_id = NULL` and `task_data_id = parent.trajectory_snapshot_id`
-    (`orchestration/trajectories/db.py`), and `get_snapshot_ids` then rewrites the
+    (set by the platform), and `get_snapshot_ids` then rewrites the
     task half to the ROOT task snapshot while leaving the world half NULL. So the
     graded baseline is that task snapshot ALONE — there is no world layer in it to
     restore anything. Keeping its targets is therefore close to a no-op, since a

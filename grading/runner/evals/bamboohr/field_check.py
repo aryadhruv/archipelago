@@ -4,7 +4,7 @@ This verifier provides a simple dropdown interface for domain experts to check
 any BambooHR field without writing SQL. The dropdown selection maps to
 pre-defined SQL queries verified against the actual BambooHR SQLAlchemy schema.
 
-Schema Reference (from the hr-apps server's mcp_servers/bamboohr/db/models.py):
+Schema Reference (from the BambooHR app's SQLAlchemy models):
 - employees: id, employee_number, first_name, last_name, status, department, job_title,
              location, hire_date, supervisor_id, work_email, salary, etc.
 - time_off_requests: id, employee_id, type_id, policy_id, start_date, end_date, amount,

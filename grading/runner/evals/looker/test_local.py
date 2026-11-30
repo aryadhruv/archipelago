@@ -20,13 +20,13 @@ from runner.helpers.looker_state.main import cleanup_looker_state, looker_state_
 def create_mock_looker_db() -> bytes:
     """Create a mock Looker SQLite database with sample data.
 
-    Based on MI42 (Churn Prediction) task data.
+    Uses churn-prediction sample data.
     """
     with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
         conn = sqlite3.connect(f.name)
         cursor = conn.cursor()
 
-        # Create customer_transaction_data table (MI42 task)
+        # Create customer_transaction_data table
         cursor.execute("""
             CREATE TABLE customer_transaction_data (
                 transaction_id INTEGER PRIMARY KEY,

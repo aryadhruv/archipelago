@@ -165,10 +165,9 @@ JSON_DENYLIST_FILENAMES = {
 # Where application state lives. This is an ALLOWLIST on purpose: a denylist
 # only ever excludes the harness artifacts someone already thought of, and the
 # snapshot is an agent-writable filesystem, so the next unlisted path silently
-# becomes "application state" again. Measured over 30 days of production scans,
-# a denylist of harbor/ + filesystem/skills/ still admitted 169 of 894 distinct
-# JSON paths that were the agent's own scratch (filesystem/work/, tmp/, build/,
-# scratch/, qb/) -- the same class of defect as the agent transcript that
+# becomes "application state" again. A denylist of harbor/ + filesystem/skills/
+# still admitted many JSON paths that were the agent's own scratch
+# (filesystem/work/, tmp/, build/, scratch/, qb/) -- the same class of defect as the agent transcript that
 # motivated the exclusion in the first place.
 #
 # Files outside this root are not ungraded: snapshot_diff still diffs them at

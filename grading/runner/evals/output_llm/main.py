@@ -62,8 +62,6 @@ async def llm_judge_eval(input: EvalImplInput) -> VerifierResult:
     Grade agent output using LLM judge.
 
     Evaluates agent's final answer and artifacts against criteria.
-
-    Port of: verifier/runner/verification/verifiers/config/output_llm.py
     """
     # Extract verifier_values safely (may be None)
     verifier_values = input.verifier.verifier_values or {}

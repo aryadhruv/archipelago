@@ -1,7 +1,4 @@
-"""Task Score Unweighted + Universal Penalty scoring method.
-
-Port of: verifier/runner/utils/scoring/calculation.py
-"""
+"""Task Score Unweighted + Universal Penalty scoring method."""
 
 from typing import Any
 

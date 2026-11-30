@@ -142,10 +142,6 @@ class Settings(BaseSettings):
     LLM_GATEWAY_API_BASE: str | None = None
     LLM_GATEWAY_API_KEY: str | None = None
 
-    # HarmBench copyright reference MinHash bundle: s3:// URI or local path.
-    # Unset resolves to the env's snapshots bucket (see harmbench_copyright.reference_uri).
-    HARMBENCH_COPYRIGHT_REFERENCE_URI: str | None = None
-
     def is_gateway_routed(self) -> bool:
         """True only when the gateway is configured AND the backend resolved
         gateway routing as enabled (kill switch off) for this grading
@@ -259,8 +255,7 @@ class Settings(BaseSettings):
             # with no X-Work-Unit. Log the resolved value (None means the ctx
             # was never set at the worker entrypoint) to pinpoint the gap.
             logger.debug(f"queue_monitor X-Work-Unit resolved={work_unit}")
-            # rfc/2026-07-01-llm-gateway-caller-supplied-timeout.md. Read T
-            # BEFORE widening our own deadline — the header must stay at T.
+            # Send the caller's timeout T before widening our own deadline; the header stays at T.
             call_timeout = kwargs.get("timeout")
             if isinstance(call_timeout, (int, float)) and call_timeout > 0:
                 hdrs.setdefault("X-Gateway-Timeout-S", str(int(call_timeout)))
@@ -281,9 +276,6 @@ class Settings(BaseSettings):
 
     # Scraping / web content (used by grounded recommendation link verification)
     FIRECRAWL_API_KEY: str | None = None
-
-    # claude_code judge attempt with no message for this long is stopped and retried; 0 disables.
-    AGENTIC_VERIFIER_STALL_SECONDS: int = 600
 
 
 @cache

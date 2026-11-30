@@ -72,7 +72,7 @@ def grading_harness_tags(service: str) -> dict[str, str]:
         "triggered_by": triggered_by,
         "pipeline_run_id": pipeline_run_id_ctx.get(),
         "root_pipeline_run_id": root_pipeline_run_id_ctx.get(),
-        # Same condition call_llm applies: synth spend keeps its delivery/R&D split.
+        # Same condition call_llm applies: the purpose tag must survive into cost attribution.
         "purpose": synth_spend_purpose_ctx.get()
         if service == "synthetic" or triggered_by == "synth"
         else None,

@@ -48,11 +48,9 @@ dependencies = [
     "formulas>=1.2.0",               # For evaluating Spreadsheets formulas in spreadsheet_verifier
     "playwright>=1.49.0",            # Drives a live headless browser for browser-based verifiers
     "claude-agent-sdk==0.2.86",
-    "google-antigravity==0.1.11",
     "mcp>=1.23.0,<2",
     "transformers==5.10.2",
     "sentencepiece==0.2.1",
-    "datasketch==2.0.0",           # HarmBench copyright MinHash grader
     "spacy==3.8.16",
     "en-core-web-sm==3.8.0",
     "pylatexenc==2.10",                # LaTeX-to-text for math answer grading

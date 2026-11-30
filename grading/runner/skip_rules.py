@@ -653,22 +653,6 @@ def exclude_skipped_from_scoring(
     return scored_results, scored_verifiers
 
 
-# Whole-task AGENTIC evals stay out of a mixed rubric. Criterion-shaped
-# AGENTIC evals are scored: each row is one signed 0/1, which
-# deep_research_weighted_average is meant to read. String ids, then resolve
-# against EvalIds, which may lack the criterion member.
-_SCORED_AGENTIC_EVAL_IDS: frozenset[str] = frozenset(
-    {
-        "agentic_verifier_criterion",
-    }
-)
-SCORED_AGENTIC_EVAL_IDS: set[EvalIds] = {
-    EvalIds(eval_id)
-    for eval_id in _SCORED_AGENTIC_EVAL_IDS
-    if eval_id in _EVAL_ID_VALUES
-}
-
-
 def exclude_agentic_from_scoring(
     verifier_results: list[VerifierResult],
     verifiers: list[Verifier],
@@ -683,9 +667,6 @@ def exclude_agentic_from_scoring(
     with no weight override otherwise resolves to the fallback weight of 1.0 and
     silently contaminates the score). ``EvalType.AGENTIC`` is kept distinct from
     ``LLM_JUDGE`` for exactly this kind of separation.
-
-    Criterion-shaped AGENTIC evals (``SCORED_AGENTIC_EVAL_IDS``) stay in the
-    mix: they are one statement each, and a mixed world must still price them.
 
     Unlike ``exclude_skipped_from_scoring`` this runs only in the initial grading
     run (``runner.main``): the filtered recompute
@@ -702,7 +683,6 @@ def exclude_agentic_from_scoring(
         for v in verifiers
         if (eval_defn := _resolve_eval_defn(v, eval_configs)) is not None
         and EvalType.AGENTIC in eval_defn.eval_types
-        and eval_defn.eval_id not in SCORED_AGENTIC_EVAL_IDS
     }
     scored_results = [r for r in verifier_results if r.verifier_id not in agentic_ids]
     if not scored_results:

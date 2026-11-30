@@ -142,9 +142,7 @@ judge.
 | Agent produced no deliverable at all | `no_deliverable_result(...)` | yes, `0.0` |
 | Agent produced it and it is wrong | plain scored `0.0` | yes, `0.0` |
 
-`agentic_verifier` and `agentic_verifier_criterion` emit every cause in the
-table. `db_code_verifier` and `db_diff_llm` emit some of
-them. If your situation needs one that is not listed, see
+`db_code_verifier` and `db_diff_llm` emit some of these causes. If your situation needs one that is not listed, see
 [Adding a new cause](#adding-a-new-cause). Do not stretch an existing cause to
 fit, because a query groups on it.
 
@@ -161,9 +159,7 @@ opt-in already works for your eval without it declaring anything.
 
 Do not copy `ungradeable_soft_causes` into your `eval_config_fields`. The
 field belongs on every `EvalDefn`, so a per-eval copy repeats the same block in
-both registries for each eval. `agentic_verifier` and
-`agentic_verifier_criterion` declare it through
-`_shared_agentic_eval_config_fields`, and that is not the pattern to copy.
+both registries for each eval.
 
 #### Adding a new cause
 
@@ -171,8 +167,8 @@ Only when no existing cause fits. Causes are a closed set so a warehouse query
 can group on `ungradeable_cause` instead of parsing the English in `reason`.
 
 1. Add it to `UNGRADEABLE_CAUSES` in `runner/utils/ungradeable.py`, the owner.
-2. Add it to the `_AV_UNGRADEABLE_CAUSES` literal in `runner/evals/registry.py`.
-   It is restated, not imported, so keep the two in step.
+2. Add it to `_UNGRADEABLE_CAUSE_OPTIONS` in `runner/evals/registry.py` if
+   `db_code_verifier` should offer it as a soft cause.
 
 #### Fatal by default
 
@@ -201,7 +197,7 @@ The scoring method takes the list of all `VerifierResult` objects and reduces th
 
 ### Structured critical-criteria counts
 
-An `agentic_verifier` can opt into identified criteria by setting
+A verifier can opt into identified criteria by setting
 `criterion_definitions` in its `verifier_values`. Supply the complete authored
 criterion list with unique IDs and explicit boolean criticality:
 
@@ -211,11 +207,6 @@ criterion list with unique IDs and explicit boolean criticality:
   {"criterion_id": "style", "criterion": "Use concise headings", "critical": false}
 ]
 ```
-
-The registry declares this shape, and every save path, GTG and the grader check
-it. See "The stored shape, and who checks it" in
-`runner/evals/agentic_verifier/PROMPTS.md`. For the agentic verifier as a
-whole, start at `runner/evals/agentic_verifier/README.md`.
 
 Grader Guidance remains required for context. The judge returns the declared
 IDs and met/not-met results. The evaluator retains the authored definitions
@@ -246,8 +237,7 @@ scope has valid structured metadata. It does not fetch omitted verifiers or
 claim whole-grade completion. The task-level solvability card must read the
 golden's full grading run, not a filtered scoring run.
 
-The counts do not change the final score. An agentic verifier without
-definitions keeps the free-form prompt, response schema and result shape. The
+The counts do not change the final score. The
 counts describe the graded attempt. Showing the golden's latest completed grade
 is a separate concern for the code that displays it.
 

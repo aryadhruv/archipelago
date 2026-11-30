@@ -187,8 +187,7 @@ async def _diff_text(original_content: str, final_content: str, path: str) -> st
     is not line-diffed (difflib's matcher is super-linear and would risk an
     OOM/timeout on a multi-GB artifact). We emit a bounded marker instead and
     record a Datadog counter so these — which should be rare now that ``.csv``
-    and ``.db`` get dedicated row-level diffs — stay observable. See
-    docs/rfc/2026-06-19-large-world-filesystem.md.
+    and ``.db`` get dedicated row-level diffs — stay observable.
     """
     if original_content == final_content:
         return ""
