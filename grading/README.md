@@ -172,13 +172,7 @@ can group on `ungradeable_cause` instead of parsing the English in `reason`.
 
 1. Add it to `UNGRADEABLE_CAUSES` in `runner/utils/ungradeable.py`, the owner.
 2. Add it to the `_AV_UNGRADEABLE_CAUSES` literal in `runner/evals/registry.py`.
-   It is restated and not imported, because `scripts/sync_eval_definitions.sh`
-   copies that block verbatim into the server registry, which cannot resolve a
-   local import. `test_registry_defaults_match_the_runner` pins the two
-   together, so getting this wrong fails the build instead of drifting.
-3. Run `bash scripts/sync_eval_definitions.sh` and commit the regenerated
-   server registry. Never hand-edit that file. CI re-runs the sync and rejects
-   the diff.
+   It is restated, not imported, so keep the two in step.
 
 #### Fatal by default
 

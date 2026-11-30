@@ -162,13 +162,7 @@ _code_rubric_impl_critical_bonus_penalty = _code_rubric_make_eval_impl(
 )
 
 # The agentic verifier's pinned values, mirrored from
-# ``agentic_verifier/main.py``. These sit *inside* the synced block on purpose:
-# scripts/sync_eval_definitions.sh copies this region's source text verbatim to
-# the server registry, so a name defined out here would have to be duplicated by
-# hand on the other side, and a number changed in the runner would render
-# differently on each — with the sync's own diff gate still passing, because the
-# copied text never changed. Defining them here means the sync carries the
-# numbers mechanically, the way it did when they were literals.
+# ``agentic_verifier/main.py``.
 #
 # The runner remains the owner. ``test_registry_defaults_match_the_runner``
 # fails if these drift from the constants the grading code actually uses, and
@@ -287,10 +281,7 @@ _AV_DEFAULT_MAX_ITERATIONS = 200
 # match; test_registry_defaults_match_the_runner pins both.
 _AV_DEFAULT_CRITERION_MAX_ITERATIONS = 40
 _AV_DEFAULT_WALL_CLOCK_SECONDS = 3600
-# Restated, not imported. `scripts/sync_eval_definitions.sh` copies this block
-# verbatim into the server registry, which cannot resolve a local
-# import. `test_registry_defaults_match_the_runner` pins it to the causes
-# agentic_verifier emits.
+# Restated, not imported; keep in step with the causes agentic_verifier emits.
 _AV_UNGRADEABLE_CAUSES = [
     "config_error",
     "model_unavailable",
